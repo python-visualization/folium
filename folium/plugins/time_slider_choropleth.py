@@ -147,7 +147,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
                 $("#slider_{{ this.get_name() }}").show();
 
-                d3.selectAll('path')
+                d3.selectAll('path[id^="{{ this.get_name() }}-feature-"]')
                 .attr('stroke', '{{ this.stroke_color }}')
                 .attr('stroke-width', {{ this.stroke_width }})
                 .attr('stroke-dasharray', '5,5')
