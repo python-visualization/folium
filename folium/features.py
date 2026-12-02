@@ -2000,6 +2000,7 @@ class ColorLine(FeatureGroup):
         super().__init__(**kwargs)
         self._name = "ColorLine"
         coords = validate_locations(positions)
+        colors = list(colors)
 
         if colormap is None:
             cm: StepColormap = LinearColormap(
