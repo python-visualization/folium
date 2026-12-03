@@ -1993,8 +1993,8 @@ class ColorLine(FeatureGroup):
         colors: Iterable[float],
         colormap: ColorMap | Sequence[Any] | None = None,
         nb_steps: int = 12,
-        weight: int | None = None,
-        opacity: float | None = None,
+        weight: int = 2,
+        opacity: float = 1,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
