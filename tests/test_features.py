@@ -246,6 +246,13 @@ def test_color_line():
     m._repr_html_()
 
 
+def test_color_line_default_weight_and_opacity():
+    color_line = folium.ColorLine([[0, 0], [0, 45], [45, 45]], [0, 1])
+    for polyline in color_line._children.values():
+        assert polyline.options["weight"] == 2
+        assert polyline.options["opacity"] == 1
+
+
 @pytest.fixture
 def vegalite_spec(version):
     file_version = "v1" if version == 1 else "vlater"
