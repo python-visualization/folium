@@ -142,7 +142,16 @@ class Search(JSCSSMixin, MacroElement):
 
     def render(self, **kwargs):
         if isinstance(self.layer, GeoJson):
-            keys = tuple(self.layer.data["features"][0]["properties"].keys())
+            # GeoJSON allows null properties, so skip features without them.
+            properties = next(
+                (
+                    feature["properties"]
+                    for feature in self.layer.data["features"]
+                    if feature.get("properties") is not None
+                ),
+                {},
+            )
+            keys = tuple(properties.keys())
         elif isinstance(self.layer, TopoJson):
             obj_name = self.layer.object_path.split(".")[-1]
             keys = tuple(
