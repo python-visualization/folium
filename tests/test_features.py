@@ -246,6 +246,23 @@ def test_color_line():
     m._repr_html_()
 
 
+@pytest.mark.parametrize("colormap", [None, ["green", "red"]])
+def test_color_line_with_single_pass_colors(colormap):
+    positions = [(0, 0), (0, 45), (45, 45)]
+    values = [0, 1]
+    expected = folium.ColorLine(positions, values, colormap=colormap)
+    actual = folium.ColorLine(positions, iter(values), colormap=colormap)
+
+    expected_segments = [
+        (line.locations, line.options["color"]) for line in expected._children.values()
+    ]
+    actual_segments = [
+        (line.locations, line.options["color"]) for line in actual._children.values()
+    ]
+    assert len(actual_segments) == 2
+    assert actual_segments == expected_segments
+
+
 @pytest.fixture
 def vegalite_spec(version):
     file_version = "v1" if version == 1 else "vlater"
