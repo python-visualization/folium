@@ -934,7 +934,7 @@ class GeoJsonStyleMapper:
     @staticmethod
     def _set_default_key(mapping: TypeStyleMapping) -> None:
         """Replace the field with the most features with a 'default' field."""
-        key_longest = max(mapping, key=mapping.get)  # type: ignore
+        key_longest = max(mapping, key=lambda key: len(mapping[key]))
         mapping["default"] = key_longest
         del mapping[key_longest]
 
