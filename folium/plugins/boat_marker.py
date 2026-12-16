@@ -44,7 +44,7 @@ class BoatMarker(JSCSSMixin, Marker):
 
     default_js = [
         (
-            "markerclusterjs",
+            "boatmarkerjs",
             "https://unpkg.com/leaflet.boatmarker/leaflet.boatmarker.min.js",
         ),
     ]
