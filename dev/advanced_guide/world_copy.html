@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Scrolling beyond the world edge &#8212; Folium 1.0.1.dev26+gc133513f8 documentation</title>
+    <title>Scrolling beyond the world edge &#8212; Folium 1.0.1.dev27+gcb8a60c4a documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=fde74344"></script>
+    <script src="../_static/documentation_options.js?v=641bf288"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev26+gc133513f8" />
+  <meta name="docsearch:version" content="1.0.1.dev27+gcb8a60c4a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -399,6 +399,7 @@
 <li class="toctree-l1"><a class="reference internal" href="colormaps.html">Using colormaps</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Scrolling beyond the world edge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="custom_panes.html">Panes and CustomPane</a></li>
+<li class="toctree-l1"><a class="reference internal" href="info_box.html">Show feature info in a fixed box</a></li>
 <li class="toctree-l1"><a class="reference internal" href="geodedetic_image_overlay.html">Geodedetic image overlay</a></li>
 <li class="toctree-l1"><a class="reference internal" href="custom_tiles.html">Custom tiles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="piechart_icons.html">Piechart icons</a></li>
@@ -509,7 +510,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_5e013eb3a0a385e18d4d431db0eeffd5 {
+                #map_93131d4b79213e22792843db0ccd2d42 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -751,14 +752,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_5e013eb3a0a385e18d4d431db0eeffd5&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_93131d4b79213e22792843db0ccd2d42&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_5e013eb3a0a385e18d4d431db0eeffd5 = L.map(
-                &quot;map_5e013eb3a0a385e18d4d431db0eeffd5&quot;,
+            var map_93131d4b79213e22792843db0ccd2d42 = L.map(
+                &quot;map_93131d4b79213e22792843db0ccd2d42&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -776,7 +777,7 @@
 
 
 
-            var tile_layer_bd5461b9f01c9ae53218fbd455000f55 = L.tileLayer(
+            var tile_layer_61498037706c3b397fdad317b36bd252 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -793,28 +794,28 @@
             );
 
 
-            tile_layer_bd5461b9f01c9ae53218fbd455000f55.addTo(map_5e013eb3a0a385e18d4d431db0eeffd5);
+            tile_layer_61498037706c3b397fdad317b36bd252.addTo(map_93131d4b79213e22792843db0ccd2d42);
 
 
-            var marker_9d883e34be54cefb99bf913185a9426c = L.marker(
+            var marker_99a47d1ac804d528c8d38683584f7e9a = L.marker(
                 [0.0, 0.0],
                 {
 }
-            ).addTo(map_5e013eb3a0a385e18d4d431db0eeffd5);
+            ).addTo(map_93131d4b79213e22792843db0ccd2d42);
 
 
-        var popup_76d14bff71feef6a522f2b02ae9a7f53 = L.popup({
+        var popup_7b957dce37f636aacffd23e0203197e9 = L.popup({
   &quot;maxWidth&quot;: &quot;100%&quot;,
 });
 
 
 
-                var html_7d8c644f7e634cd7a8ad63ecb4139809 = $(`&lt;div id=&quot;html_7d8c644f7e634cd7a8ad63ecb4139809&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;I will disappear when moved outside the  map domain.&lt;/div&gt;`)[0];
-                popup_76d14bff71feef6a522f2b02ae9a7f53.setContent(html_7d8c644f7e634cd7a8ad63ecb4139809);
+                var html_59d666e20138aa742cf9deb8db36237c = $(`&lt;div id=&quot;html_59d666e20138aa742cf9deb8db36237c&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;I will disappear when moved outside the  map domain.&lt;/div&gt;`)[0];
+                popup_7b957dce37f636aacffd23e0203197e9.setContent(html_59d666e20138aa742cf9deb8db36237c);
 
 
 
-        marker_9d883e34be54cefb99bf913185a9426c.bindPopup(popup_76d14bff71feef6a522f2b02ae9a7f53)
+        marker_99a47d1ac804d528c8d38683584f7e9a.bindPopup(popup_7b957dce37f636aacffd23e0203197e9)
         ;
 
 
@@ -863,7 +864,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_ea2856d2f504a7d2fcccf92ed3642c06 {
+                #map_4d59f4f1adc87a229da35c58208dbd7b {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1105,14 +1106,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_ea2856d2f504a7d2fcccf92ed3642c06&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_4d59f4f1adc87a229da35c58208dbd7b&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_ea2856d2f504a7d2fcccf92ed3642c06 = L.map(
-                &quot;map_ea2856d2f504a7d2fcccf92ed3642c06&quot;,
+            var map_4d59f4f1adc87a229da35c58208dbd7b = L.map(
+                &quot;map_4d59f4f1adc87a229da35c58208dbd7b&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -1130,7 +1131,7 @@
 
 
 
-            var tile_layer_3f6d6dec725dc82dfdaf3338bc1e9269 = L.tileLayer(
+            var tile_layer_d2390e2dce248cd4284f438852a1aca7 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1147,28 +1148,28 @@
             );
 
 
-            tile_layer_3f6d6dec725dc82dfdaf3338bc1e9269.addTo(map_ea2856d2f504a7d2fcccf92ed3642c06);
+            tile_layer_d2390e2dce248cd4284f438852a1aca7.addTo(map_4d59f4f1adc87a229da35c58208dbd7b);
 
 
-            var marker_912e2aa2bdf07aab522a6a45bfca947e = L.marker(
+            var marker_30b24dd8d016143d7b8f772d3ccafbb3 = L.marker(
                 [0.0, 0.0],
                 {
 }
-            ).addTo(map_ea2856d2f504a7d2fcccf92ed3642c06);
+            ).addTo(map_4d59f4f1adc87a229da35c58208dbd7b);
 
 
-        var popup_3dfe90e9dbc33454c8c7065d23b42d5a = L.popup({
+        var popup_719a4b2383989769d5e22eee0acb909b = L.popup({
   &quot;maxWidth&quot;: &quot;100%&quot;,
 });
 
 
 
-                var html_9b9841b385dcb100b1b5544a6cd71ebb = $(`&lt;div id=&quot;html_9b9841b385dcb100b1b5544a6cd71ebb&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;I will magically reappear when moved outside the map domain.&lt;/div&gt;`)[0];
-                popup_3dfe90e9dbc33454c8c7065d23b42d5a.setContent(html_9b9841b385dcb100b1b5544a6cd71ebb);
+                var html_4f3273f70158e86a8fdb6709dc9a7b66 = $(`&lt;div id=&quot;html_4f3273f70158e86a8fdb6709dc9a7b66&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;I will magically reappear when moved outside the map domain.&lt;/div&gt;`)[0];
+                popup_719a4b2383989769d5e22eee0acb909b.setContent(html_4f3273f70158e86a8fdb6709dc9a7b66);
 
 
 
-        marker_912e2aa2bdf07aab522a6a45bfca947e.bindPopup(popup_3dfe90e9dbc33454c8c7065d23b42d5a)
+        marker_30b24dd8d016143d7b8f772d3ccafbb3.bindPopup(popup_719a4b2383989769d5e22eee0acb909b)
         ;
 
 
@@ -1216,7 +1217,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_5b1fbea9d9b6092ab2776adb89af1efc {
+                #map_34eb0ce7b5170fce82db7b6ac022f646 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1458,14 +1459,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_5b1fbea9d9b6092ab2776adb89af1efc&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_34eb0ce7b5170fce82db7b6ac022f646&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_5b1fbea9d9b6092ab2776adb89af1efc = L.map(
-                &quot;map_5b1fbea9d9b6092ab2776adb89af1efc&quot;,
+            var map_34eb0ce7b5170fce82db7b6ac022f646 = L.map(
+                &quot;map_34eb0ce7b5170fce82db7b6ac022f646&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -1482,7 +1483,7 @@
 
 
 
-            var tile_layer_10090d236d4e0dbb44c1974b2344f68b = L.tileLayer(
+            var tile_layer_e25cdcaa226ee9057321e77ca04a7d7f = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1499,28 +1500,28 @@
             );
 
 
-            tile_layer_10090d236d4e0dbb44c1974b2344f68b.addTo(map_5b1fbea9d9b6092ab2776adb89af1efc);
+            tile_layer_e25cdcaa226ee9057321e77ca04a7d7f.addTo(map_34eb0ce7b5170fce82db7b6ac022f646);
 
 
-            var marker_a1584454a96ca0597ffca722dc0e9b6f = L.marker(
+            var marker_5f1692683e2e7ee3d3d30b3afcc490be = L.marker(
                 [0.0, 0.0],
                 {
 }
-            ).addTo(map_5b1fbea9d9b6092ab2776adb89af1efc);
+            ).addTo(map_34eb0ce7b5170fce82db7b6ac022f646);
 
 
-        var popup_8fb705ed79180a377044f271144c1790 = L.popup({
+        var popup_a2686313151167ca7766dff66ba057c3 = L.popup({
   &quot;maxWidth&quot;: &quot;100%&quot;,
 });
 
 
 
-                var html_2375682d147f9282c6ab9822c919d3be = $(`&lt;div id=&quot;html_2375682d147f9282c6ab9822c919d3be&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;The map domain here is not wrapped.&lt;/div&gt;`)[0];
-                popup_8fb705ed79180a377044f271144c1790.setContent(html_2375682d147f9282c6ab9822c919d3be);
+                var html_233ee7c00d9e715e9725b6a63a4ea10a = $(`&lt;div id=&quot;html_233ee7c00d9e715e9725b6a63a4ea10a&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;The map domain here is not wrapped.&lt;/div&gt;`)[0];
+                popup_a2686313151167ca7766dff66ba057c3.setContent(html_233ee7c00d9e715e9725b6a63a4ea10a);
 
 
 
-        marker_a1584454a96ca0597ffca722dc0e9b6f.bindPopup(popup_8fb705ed79180a377044f271144c1790)
+        marker_5f1692683e2e7ee3d3d30b3afcc490be.bindPopup(popup_a2686313151167ca7766dff66ba057c3)
         ;
 
 
@@ -1615,7 +1616,7 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev26+gc133513f8</div>
+Folium version 1.0.1.dev27+gcb8a60c4a</div>
       
         <div class="footer-item">
 
