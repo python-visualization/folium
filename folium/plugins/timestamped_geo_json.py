@@ -52,6 +52,11 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         time has passed. If None, all previous times will be shown.
         Format: ISO8601 Duration
         ex: 'P1M' 1/month, 'P1D' 1/day, 'PT1H' 1/hour, and 'PT1M' 1/minute
+    date_display_format: str, default None
+        Show the current time in a separate map control using a Moment.js
+        format, such as ``"YYYY"``. None disables the extra control.
+    date_display_position: str, default "topright"
+        Leaflet position of the extra date control.
 
     Examples
     --------
@@ -150,6 +155,32 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                 );
             };
             {{this.get_name()}}.addTo({{this._parent.get_name()}});
+            {% if this.date_display_format is not none %}
+            var {{this.get_name()}}_dimension = {{this._parent.get_name()}}.timeDimension;
+            var {{this.get_name()}}_dateControl = L.control({
+                position: {{ this.date_display_position|tojson }}
+            });
+            {{this.get_name()}}_dateControl.onAdd = function() {
+                var element = L.DomUtil.create('div', 'leaflet-control');
+                element.style.background = 'white';
+                element.style.padding = '0.4em 0.7em';
+                element.style.fontWeight = 'bold';
+                var update = function() {
+                    var time = {{this.get_name()}}_dimension.getCurrentTime();
+                    element.textContent = time == null ? '' : moment(time).format(
+                        {{ this.date_display_format|tojson }}
+                    );
+                };
+                this._updateDateDisplay = update;
+                {{this.get_name()}}_dimension.on('timeload', update);
+                update();
+                return element;
+            };
+            {{this.get_name()}}_dateControl.onRemove = function() {
+                {{this.get_name()}}_dimension.off('timeload', this._updateDateDisplay);
+            };
+            {{this.get_name()}}_dateControl.addTo({{this._parent.get_name()}});
+            {% endif %}
         {% endmacro %}
         """)  # noqa
 
@@ -202,6 +233,8 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         time_slider_drag_update=False,
         duration=None,
         speed_slider=True,
+        date_display_format=None,
+        date_display_position="topright",
     ):
         super().__init__()
         self._name = "TimestampedGeoJson"
@@ -218,6 +251,12 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         self.add_last_point = bool(add_last_point)
         self.period = period
         self.date_options = date_options
+        if date_display_position not in ("topleft", "topright", "bottomleft", "bottomright"):
+            raise ValueError("Invalid date display position")
+        if date_display_format is not None and not isinstance(date_display_format, str):
+            raise TypeError("date_display_format must be a string or None")
+        self.date_display_format = date_display_format
+        self.date_display_position = date_display_position
         self.duration = "undefined" if duration is None else '"' + duration + '"'
 
         self.options = remove_empty(
