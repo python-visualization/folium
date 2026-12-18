@@ -459,9 +459,11 @@ def test_geojson_style_identifier_with_special_characters(key):
     }
 
 
-@pytest.mark.parametrize("ids", [(1, 2, "1"), (1, 2, 9)])
-def test_geojson_default_style_by_feature_count(ids):
-    """Select the largest group without comparing the feature IDs."""
+@pytest.mark.parametrize(
+    "ids, red_id", [((1, 2, "1"), "1"), ((1, 2, 9), 9), (("0", "1"), "0")]
+)
+def test_geojson_default_style_by_feature_count(ids, red_id):
+    """Select the largest group, preferring the last group in a tie."""
     data = {
         "type": "FeatureCollection",
         "features": [
@@ -477,20 +479,20 @@ def test_geojson_default_style_by_feature_count(ids):
     m = Map()
     layer = GeoJson(
         data,
-        style_function=lambda f: {"color": "red" if f["id"] == ids[2] else "blue"},
-        highlight_function=lambda f: {"weight": 5 if f["id"] == ids[2] else 1},
+        style_function=lambda f: {"color": "red" if f["id"] == red_id else "blue"},
+        highlight_function=lambda f: {"weight": 5 if f["id"] == red_id else 1},
     ).add_to(m)
     rendered = m.get_root().render()
 
     assert layer.style_map == {
-        '{"color": "red"}': [ids[2]],
+        '{"color": "red"}': [red_id],
         "default": '{"color": "blue"}',
     }
     assert layer.highlight_map == {
-        '{"weight": 5}': [ids[2]],
+        '{"weight": 5}': [red_id],
         "default": '{"weight": 1}',
     }
-    assert f"case {json.dumps(ids[2])}:" in rendered
+    assert f"case {json.dumps(red_id)}:" in rendered
 
 
 def test_geojson_empty_features_with_styling():
