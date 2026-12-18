@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from folium import GeoJson, Map, TileLayer
-from folium.map import Class, CustomPane, Icon, LayerControl, Marker, Popup
+from folium.map import Class, CustomPane, Icon, LayerControl, Marker, Popup, Tooltip
 from folium.utilities import JsCode, normalize
 
 tmpl = """
@@ -255,6 +255,24 @@ def test_popup_backslashes():
     assert normalize(rendered) == normalize(expected)
 
 
+def test_tooltip_backslashes_and_backticks():
+    m = Map()
+    marker = Marker([0, 0]).add_to(m)
+    tooltip = Tooltip("C:\\path\\20190221 `tick`").add_to(marker)
+    rendered = tooltip._template.module.script(this=tooltip, kwargs={})
+    expected = rf"""
+    {marker.get_name()}.bindTooltip(
+        `<div>
+             C:\\path\\20190221 \`tick\`
+         </div>`,
+        {{
+          "sticky": true,
+        }}
+    );
+    """
+    assert normalize(rendered) == normalize(expected)
+
+
 def test_icon_valid_marker_colors():
     assert len(Icon.color_options) == 19
     with warnings.catch_warnings():
@@ -285,6 +303,24 @@ def test_marker_valid_location():
 
 def test_marker_numpy_array_as_location():
     Marker(np.array([0, 0]))
+
+
+def test_set_icon_clears_size_of_previous_icon():
+    # Leaflet reuses the <img> of the default icon, so its inline size must be
+    # cleared for a custom icon without icon_size to keep its natural size.
+    from folium.features import CustomIcon
+
+    m = Map()
+    marker = Marker([0, 0], icon=CustomIcon("https://example.com/logo.png"))
+    marker.add_to(m)
+    script = normalize(m.get_root().render())
+    element = f"{marker.get_name()}.getElement()"
+    set_icon = f"{marker.get_name()}.setIcon({marker.icon.get_name()});"
+    assert element in script
+    assert set_icon in script
+    assert script.index(element) < script.index(set_icon)
+    for prop in ("width", "height", "marginLeft", "marginTop"):
+        assert f'.style.{prop} = "";' in script
 
 
 def test_icon_hex_marker_color():
