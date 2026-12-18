@@ -1016,7 +1016,7 @@ class TopoJson(JSCSSMixin, Layer):
                     smoothFactor: {{ this.smooth_factor|tojson }},
                 {%- endif %}
                 }
-            ).addTo({{ this._parent.get_name() }});
+            );
             {{ this.get_name() }}.setStyle(function(feature) {
                 return feature.properties.style;
             });
