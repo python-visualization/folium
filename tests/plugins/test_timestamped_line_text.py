@@ -7,11 +7,13 @@ from folium.plugins import TimestampedGeoJson
 def render_map(**kwargs):
     data = {
         "type": "FeatureCollection",
-        "features": [{
-            "type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [[0, 0], [1, 1]]},
-            "properties": {"times": ["2025-01-01", "2025-01-02"]},
-        }],
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": [[0, 0], [1, 1]]},
+                "properties": {"times": ["2025-01-01", "2025-01-02"]},
+            }
+        ],
     }
     m = folium.Map()
     TimestampedGeoJson(data, **kwargs).add_to(m)
@@ -25,7 +27,9 @@ def test_line_text_is_opt_in():
 
 
 def test_line_text_is_applied_to_each_timed_linestring():
-    html = render_map(line_text=" ▶ ", line_text_options={"attributes": {"fill": "red"}})
+    html = render_map(
+        line_text=" ▶ ", line_text_options={"attributes": {"fill": "red"}}
+    )
     assert "leaflet-textpath@1.2.3" in html
     assert "feature.geometry.type === 'LineString'" in html
     assert "feature.geometry.coordinates.length >= 2" in html
