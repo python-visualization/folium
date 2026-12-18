@@ -4,6 +4,7 @@ from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.folium import Map
+from folium.plugins.polyline_text_path import PolyLineTextPath
 from folium.template import Template
 from folium.utilities import get_bounds, remove_empty
 
@@ -52,6 +53,12 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         time has passed. If None, all previous times will be shown.
         Format: ISO8601 Duration
         ex: 'P1M' 1/month, 'P1D' 1/day, 'PT1H' 1/hour, and 'PT1M' 1/minute
+    line_text: str, default None
+        Text drawn along animated LineStrings, for example " ▶ ".
+        This loads Leaflet.TextPath and requires SVG rendering.
+    line_text_options: dict, default None
+        Leaflet.TextPath options. Text repeats by default. See
+        :class:`~folium.plugins.PolyLineTextPath` for supported options.
 
     Examples
     --------
@@ -122,6 +129,13 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                         return feature.properties.style;
                     },
                     onEachFeature: function(feature, layer) {
+                        {% if this.line_text is not none %}
+                        if (feature.geometry.type === 'LineString' &&
+                            feature.geometry.coordinates.length >= 2) {
+                            layer.setText({{ this.line_text|tojson }},
+                                          {{ this.line_text_options|tojavascript }});
+                        }
+                        {% endif %}
                         if (feature.properties.popup) {
                         layer.bindPopup(feature.properties.popup);
                         }
@@ -202,6 +216,8 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         time_slider_drag_update=False,
         duration=None,
         speed_slider=True,
+        line_text=None,
+        line_text_options=None,
     ):
         super().__init__()
         self._name = "TimestampedGeoJson"
@@ -219,6 +235,13 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         self.period = period
         self.date_options = date_options
         self.duration = "undefined" if duration is None else '"' + duration + '"'
+        if line_text is not None and (not isinstance(line_text, str) or not line_text):
+            raise ValueError("line_text must be a nonempty string or None")
+        self.line_text = line_text
+        self.line_text_options = {"repeat": True, **(line_text_options or {})}
+        self.default_js = list(self.default_js)
+        if line_text is not None:
+            self.default_js.extend(PolyLineTextPath.default_js)
 
         self.options = remove_empty(
             position="bottomleft",
