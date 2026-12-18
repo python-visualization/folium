@@ -251,7 +251,12 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         self.add_last_point = bool(add_last_point)
         self.period = period
         self.date_options = date_options
-        if date_display_position not in ("topleft", "topright", "bottomleft", "bottomright"):
+        if date_display_position not in (
+            "topleft",
+            "topright",
+            "bottomleft",
+            "bottomright",
+        ):
             raise ValueError("Invalid date display position")
         if date_display_format is not None and not isinstance(date_display_format, str):
             raise TypeError("date_display_format must be a string or None")
