@@ -37,3 +37,26 @@ def test_dual_map_add_child_returns_self():
     # Chaining add_child calls adds every child to both maps.
     m.add_child(folium.Marker((1, 1))).add_child(folium.Marker((2, 2)))
     assert len(m.children_for_m2) == 3
+
+
+def test_dual_map_layer_control_order():
+    def overlays(side):
+        control = next(
+            child
+            for child in side._children.values()
+            if isinstance(child, folium.LayerControl)
+        )
+        return list(control.overlays)
+
+    m = folium.plugins.DualMap((0, 0))
+    folium.FeatureGroup(name="first").add_to(m)
+    m.get_root().render()
+
+    folium.FeatureGroup(name="second").add_to(m)
+    folium.FeatureGroup(name="right only").add_to(m.m2)
+    folium.FeatureGroup(name="third").add_to(m)
+    folium.LayerControl().add_to(m)
+    m.get_root().render()
+
+    assert overlays(m.m1) == ["first", "second", "third"]
+    assert overlays(m.m2) == ["first", "second", "right only", "third"]
