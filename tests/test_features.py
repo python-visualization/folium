@@ -4,6 +4,7 @@ Folium Features Tests
 
 """
 
+import copy
 import json
 import os
 import warnings
@@ -34,13 +35,13 @@ def test_topojson_non_collection_geometry(geometry_type):
     }
 
     map_ = folium.Map()
-    folium.TopoJson(
+    topojson = folium.TopoJson(
         topology, "objects.shape", style_function=lambda feature: style
     ).add_to(map_)
 
     map_.get_root().render()
 
-    assert topology["objects"]["shape"]["properties"]["style"] == style
+    assert topojson.data["objects"]["shape"]["properties"]["style"] == style
 
 
 def test_topojson_non_collection_geometry_without_type():
@@ -60,7 +61,42 @@ def test_topojson_non_collection_geometry_without_type():
 
     topojson.style_data()
 
-    assert topology["objects"]["shape"]["properties"]["style"] == {"color": "red"}
+    assert topojson.data["objects"]["shape"]["properties"]["style"] == {"color": "red"}
+
+
+def test_topojson_style_does_not_change_input_data():
+    """Layers made from the same dict keep their own style."""
+    topology = {
+        "type": "Topology",
+        "objects": {
+            "shapes": {
+                "type": "GeometryCollection",
+                "geometries": [
+                    {"type": "Polygon", "arcs": [[0]], "properties": {"name": "A"}}
+                ],
+            }
+        },
+        "arcs": [[[0, 0], [1, 0], [0, 1], [-1, -1]]],
+        "transform": {"scale": [1, 1], "translate": [0, 0]},
+    }
+    original = copy.deepcopy(topology)
+
+    map_ = folium.Map()
+    red = folium.TopoJson(
+        topology, "objects.shapes", style_function=lambda feature: {"fillColor": "red"}
+    ).add_to(map_)
+    blue = folium.TopoJson(
+        topology, "objects.shapes", style_function=lambda feature: {"color": "blue"}
+    ).add_to(map_)
+
+    map_.get_root().render()
+
+    def get_style(layer):
+        return layer.data["objects"]["shapes"]["geometries"][0]["properties"]["style"]
+
+    assert get_style(red) == {"fillColor": "red"}
+    assert get_style(blue) == {"color": "blue"}
+    assert topology == original
 
 
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
@@ -246,6 +282,13 @@ def test_color_line():
     m._repr_html_()
 
 
+def test_color_line_default_weight_and_opacity():
+    color_line = folium.ColorLine([[0, 0], [0, 45], [45, 45]], [0, 1])
+    for polyline in color_line._children.values():
+        assert polyline.options["weight"] == 2
+        assert polyline.options["opacity"] == 1
+
+
 @pytest.fixture
 def vegalite_spec(version):
     file_version = "v1" if version == 1 else "vlater"
@@ -308,6 +351,13 @@ def test_geojson_from_utf8_file(tmp_path, encoding):
     path.write_text(json.dumps(data, ensure_ascii=False), encoding=encoding)
 
     assert GeoJson(str(path)).data == data
+
+
+def test_click_for_marker_keeps_lat_lng_placeholders():
+    m = Map()
+    click = ClickForMarker("<b>Lat:</b> ${lat}<br /><b>Lon:</b> ${lng}").add_to(m)
+    rendered = click._template.module.script(this=click, kwargs={})
+    assert "`<b>Lat:</b> ${lat}<br /><b>Lon:</b> ${lng}`" in rendered
 
 
 # GeoJsonMarker type validation.
@@ -459,12 +509,80 @@ def test_geojson_style_identifier_with_special_characters(key):
     }
 
 
+@pytest.mark.parametrize(
+    "ids, red_id", [((1, 2, "1"), "1"), ((1, 2, 9), 9), (("0", "1"), "0")]
+)
+def test_geojson_default_style_by_feature_count(ids, red_id):
+    """Select the largest group, preferring the last group in a tie."""
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": fid,
+                "properties": {},
+                "geometry": {"type": "Point", "coordinates": [i, 0]},
+            }
+            for i, fid in enumerate(ids)
+        ],
+    }
+    m = Map()
+    layer = GeoJson(
+        data,
+        style_function=lambda f: {"color": "red" if f["id"] == red_id else "blue"},
+        highlight_function=lambda f: {"weight": 5 if f["id"] == red_id else 1},
+    ).add_to(m)
+    rendered = m.get_root().render()
+
+    assert layer.style_map == {
+        '{"color": "red"}': [red_id],
+        "default": '{"color": "blue"}',
+    }
+    assert layer.highlight_map == {
+        '{"weight": 5}': [red_id],
+        "default": '{"weight": 1}',
+    }
+    assert f"case {json.dumps(red_id)}:" in rendered
+
+
 def test_geojson_empty_features_with_styling():
     # test we don't fail style function validation when there are no features
     m = Map()
     data = {"type": "FeatureCollection", "features": []}
     GeoJson(data, style_function=lambda x: {}).add_to(m)
     m.get_root().render()
+
+
+def test_geojson_style_float_feature_ids():
+    """Float feature ids are valid GeoJSON and can be used for styling."""
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": feature_id,
+                "properties": {},
+                "geometry": {"type": "Point", "coordinates": [0, 0]},
+            }
+            for feature_id in (1.5, 2.5, 3.5)
+        ],
+    }
+    m = Map()
+    geojson = GeoJson(
+        data,
+        style_function=lambda f: {"color": "red" if f["id"] == 1.5 else "blue"},
+        highlight_function=lambda f: {"weight": 3},
+    ).add_to(m)
+    assert geojson.feature_identifier == "feature.id"
+    rendered = m.get_root().render()
+    assert geojson.style_map == {
+        '{"color": "red"}': [1.5],
+        "default": '{"color": "blue"}',
+    }
+    assert geojson.highlight_map == {"default": '{"weight": 3}'}
+    assert "case 1.5:" in rendered
+    # The original ids are kept.
+    assert [f["id"] for f in geojson.data["features"]] == [1.5, 2.5, 3.5]
 
 
 def test_geojson_event_handler():
