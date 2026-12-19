@@ -255,6 +255,8 @@ def test_timestamped_geo_json_from_file_escapes_script_tags(tmp_path, encoding):
 
     assert payload not in out
     assert json.loads(tgj.data) == data
+
+
 def test_timestamped_geo_json_date_options_with_quotes():
     m = folium.Map()
     data = {"type": "FeatureCollection", "features": []}
