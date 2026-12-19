@@ -4,6 +4,7 @@ from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.folium import Map
+from folium.plugins.polyline_text_path import PolyLineTextPath
 from folium.template import Template
 from folium.utilities import get_bounds, remove_empty
 
@@ -57,6 +58,12 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         format, such as ``"YYYY"``. None disables the extra control.
     date_display_position: str, default "topright"
         Leaflet position of the extra date control.
+    line_text: str, default None
+        Text drawn along animated LineStrings, for example " ▶ ".
+        This loads Leaflet.TextPath and requires SVG rendering.
+    line_text_options: dict, default None
+        Leaflet.TextPath options. Text repeats by default. See
+        :class:`~folium.plugins.PolyLineTextPath` for supported options.
 
     Examples
     --------
@@ -127,6 +134,13 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                         return feature.properties.style;
                     },
                     onEachFeature: function(feature, layer) {
+                        {% if this.line_text is not none %}
+                        if (feature.geometry.type === 'LineString' &&
+                            feature.geometry.coordinates.length >= 2) {
+                            layer.setText({{ this.line_text|tojson }},
+                                          {{ this.line_text_options|tojavascript }});
+                        }
+                        {% endif %}
                         if (feature.properties.popup) {
                         layer.bindPopup(feature.properties.popup);
                         }
@@ -235,6 +249,8 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         speed_slider=True,
         date_display_format=None,
         date_display_position="topright",
+        line_text=None,
+        line_text_options=None,
     ):
         super().__init__()
         self._name = "TimestampedGeoJson"
@@ -263,6 +279,13 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         self.date_display_format = date_display_format
         self.date_display_position = date_display_position
         self.duration = "undefined" if duration is None else '"' + duration + '"'
+        if line_text is not None and (not isinstance(line_text, str) or not line_text):
+            raise ValueError("line_text must be a nonempty string or None")
+        self.line_text = line_text
+        self.line_text_options = {"repeat": True, **(line_text_options or {})}
+        self.default_js = list(self.default_js)
+        if line_text is not None:
+            self.default_js.extend(PolyLineTextPath.default_js)
 
         self.options = remove_empty(
             position="bottomleft",

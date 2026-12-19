@@ -29,3 +29,11 @@ def test_dual_map():
     """)
 
     assert normalize(tmpl.render(this=m)) in out
+
+
+def test_dual_map_add_child_returns_self():
+    m = folium.plugins.DualMap((0, 0))
+    assert m.add_child(folium.Marker((0, 0))) is m
+    # Chaining add_child calls adds every child to both maps.
+    m.add_child(folium.Marker((1, 1))).add_child(folium.Marker((2, 2)))
+    assert len(m.children_for_m2) == 3
