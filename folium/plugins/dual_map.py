@@ -103,7 +103,9 @@ class DualMap(JSCSSMixin, MacroElement):
         """Add object `child` to the first map and store it for the second."""
         self.m1.add_child(child, name, index)
         if index is None:
-            index = len(self.m2._children)
+            # Shared children only appear in m2 after rendering.
+            pending = len(self.children_for_m2) - len(self.children_for_m2_copied)
+            index = len(self.m2._children) + pending
         self.children_for_m2.append((child, name, index))
         return self
 
