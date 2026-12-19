@@ -105,6 +105,7 @@ class DualMap(JSCSSMixin, MacroElement):
         if index is None:
             index = len(self.m2._children)
         self.children_for_m2.append((child, name, index))
+        return self
 
     def on(self, **event_map: JsCode):
         """Add event handlers to both maps at once"""
