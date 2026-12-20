@@ -1,4 +1,6 @@
+from collections.abc import Callable
 from functools import wraps
+from typing import Any, Literal, TypeVar
 
 from branca.element import (
     CssLink,
@@ -11,13 +13,15 @@ from branca.element import (
 from folium.template import Template
 from folium.utilities import JsCode, camelize
 
+_MethodT = TypeVar("_MethodT", bound=Callable[..., None])
 
-def leaflet_method(fn):
+
+def leaflet_method(fn: _MethodT) -> _MethodT:
     @wraps(fn)
     def inner(self, *args, **kwargs):
         self.add_child(MethodCall(self, fn.__name__, *args, **kwargs))
 
-    return inner
+    return inner  # type: ignore[return-value]
 
 
 class JSCSSMixin(MacroElement):
@@ -30,7 +34,7 @@ class JSCSSMixin(MacroElement):
     # override the _template member variable here. It would
     # be overwritten by any subclassing class that also has
     # a _template variable.
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         figure = self.get_root()
         assert isinstance(
             figure, Figure
@@ -44,11 +48,11 @@ class JSCSSMixin(MacroElement):
 
         super().render(**kwargs)
 
-    def add_css_link(self, name: str, url: str):
+    def add_css_link(self, name: str, url: str) -> None:
         """Add or update css resource link."""
         self._add_link(name, url, self.default_css)
 
-    def add_js_link(self, name: str, url: str):
+    def add_js_link(self, name: str, url: str) -> None:
         """Add or update JS resource link."""
         self._add_link(name, url, self.default_js)
 
@@ -127,6 +131,10 @@ class EventHandler(MacroElement):
         {% endmacro %}
         """)
 
+    event: str
+    handler: JsCode
+    method: Literal["once", "on"]
+
     def __init__(self, event: str, handler: JsCode, once: bool = False):
         super().__init__()
         self._name = "EventHandler"
@@ -144,12 +152,15 @@ class ElementAddToElement(MacroElement):
         {% endmacro %}
     """)
 
+    element_name: str
+    element_parent_name: str
+
     def __init__(self, element_name: str, element_parent_name: str):
         super().__init__()
         self.element_name = element_name
         self.element_parent_name = element_parent_name
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         figure = self.get_root()
         assert isinstance(
             figure, Figure
@@ -171,13 +182,16 @@ class IncludeStatement(MacroElement):
         )
     """)
 
-    def __init__(self, leaflet_class_name: str, **kwargs):
+    leaflet_class_name: str
+    options: dict[str, Any]
+
+    def __init__(self, leaflet_class_name: str, **kwargs: Any):
         super().__init__()
         self.leaflet_class_name = leaflet_class_name
         self.options = kwargs
 
-    def render(self, *args, **kwargs):
-        return super().render(*args, **kwargs)
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        return super().render(**kwargs)
 
 
 class MethodCall(MacroElement):
@@ -194,7 +208,12 @@ class MethodCall(MacroElement):
         {% endmacro %}
     """)
 
-    def __init__(self, target: MacroElement, method: str, *args, **kwargs):
+    target: str
+    method: str
+    args: tuple[Any, ...]
+    kwargs: dict[str, Any]
+
+    def __init__(self, target: MacroElement, method: str, *args: Any, **kwargs: Any):
         super().__init__()
         self.target = target.get_name()
         self.method = camelize(method)
