@@ -90,6 +90,10 @@ class TileLayer(Layer):
         {% endmacro %}
         """)
 
+    tile_name: str
+    tiles: str
+    options: dict[str, Any]
+
     def __init__(
         self,
         tiles: str | xyzservices.TileProvider = "OpenStreetMap",
@@ -106,7 +110,7 @@ class TileLayer(Layer):
         subdomains: str = "abc",
         tms: bool = False,
         opacity: float = 1,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         if isinstance(tiles, str):
             if tiles.lower() == "openstreetmap":
@@ -204,6 +208,9 @@ class WmsTileLayer(Layer):
         {% endmacro %}
         """)  # noqa
 
+    url: str
+    options: dict[str, Any]
+
     def __init__(
         self,
         url: str,
@@ -217,7 +224,7 @@ class WmsTileLayer(Layer):
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self.url = url
@@ -312,6 +319,11 @@ class ImageOverlay(Layer):
         {% endmacro %}
         """)
 
+    bounds: TypeBounds
+    options: dict[str, Any]
+    pixelated: bool
+    url: str
+
     def __init__(
         self,
         image: Any,
@@ -324,7 +336,7 @@ class ImageOverlay(Layer):
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "ImageOverlay"
@@ -383,6 +395,10 @@ class VideoOverlay(Layer):
             );
         {% endmacro %}
         """)
+
+    video_url: str
+    bounds: TypeBounds
+    options: dict[str, Any]
 
     def __init__(
         self,
