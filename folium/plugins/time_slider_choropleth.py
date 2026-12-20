@@ -84,16 +84,12 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
             let fill_map = function(){
                 for (var feature_id in styledict){
-                    let style = styledict[feature_id]//[current_timestamp];
-                    var fillColor = 'white';
-                    var opacity = 0;
-                    if (current_timestamp in style){
-                        fillColor = style[current_timestamp]['color'];
-                        opacity = style[current_timestamp]['opacity'];
-                        d3.selectAll('#{{ this.get_name() }}-feature-'+feature_id
-                        ).attr('fill', fillColor)
-                        .style('fill-opacity', opacity);
-                    }
+                    let style = styledict[feature_id][current_timestamp] || {
+                        color: 'white', opacity: 0
+                    };
+                    d3.selectAll('#{{ this.get_name() }}-feature-'+feature_id)
+                        .attr('fill', style.color)
+                        .style('fill-opacity', style.opacity);
                 }
             }
 
