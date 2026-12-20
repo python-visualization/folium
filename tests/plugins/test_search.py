@@ -54,6 +54,8 @@ def test_search_restores_layer_map_membership():
         < rendered.index(add_control)
         < rendered.index(remove_layer)
     )
+
+
 def test_search_quotes_strings():
     m = folium.Map([0, 0], tiles=None)
     layer = folium.GeoJson(
