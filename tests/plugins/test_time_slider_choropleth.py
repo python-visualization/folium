@@ -164,11 +164,9 @@ def test_sparse_timestamps_clear_the_previous_fill():
     rendered = normalize(plugin._template.module.script(plugin))
 
     # Apply the transparent default even when the new timestamp has no entry.
-    assert normalize(
-        """
+    assert normalize("""
         let style = styledict[feature_id][current_timestamp] || {
             color: 'white', opacity: 0
         };
-        """
-    ) in rendered
+        """) in rendered
     assert normalize(".style('fill-opacity', style.opacity)") in rendered
