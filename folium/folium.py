@@ -7,7 +7,7 @@ import time
 import webbrowser
 from collections.abc import Sequence
 from importlib.resources import files as _resource_files
-from typing import Any
+from typing import Any, Literal
 
 from branca.element import Element, Figure
 
@@ -80,7 +80,10 @@ class GlobalSwitches(Element):
         </script>
     """)
 
-    def __init__(self, no_touch=False, disable_3d=False):
+    no_touch: bool
+    disable_3d: bool
+
+    def __init__(self, no_touch: bool = False, disable_3d: bool = False):
         super().__init__()
         self._name = "GlobalSwitches"
         self.no_touch = no_touch
@@ -271,6 +274,22 @@ class Map(JSCSSMixin, Evented):
     # Inlined into the map header as a ``<style>`` block (see ``_GLYPHICONS_CSS``).
     glyphicons_css = _GLYPHICONS_CSS
 
+    png_enabled: bool
+    location: list[float]
+    width: tuple[float, str]
+    height: tuple[float, str]
+    left: tuple[float, str]
+    top: tuple[float, str]
+    position: str
+    font_size: str
+    crs: str
+    control_scale: bool
+    zoom_control_position: bool
+    zoom_control: Literal["topleft", "topright", "bottomleft", "bottomright"]
+    global_switches: GlobalSwitches
+    options: dict[str, Any]
+    objects_to_stay_in_front: list[Layer]
+
     def __init__(
         self,
         location: Sequence[float] | None = None,
@@ -336,7 +355,7 @@ class Map(JSCSSMixin, Evented):
                 raise ValueError(
                     "Incorrect value for `zoom_control`, choose from 'topleft', 'topright', 'bottomleft' or 'bottomright'."
                 )
-            self.zoom_control = zoom_control
+            self.zoom_control = zoom_control  # type: ignore[assignment]
         else:
             self.zoom_control_position = False
 
@@ -350,7 +369,7 @@ class Map(JSCSSMixin, Evented):
             **kwargs,
         )
 
-        self.objects_to_stay_in_front: list[Layer] = []
+        self.objects_to_stay_in_front = []
 
         if isinstance(tiles, TileLayer):
             self.add_child(tiles)
