@@ -4,6 +4,8 @@ Test MarkerCluster
 """
 
 import numpy as np
+import pandas as pd
+import pytest
 
 import folium
 from folium import plugins
@@ -68,3 +70,32 @@ def test_marker_cluster():
             [59.839718052359274, 29.94931046497927],
         ],
     )
+
+
+def test_marker_cluster_pairs_options_by_position():
+    popups = [folium.Popup("first"), folium.Popup("second")]
+    icons = [folium.Icon(color="red"), folium.Icon(color="blue")]
+    cluster = plugins.MarkerCluster(
+        [[1, 2], [3, 4]],
+        popups=pd.Series(popups, index=[10, 20]),
+        icons=np.array(icons, dtype=object),
+    )
+
+    first, second = cluster._children.values()
+    assert list(first._children.values()) == [icons[0], popups[0]]
+    assert list(second._children.values()) == [icons[1], popups[1]]
+
+
+def test_marker_cluster_popup_array_without_icons():
+    cluster = plugins.MarkerCluster(
+        [[1, 2], [3, 4]], popups=np.array(["first", None], dtype=object)
+    )
+    first, second = cluster._children.values()
+    assert isinstance(next(iter(first._children.values())), folium.Popup)
+    assert not second._children
+
+
+@pytest.mark.parametrize("options", [{"icons": [None]}, {"popups": [None] * 3}])
+def test_marker_cluster_requires_one_option_per_location(options):
+    with pytest.raises(ValueError, match="zip"):
+        plugins.MarkerCluster([[1, 2], [3, 4]], **options)
