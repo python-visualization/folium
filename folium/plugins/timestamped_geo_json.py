@@ -4,6 +4,7 @@ from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.folium import Map
+from folium.plugins.polyline_text_path import PolyLineTextPath
 from folium.template import Template
 from folium.utilities import get_bounds, remove_empty
 
@@ -52,6 +53,17 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         time has passed. If None, all previous times will be shown.
         Format: ISO8601 Duration
         ex: 'P1M' 1/month, 'P1D' 1/day, 'PT1H' 1/hour, and 'PT1M' 1/minute
+    date_display_format: str, default None
+        Show the current time in a separate map control using a Moment.js
+        format, such as ``"YYYY"``. None disables the extra control.
+    date_display_position: str, default "topright"
+        Leaflet position of the extra date control.
+    line_text: str, default None
+        Text drawn along animated LineStrings, for example " ▶ ".
+        This loads Leaflet.TextPath and requires SVG rendering.
+    line_text_options: dict, default None
+        Leaflet.TextPath options. Text repeats by default. See
+        :class:`~folium.plugins.PolyLineTextPath` for supported options.
 
     Examples
     --------
@@ -84,7 +96,7 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                 _getDisplayDateFormat: function(date){
                     var newdate = new moment(date);
                     console.log(newdate)
-                    return newdate.format("{{this.date_options}}");
+                    return newdate.format({{ this.date_options|tojson }});
                 }
             });
             {{this._parent.get_name()}}.timeDimension = L.timeDimension(
@@ -122,6 +134,13 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                         return feature.properties.style;
                     },
                     onEachFeature: function(feature, layer) {
+                        {% if this.line_text is not none %}
+                        if (feature.geometry.type === 'LineString' &&
+                            feature.geometry.coordinates.length >= 2) {
+                            layer.setText({{ this.line_text|tojson }},
+                                          {{ this.line_text_options|tojavascript }});
+                        }
+                        {% endif %}
                         if (feature.properties.popup) {
                         layer.bindPopup(feature.properties.popup);
                         }
@@ -150,6 +169,32 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                 );
             };
             {{this.get_name()}}.addTo({{this._parent.get_name()}});
+            {% if this.date_display_format is not none %}
+            var {{this.get_name()}}_dimension = {{this._parent.get_name()}}.timeDimension;
+            var {{this.get_name()}}_dateControl = L.control({
+                position: {{ this.date_display_position|tojson }}
+            });
+            {{this.get_name()}}_dateControl.onAdd = function() {
+                var element = L.DomUtil.create('div', 'leaflet-control');
+                element.style.background = 'white';
+                element.style.padding = '0.4em 0.7em';
+                element.style.fontWeight = 'bold';
+                var update = function() {
+                    var time = {{this.get_name()}}_dimension.getCurrentTime();
+                    element.textContent = time == null ? '' : moment(time).format(
+                        {{ this.date_display_format|tojson }}
+                    );
+                };
+                this._updateDateDisplay = update;
+                {{this.get_name()}}_dimension.on('timeload', update);
+                update();
+                return element;
+            };
+            {{this.get_name()}}_dateControl.onRemove = function() {
+                {{this.get_name()}}_dimension.off('timeload', this._updateDateDisplay);
+            };
+            {{this.get_name()}}_dateControl.addTo({{this._parent.get_name()}});
+            {% endif %}
         {% endmacro %}
         """)  # noqa
 
@@ -202,6 +247,10 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         time_slider_drag_update=False,
         duration=None,
         speed_slider=True,
+        date_display_format=None,
+        date_display_position="topright",
+        line_text=None,
+        line_text_options=None,
     ):
         super().__init__()
         self._name = "TimestampedGeoJson"
@@ -218,7 +267,25 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         self.add_last_point = bool(add_last_point)
         self.period = period
         self.date_options = date_options
+        if date_display_position not in (
+            "topleft",
+            "topright",
+            "bottomleft",
+            "bottomright",
+        ):
+            raise ValueError("Invalid date display position")
+        if date_display_format is not None and not isinstance(date_display_format, str):
+            raise TypeError("date_display_format must be a string or None")
+        self.date_display_format = date_display_format
+        self.date_display_position = date_display_position
         self.duration = "undefined" if duration is None else '"' + duration + '"'
+        if line_text is not None and (not isinstance(line_text, str) or not line_text):
+            raise ValueError("line_text must be a nonempty string or None")
+        self.line_text = line_text
+        self.line_text_options = {"repeat": True, **(line_text_options or {})}
+        self.default_js = list(self.default_js)
+        if line_text is not None:
+            self.default_js.extend(PolyLineTextPath.default_js)
 
         self.options = remove_empty(
             position="bottomleft",
