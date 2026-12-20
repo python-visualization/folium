@@ -297,12 +297,14 @@ def test_color_line_with_single_pass_colors(colormap):
     ]
     assert len(actual_segments) == 2
     assert actual_segments == expected_segments
-    
+
+
 def test_color_line_default_weight_and_opacity():
     color_line = folium.ColorLine([[0, 0], [0, 45], [45, 45]], [0, 1])
     for polyline in color_line._children.values():
         assert polyline.options["weight"] == 2
         assert polyline.options["opacity"] == 1
+
 
 @pytest.fixture
 def vegalite_spec(version):
