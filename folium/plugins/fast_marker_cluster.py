@@ -60,7 +60,6 @@ class FastMarkerCluster(MarkerCluster):
                     marker.addTo(cluster);
                 }
 
-                cluster.addTo({{ this._parent.get_name() }});
                 return cluster;
             })();
         {% endmacro %}""")

@@ -185,7 +185,7 @@ class Vega(JSCSSMixin):
         """Renders the HTML representation of the element."""
         super().render(**kwargs)
 
-        self.json = json.dumps(self.data)
+        self.json = _to_escaped_json(self.data)
 
         self._parent.html.add_child(
             Element(Template("""
@@ -275,7 +275,7 @@ class VegaLite(MacroElement):
         if isinstance(self.data, str):
             self.data = json.loads(self.data)
 
-        self.json = json.dumps(self.data)
+        self.json = _to_escaped_json(self.data)
 
         # Size Parameters.
         self.width = _parse_size(
@@ -590,8 +590,8 @@ class GeoJson(Layer):
                 parent.eachLayer(function (child) {
                     if (child.feature === undefined) { child.feature = feature; }
                     propagate(child);
-                })
-            })(layer)
+                });
+            })(layer);
             {%- if this.on_each_feature %}
             ({{this.on_each_feature}})(feature, layer);
             {%- endif %}
@@ -866,7 +866,7 @@ class GeoJson(Layer):
         super().render()
 
 
-TypeStyleMapping = dict[str, str | list[str | int]]
+TypeStyleMapping = dict[str, str | list[str | int | float]]
 
 
 class GeoJsonStyleMapper:
@@ -913,8 +913,12 @@ class GeoJsonStyleMapper:
         self._set_default_key(mapping)
         return mapping
 
-    def get_feature_id(self, feature: dict) -> str | int:
-        """Return a value identifying the feature."""
+    def get_feature_id(self, feature: dict) -> str | int | float:
+        """Return a value identifying the feature.
+
+        A GeoJSON feature id can be a string or any number (RFC 7946), so
+        float ids are allowed as well.
+        """
         prefix = "feature.properties["
         if self.feature_identifier.startswith(prefix):
             key = json.loads(self.feature_identifier[len(prefix) : -1])
@@ -922,7 +926,7 @@ class GeoJsonStyleMapper:
         else:
             fields = self.feature_identifier.split(".")[1:]
             value = functools.reduce(operator.getitem, fields, feature)
-        assert isinstance(value, (str, int))
+        assert isinstance(value, (str, int, float))
         return value
 
     @staticmethod
@@ -934,7 +938,8 @@ class GeoJsonStyleMapper:
     @staticmethod
     def _set_default_key(mapping: TypeStyleMapping) -> None:
         """Replace the field with the most features with a 'default' field."""
-        key_longest = max(mapping, key=mapping.get)  # type: ignore
+        # Prefer the last group on ties for compatibility with GeoPandas.
+        key_longest = max(reversed(mapping), key=lambda key: len(mapping[key]))
         mapping["default"] = key_longest
         del mapping[key_longest]
 
@@ -1011,7 +1016,7 @@ class TopoJson(JSCSSMixin, Layer):
                     smoothFactor: {{ this.smooth_factor|tojson }},
                 {%- endif %}
                 }
-            ).addTo({{ this._parent.get_name() }});
+            );
             {{ this.get_name() }}.setStyle(function(feature) {
                 return feature.properties.style;
             });
@@ -1072,10 +1077,25 @@ class TopoJson(JSCSSMixin, Layer):
     def style_data(self) -> None:
         """Applies self.style_function to each feature of self.data."""
 
+        # Write the styles into copies of the dicts on the object path, the
+        # geometries and their properties, so the dict that was passed in is
+        # left as it was and other layers made from it don't pick them up.
+        # The arcs, which hold most of the data, are not copied.
+        *keys, last_key = self.object_path.split(".")
+        self.data = parent = dict(self.data)
+        for key in keys:
+            parent[key] = dict(parent[key])
+            parent = parent[key]
+        parent[last_key] = dict(parent[last_key])
+        if "geometries" in parent[last_key]:
+            parent[last_key]["geometries"] = [
+                dict(geometry) for geometry in parent[last_key]["geometries"]
+            ]
         for feature in self._get_geometries():
-            feature.setdefault("properties", {}).setdefault("style", {}).update(
-                self.style_function(feature)
-            )  # noqa
+            properties = dict(feature.get("properties", {}))
+            properties["style"] = dict(properties.get("style", {}))
+            feature["properties"] = properties
+            properties["style"].update(self.style_function(feature))
 
     def _get_geometries(self) -> list:
         """Return the selected TopoJSON object as a list of geometries."""
@@ -1852,7 +1872,8 @@ class ClickForMarker(MacroElement):
         if isinstance(popup, Element):
             popup = popup.render()
         if popup:
-            self.popup = "`" + escape_backticks(popup) + "`"  # type: ignore
+            # ${lat} and ${lng} are documented placeholders, so keep them.
+            self.popup = "`" + escape_backticks(popup, interpolate=True) + "`"  # type: ignore
         else:
             self.popup = '"Latitude: " + lat + "<br>Longitude: " + lng '
 
@@ -1993,8 +2014,8 @@ class ColorLine(FeatureGroup):
         colors: Iterable[float],
         colormap: ColorMap | Sequence[Any] | None = None,
         nb_steps: int = 12,
-        weight: int | None = None,
-        opacity: float | None = None,
+        weight: int = 2,
+        opacity: float = 1,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
