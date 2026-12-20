@@ -317,8 +317,6 @@ class Map(JSCSSMixin, Evented):
         # Map Size Parameters.
         self.width = _parse_size(width)
         self.height = _parse_size(height)
-        self._height_is_percent = self.height[1] == "%"
-        self._width_is_percent = self.width[1] == "%"
         self.left = _parse_size(left)
         self.top = _parse_size(top)
         self.position = position
@@ -361,6 +359,14 @@ class Map(JSCSSMixin, Evented):
                 tiles=tiles, attr=attr, min_zoom=min_zoom, max_zoom=max_zoom
             )
             self.add_child(tile_layer, name=tile_layer.tile_name)
+
+    @property
+    def _width_is_percent(self) -> bool:
+        return self.width[1] == "%"
+
+    @property
+    def _height_is_percent(self) -> bool:
+        return self.height[1] == "%"
 
     def _repr_html_(self, **kwargs) -> str:
         """Displays the HTML Map in a Jupyter notebook."""
