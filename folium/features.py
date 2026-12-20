@@ -32,7 +32,7 @@ from branca.utilities import color_brewer
 from folium.elements import JSCSSMixin
 from folium.folium import Map
 from folium.map import Class, FeatureGroup, Icon, Layer, Marker, Popup, Tooltip
-from folium.template import Template, _to_escaped_json
+from folium.template import Template, _json_default, _to_escaped_json
 from folium.utilities import (
     JsCode,
     TypeBoundsReturn,
@@ -764,7 +764,7 @@ class GeoJson(Layer):
             self.embed = True
             if hasattr(data, "to_crs"):
                 data = data.to_crs("EPSG:4326")
-            return json.loads(json.dumps(data.__geo_interface__))
+            return json.loads(json.dumps(data.__geo_interface__, default=_json_default))
         else:
             raise ValueError(
                 "Cannot render objects with any missing geometries" f": {data!r}"

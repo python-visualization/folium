@@ -1,6 +1,8 @@
+import datetime
 import json
 
 import numpy as np
+import pandas as pd
 import pytest
 from branca.element import Element
 
@@ -90,6 +92,20 @@ def test_template_environment_class():
     ],
 )
 def test_to_escaped_json_numpy(value, expected):
+    assert json.loads(_to_escaped_json(value)) == expected
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (datetime.date(2020, 1, 2), "2020-01-02"),
+        (datetime.datetime(2020, 1, 2, 3, 4, 5), "2020-01-02T03:04:05"),
+        (datetime.time(3, 4, 5), "03:04:05"),
+        (pd.Timestamp("2020-01-02 03:04:05"), "2020-01-02T03:04:05"),
+        (pd.Timestamp("2020-01-02", tz="UTC"), "2020-01-02T00:00:00+00:00"),
+    ],
+)
+def test_to_escaped_json_dates(value, expected):
     assert json.loads(_to_escaped_json(value)) == expected
 
 
