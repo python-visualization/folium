@@ -97,8 +97,9 @@ def test_heat_map_with_time_bounds():
 
 
 @pytest.mark.parametrize("start_index, expected", [(0, 1), (5, 6), (-1, 10)])
-def test_heat_map_with_time_start_index(start_index, expected):
-    data = [[[48.0, 5.0]] for _ in range(10)]
+@pytest.mark.parametrize("container", [list, np.array])
+def test_heat_map_with_time_start_index(start_index, expected, container):
+    data = container([[[48.0, 5.0]] for _ in range(10)])
     m = folium.Map()
     hm = plugins.HeatMapWithTime(data, start_index=start_index).add_to(m)
 
