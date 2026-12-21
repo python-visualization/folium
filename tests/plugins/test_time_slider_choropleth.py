@@ -162,7 +162,7 @@ def test_stroke_dash_array_custom():
     assert ".attr('stroke-dasharray', '0')" in rendered
     assert ".attr('stroke-dasharray', '5,5')" not in rendered
 
-    
+
 def _single_feature_plugin(**kwargs):
     folium.GeoJson(geojson, name="other").add_to(m)
     plugin = TimeSliderChoropleth(geojson, styledict)
@@ -173,7 +173,7 @@ def _single_feature_plugin(**kwargs):
     selector = f"d3.selectAll('path[id^=\"{plugin.get_name()}-feature-\"]')"
     assert selector in rendered
 
-    
+
 def test_sparse_timestamps_clear_the_previous_fill():
     data = {"type": "FeatureCollection", "features": []}
     styledict = {
