@@ -298,8 +298,8 @@ def test_color_line_colors_generator(colormap):
 
     assert segments(result)
     assert segments(result) == segments(expected)
-    
-    
+
+
 @pytest.mark.parametrize("colormap", [None, ["green", "red"]])
 def test_color_line_with_single_pass_colors(colormap):
     positions = [(0, 0), (0, 45), (45, 45)]
