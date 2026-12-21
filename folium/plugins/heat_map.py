@@ -1,5 +1,6 @@
 import math
 import warnings
+from typing import Any, SupportsFloat, TypeVar
 
 import numpy as np
 
@@ -13,6 +14,8 @@ from folium.utilities import (
     remove_empty,
     validate_location,
 )
+
+_GradientKeyT = TypeVar("_GradientKeyT", bound=float | str)
 
 
 class HeatMap(JSCSSMixin, Layer):
@@ -62,26 +65,29 @@ class HeatMap(JSCSSMixin, Layer):
         ),
     ]
 
+    data: list[list[float]]
+    options: dict[str, Any]
+
     def __init__(
         self,
-        data,
-        name=None,
-        min_opacity=0.5,
-        max_zoom=18,
-        radius=25,
-        blur=15,
-        gradient=None,
-        overlay=True,
-        control=True,
-        show=True,
-        **kwargs,
+        data: Any,
+        name: str | None = None,
+        min_opacity: float = 0.5,
+        max_zoom: float = 18,
+        radius: int = 25,
+        blur: int = 15,
+        gradient: dict[_GradientKeyT, str] | None = None,
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
+        **kwargs: Any,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "HeatMap"
         data = if_pandas_df_convert_to_numpy(data)
-        weights = {}
+        weights: dict[float, float] = {}
 
-        def convert_weight(value):
+        def convert_weight(value: SupportsFloat) -> float:
             weight = float(value)
             # Keep negative zero distinct from positive zero in the output.
             if weight == 0.0 and math.copysign(1.0, weight) < 0:
@@ -95,6 +101,7 @@ class HeatMap(JSCSSMixin, Layer):
             for line in data  # noqa: E999
         ]
         width = len(self.data[0]) if self.data else 0
+        has_nan: bool | np.bool_
         if any(len(row) != width for row in self.data):
             # Let NumPy report the original error for ragged input.
             has_nan = np.any(np.isnan(self.data))
@@ -117,14 +124,14 @@ class HeatMap(JSCSSMixin, Layer):
             **kwargs,
         )
 
-    def _get_self_bounds(self):
+    def _get_self_bounds(self) -> list[list[float | None]]:
         """
         Computes the bounds of the object itself (not including it's children)
         in the form [[lat_min, lon_min], [lat_max, lon_max]].
 
         """
 
-        bounds = [[None, None], [None, None]]
+        bounds: list[list[float | None]] = [[None, None], [None, None]]
         for point in self.data:
             bounds = [
                 [
