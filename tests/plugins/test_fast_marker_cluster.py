@@ -59,7 +59,6 @@ def test_fast_marker_cluster():
                 marker.addTo(cluster);
             }
 
-            cluster.addTo({{ this._parent.get_name() }});
             return cluster;
         })();
     """)

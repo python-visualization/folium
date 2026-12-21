@@ -1,3 +1,5 @@
+from itertools import repeat
+
 from folium.elements import JSCSSMixin
 from folium.map import Layer, Marker
 from folium.template import Template
@@ -12,9 +14,9 @@ class MarkerCluster(JSCSSMixin, Layer):
     ----------
     locations: list of list or array of shape (n, 2).
         Data points of the form [[lat, lng]].
-    popups: list of length n, default None
+    popups: iterable of length n, default None
         Popup for each marker, either a Popup object or a string or None.
-    icons: list of length n, default None
+    icons: iterable of length n, default None
         Icon for each marker, either an Icon object or a string or None.
     name : string, default None
         The name of the Layer, as it will appear in LayerControls
@@ -93,12 +95,12 @@ class MarkerCluster(JSCSSMixin, Layer):
 
         if locations is not None:
             locations = validate_locations(locations)
-            for i, location in enumerate(locations):
-                self.add_child(
-                    Marker(
-                        location, popup=popups and popups[i], icon=icons and icons[i]
-                    )
-                )
+            if popups is None:
+                popups = repeat(None, len(locations))
+            if icons is None:
+                icons = repeat(None, len(locations))
+            for location, popup, icon in zip(locations, popups, icons, strict=True):
+                self.add_child(Marker(location, popup=popup, icon=icon))
 
         self.options = remove_empty(**kwargs)
         if icon_create_function is not None:

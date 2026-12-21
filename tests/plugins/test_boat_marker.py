@@ -66,3 +66,14 @@ def test_boat_marker_with_no_wind_speed_or_heading():
     """)
 
     assert normalize(tmpl.render(this=bm1)) in out
+
+
+def test_boat_marker_and_marker_cluster_load_both_scripts():
+    m = folium.Map()
+    plugins.MarkerCluster().add_to(m)
+    plugins.BoatMarker((34, -43)).add_to(m)
+
+    html = m.get_root().render()
+
+    assert "leaflet.markercluster.js" in html
+    assert "leaflet.boatmarker.min.js" in html
