@@ -1,4 +1,5 @@
 import json
+from typing import Any
 
 import jinja2
 import numpy as np
@@ -54,7 +55,7 @@ def _to_escaped_json(obj: TypeJsonValue) -> str:
 
 
 class Environment(jinja2.Environment):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.filters["tojavascript"] = tojavascript
         self.policies["json.dumps_kwargs"] = {

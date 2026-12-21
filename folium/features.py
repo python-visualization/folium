@@ -2024,19 +2024,18 @@ class ColorLine(FeatureGroup):
         colors = list(colors)
 
         if colormap is None:
+            colormap = ["green", "yellow", "red"]
+
+        if isinstance(colormap, (list, tuple)):
+            # Reuse the values after finding the bounds, even for one-shot iterators.
+            colors = list(colors)
             cm: StepColormap = LinearColormap(
-                ["green", "yellow", "red"],
+                colormap,
                 vmin=min(colors),
                 vmax=max(colors),
             ).to_step(nb_steps)
         elif isinstance(colormap, LinearColormap):
             cm = colormap.to_step(nb_steps)
-        elif isinstance(colormap, list) or isinstance(colormap, tuple):
-            cm = LinearColormap(
-                colormap,
-                vmin=min(colors),
-                vmax=max(colors),
-            ).to_step(nb_steps)
         elif isinstance(colormap, StepColormap):
             cm = colormap
         else:
