@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>WebGL Earth &#8212; Folium 1.0.1.dev69+g635f33521 documentation</title>
+    <title>WebGL Earth &#8212; Folium 1.0.1.dev70+g8b224576a documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=3eea668b"></script>
+    <script src="../../_static/documentation_options.js?v=69c64576"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev69+g635f33521" />
+  <meta name="docsearch:version" content="1.0.1.dev70+g8b224576a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -464,6 +464,7 @@
 <li class="toctree-l2"><a class="reference internal" href="side_by_side_layers.html">SideBySideLayers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tag_filter_button.html">TagFilterButton</a></li>
 <li class="toctree-l2"><a class="reference internal" href="terminator.html">Terminator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tile_layer_color_filter.html">Tile Layer Color Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timeline.html">Timeline and TimelineSlider</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timeslider_choropleth.html">TimeSliderChoropleth</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timestamped_geojson.html">TimestampedGeoJson</a></li>
@@ -586,7 +587,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_613bf5a0e51954d7b8e3b740bffa6c67 {
+                #map_87a833738498f3359e08d4a64b2a1e0a {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -827,10 +828,10 @@
     &lt;script src=&quot;https://www.webglearth.com/v2/api.js&quot;&gt;&lt;/script&gt;
 
             &lt;style&gt;
-                #map_613bf5a0e51954d7b8e3b740bffa6c67 {
+                #map_87a833738498f3359e08d4a64b2a1e0a {
                     display: none !important;
                 }
-                #webgl-earth-web_gl_earth_96c5460a75d16b4563ddc45405c3c77e {
+                #webgl-earth-web_gl_earth_8b10ad943143cd0902117f120b44dacb {
                     height: 600px;
                     width: 100%;
                     position: relative;
@@ -857,14 +858,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_613bf5a0e51954d7b8e3b740bffa6c67&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_87a833738498f3359e08d4a64b2a1e0a&quot; &gt;&lt;/div&gt;
 
 
             &lt;div style=&quot;position: relative;&quot;&gt;
-                &lt;div id=&quot;webgl-earth-web_gl_earth_96c5460a75d16b4563ddc45405c3c77e&quot;&gt;&lt;/div&gt;
+                &lt;div id=&quot;webgl-earth-web_gl_earth_8b10ad943143cd0902117f120b44dacb&quot;&gt;&lt;/div&gt;
                 &lt;button
                     class=&quot;webgl-earth-reset-btn&quot;
-                    onclick=&quot;web_gl_earth_96c5460a75d16b4563ddc45405c3c77e.setView(
+                    onclick=&quot;web_gl_earth_8b10ad943143cd0902117f120b44dacb.setView(
                         [20.0, 0.0],
                         2
                     )&quot;
@@ -877,8 +878,8 @@
 &lt;script&gt;
 
 
-            var map_613bf5a0e51954d7b8e3b740bffa6c67 = L.map(
-                &quot;map_613bf5a0e51954d7b8e3b740bffa6c67&quot;,
+            var map_87a833738498f3359e08d4a64b2a1e0a = L.map(
+                &quot;map_87a833738498f3359e08d4a64b2a1e0a&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -895,7 +896,7 @@
 
 
 
-            var tile_layer_3e680a2e25fc05cb1d1d1fe8d71bcd96 = L.tileLayer(
+            var tile_layer_3faab2afc7d138c679008c159c417f4e = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -912,11 +913,11 @@
             );
 
 
-            tile_layer_3e680a2e25fc05cb1d1d1fe8d71bcd96.addTo(map_613bf5a0e51954d7b8e3b740bffa6c67);
+            tile_layer_3faab2afc7d138c679008c159c417f4e.addTo(map_87a833738498f3359e08d4a64b2a1e0a);
 
 
-            var web_gl_earth_96c5460a75d16b4563ddc45405c3c77e = WE.map(
-                &#x27;webgl-earth-web_gl_earth_96c5460a75d16b4563ddc45405c3c77e&#x27;,
+            var web_gl_earth_8b10ad943143cd0902117f120b44dacb = WE.map(
+                &#x27;webgl-earth-web_gl_earth_8b10ad943143cd0902117f120b44dacb&#x27;,
                 {
   &quot;center&quot;: [
 20.0,
@@ -933,11 +934,11 @@
                     attribution: &#x27;&amp;copy; OpenStreetMap contributors&#x27;,
                     subdomains: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]
                 }
-            ).addTo(web_gl_earth_96c5460a75d16b4563ddc45405c3c77e);
+            ).addTo(web_gl_earth_8b10ad943143cd0902117f120b44dacb);
 
             // Block right-click tilt
             (function() {
-                var container = document.getElementById(&#x27;webgl-earth-web_gl_earth_96c5460a75d16b4563ddc45405c3c77e&#x27;);
+                var container = document.getElementById(&#x27;webgl-earth-web_gl_earth_8b10ad943143cd0902117f120b44dacb&#x27;);
                 container.addEventListener(&#x27;contextmenu&#x27;, function(e) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -951,27 +952,27 @@
             })();
 
 
-            var web_gl_earth_marker_a8de5e9bd7d32ff17461b29837d95059 = WE.marker(
+            var web_gl_earth_marker_126e6ee3674bc16986156e1f803b4edc = WE.marker(
                 [48.8566, 2.3522]
-            ).addTo(web_gl_earth_96c5460a75d16b4563ddc45405c3c77e);
+            ).addTo(web_gl_earth_8b10ad943143cd0902117f120b44dacb);
 
-            web_gl_earth_marker_a8de5e9bd7d32ff17461b29837d95059.bindPopup(&quot;Paris&quot;);
+            web_gl_earth_marker_126e6ee3674bc16986156e1f803b4edc.bindPopup(&quot;Paris&quot;);
 
 
 
-            var web_gl_earth_marker_d7924576bec76e64d78710a1595c4d3b = WE.marker(
+            var web_gl_earth_marker_7e635e7ce0e93c9e1ab8a588aa17cc53 = WE.marker(
                 [35.6762, 139.6503]
-            ).addTo(web_gl_earth_96c5460a75d16b4563ddc45405c3c77e);
+            ).addTo(web_gl_earth_8b10ad943143cd0902117f120b44dacb);
 
-            web_gl_earth_marker_d7924576bec76e64d78710a1595c4d3b.bindPopup(&quot;Tokyo&quot;);
+            web_gl_earth_marker_7e635e7ce0e93c9e1ab8a588aa17cc53.bindPopup(&quot;Tokyo&quot;);
 
 
 
-            var web_gl_earth_marker_d7f5aef037473486740ca20e2d4111d1 = WE.marker(
+            var web_gl_earth_marker_3ade4680d167a8aaa3b3fe10d380e129 = WE.marker(
                 [40.7128, -74.006]
-            ).addTo(web_gl_earth_96c5460a75d16b4563ddc45405c3c77e);
+            ).addTo(web_gl_earth_8b10ad943143cd0902117f120b44dacb);
 
-            web_gl_earth_marker_d7f5aef037473486740ca20e2d4111d1.bindPopup(&quot;New York&quot;);
+            web_gl_earth_marker_3ade4680d167a8aaa3b3fe10d380e129.bindPopup(&quot;New York&quot;);
 
 
 &lt;/script&gt;
@@ -1026,7 +1027,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_4a465f1e4cf6b391790be88ad9106de7 {
+                #map_efea70e7f307ef8144ddef34e52556ed {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1267,10 +1268,10 @@
     &lt;script src=&quot;https://www.webglearth.com/v2/api.js&quot;&gt;&lt;/script&gt;
 
             &lt;style&gt;
-                #map_4a465f1e4cf6b391790be88ad9106de7 {
+                #map_efea70e7f307ef8144ddef34e52556ed {
                     display: none !important;
                 }
-                #webgl-earth-web_gl_earth_eed1602082315212eaf3c984955ab063 {
+                #webgl-earth-web_gl_earth_126e04ec6d096b92f82bddd6400319cb {
                     height: 600px;
                     width: 100%;
                     position: relative;
@@ -1297,14 +1298,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_4a465f1e4cf6b391790be88ad9106de7&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_efea70e7f307ef8144ddef34e52556ed&quot; &gt;&lt;/div&gt;
 
 
             &lt;div style=&quot;position: relative;&quot;&gt;
-                &lt;div id=&quot;webgl-earth-web_gl_earth_eed1602082315212eaf3c984955ab063&quot;&gt;&lt;/div&gt;
+                &lt;div id=&quot;webgl-earth-web_gl_earth_126e04ec6d096b92f82bddd6400319cb&quot;&gt;&lt;/div&gt;
                 &lt;button
                     class=&quot;webgl-earth-reset-btn&quot;
-                    onclick=&quot;web_gl_earth_eed1602082315212eaf3c984955ab063.setView(
+                    onclick=&quot;web_gl_earth_126e04ec6d096b92f82bddd6400319cb.setView(
                         [20.0, 0.0],
                         2
                     )&quot;
@@ -1317,8 +1318,8 @@
 &lt;script&gt;
 
 
-            var map_4a465f1e4cf6b391790be88ad9106de7 = L.map(
-                &quot;map_4a465f1e4cf6b391790be88ad9106de7&quot;,
+            var map_efea70e7f307ef8144ddef34e52556ed = L.map(
+                &quot;map_efea70e7f307ef8144ddef34e52556ed&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -1335,7 +1336,7 @@
 
 
 
-            var tile_layer_d7f0bcb74fe46c3742f93c1695775bcd = L.tileLayer(
+            var tile_layer_b57171be3e0e8f01615df0047e993d5c = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1352,11 +1353,11 @@
             );
 
 
-            tile_layer_d7f0bcb74fe46c3742f93c1695775bcd.addTo(map_4a465f1e4cf6b391790be88ad9106de7);
+            tile_layer_b57171be3e0e8f01615df0047e993d5c.addTo(map_efea70e7f307ef8144ddef34e52556ed);
 
 
-            var web_gl_earth_eed1602082315212eaf3c984955ab063 = WE.map(
-                &#x27;webgl-earth-web_gl_earth_eed1602082315212eaf3c984955ab063&#x27;,
+            var web_gl_earth_126e04ec6d096b92f82bddd6400319cb = WE.map(
+                &#x27;webgl-earth-web_gl_earth_126e04ec6d096b92f82bddd6400319cb&#x27;,
                 {
   &quot;center&quot;: [
 20.0,
@@ -1373,11 +1374,11 @@
                     attribution: &#x27;&amp;copy; OpenStreetMap contributors&#x27;,
                     subdomains: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]
                 }
-            ).addTo(web_gl_earth_eed1602082315212eaf3c984955ab063);
+            ).addTo(web_gl_earth_126e04ec6d096b92f82bddd6400319cb);
 
             // Block right-click tilt
             (function() {
-                var container = document.getElementById(&#x27;webgl-earth-web_gl_earth_eed1602082315212eaf3c984955ab063&#x27;);
+                var container = document.getElementById(&#x27;webgl-earth-web_gl_earth_126e04ec6d096b92f82bddd6400319cb&#x27;);
                 container.addEventListener(&#x27;contextmenu&#x27;, function(e) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1391,7 +1392,7 @@
             })();
 
 
-            var web_gl_earth_tile_layer_4363677b7cd1c3d14d6286eb817b5768 = WE.tileLayer(
+            var web_gl_earth_tile_layer_74fac1f261894e7d90ed427a4b9771c0 = WE.tileLayer(
                 &quot;https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;attribution&quot;: &quot;\u00a9 OpenStreetMap contributors&quot;,
@@ -1402,7 +1403,7 @@
 ],
   &quot;opacity&quot;: 0.5,
 }
-            ).addTo(web_gl_earth_eed1602082315212eaf3c984955ab063);
+            ).addTo(web_gl_earth_126e04ec6d096b92f82bddd6400319cb);
 
 &lt;/script&gt;
 &lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
@@ -1470,7 +1471,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_48f9ad12e3cf9006999166ec51cfa4c2 {
+                #map_2c5501d0dc9f9737e413bbc7ffffc471 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1711,10 +1712,10 @@
     &lt;script src=&quot;https://www.webglearth.com/v2/api.js&quot;&gt;&lt;/script&gt;
 
             &lt;style&gt;
-                #map_48f9ad12e3cf9006999166ec51cfa4c2 {
+                #map_2c5501d0dc9f9737e413bbc7ffffc471 {
                     display: none !important;
                 }
-                #webgl-earth-web_gl_earth_86723e00eabfaa9ed271d44a506f78f4 {
+                #webgl-earth-web_gl_earth_861dcd00148f7dea787518fd5a65632a {
                     height: 600px;
                     width: 100%;
                     position: relative;
@@ -1741,14 +1742,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_48f9ad12e3cf9006999166ec51cfa4c2&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_2c5501d0dc9f9737e413bbc7ffffc471&quot; &gt;&lt;/div&gt;
 
 
             &lt;div style=&quot;position: relative;&quot;&gt;
-                &lt;div id=&quot;webgl-earth-web_gl_earth_86723e00eabfaa9ed271d44a506f78f4&quot;&gt;&lt;/div&gt;
+                &lt;div id=&quot;webgl-earth-web_gl_earth_861dcd00148f7dea787518fd5a65632a&quot;&gt;&lt;/div&gt;
                 &lt;button
                     class=&quot;webgl-earth-reset-btn&quot;
-                    onclick=&quot;web_gl_earth_86723e00eabfaa9ed271d44a506f78f4.setView(
+                    onclick=&quot;web_gl_earth_861dcd00148f7dea787518fd5a65632a.setView(
                         [0.0, 0.0],
                         1.8
                     )&quot;
@@ -1761,8 +1762,8 @@
 &lt;script&gt;
 
 
-            var map_48f9ad12e3cf9006999166ec51cfa4c2 = L.map(
-                &quot;map_48f9ad12e3cf9006999166ec51cfa4c2&quot;,
+            var map_2c5501d0dc9f9737e413bbc7ffffc471 = L.map(
+                &quot;map_2c5501d0dc9f9737e413bbc7ffffc471&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -1779,7 +1780,7 @@
 
 
 
-            var tile_layer_e9d769ffa1c77df1e9d98f98f84a0dbc = L.tileLayer(
+            var tile_layer_122412d02724389b78134db92399128a = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1796,11 +1797,11 @@
             );
 
 
-            tile_layer_e9d769ffa1c77df1e9d98f98f84a0dbc.addTo(map_48f9ad12e3cf9006999166ec51cfa4c2);
+            tile_layer_122412d02724389b78134db92399128a.addTo(map_2c5501d0dc9f9737e413bbc7ffffc471);
 
 
-            var web_gl_earth_86723e00eabfaa9ed271d44a506f78f4 = WE.map(
-                &#x27;webgl-earth-web_gl_earth_86723e00eabfaa9ed271d44a506f78f4&#x27;,
+            var web_gl_earth_861dcd00148f7dea787518fd5a65632a = WE.map(
+                &#x27;webgl-earth-web_gl_earth_861dcd00148f7dea787518fd5a65632a&#x27;,
                 {
   &quot;center&quot;: [
 0.0,
@@ -1817,11 +1818,11 @@
                     attribution: &#x27;&amp;copy; OpenStreetMap contributors&#x27;,
                     subdomains: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]
                 }
-            ).addTo(web_gl_earth_86723e00eabfaa9ed271d44a506f78f4);
+            ).addTo(web_gl_earth_861dcd00148f7dea787518fd5a65632a);
 
             // Block right-click tilt
             (function() {
-                var container = document.getElementById(&#x27;webgl-earth-web_gl_earth_86723e00eabfaa9ed271d44a506f78f4&#x27;);
+                var container = document.getElementById(&#x27;webgl-earth-web_gl_earth_861dcd00148f7dea787518fd5a65632a&#x27;);
                 container.addEventListener(&#x27;contextmenu&#x27;, function(e) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1836,8 +1837,8 @@
 
 
             (function() {
-                var earth = web_gl_earth_86723e00eabfaa9ed271d44a506f78f4;
-                function web_gl_earth_realtime_63e1e7ccc981ec3dff65820f198bb0b9_update() {
+                var earth = web_gl_earth_861dcd00148f7dea787518fd5a65632a;
+                function web_gl_earth_realtime_9f552f475d5f60dd134e31c970facb20_update() {
                     fetch(&quot;https://api.wheretheiss.at/v1/satellites/25544&quot;)
                         .then(function(response) { return response.json(); })
                         .then(function(data) {
@@ -1861,8 +1862,8 @@
                             console.warn(&#x27;WebGLEarthRealtime error:&#x27;, err);
                         });
                 }
-                web_gl_earth_realtime_63e1e7ccc981ec3dff65820f198bb0b9_update();
-                setInterval(web_gl_earth_realtime_63e1e7ccc981ec3dff65820f198bb0b9_update, 3000);
+                web_gl_earth_realtime_9f552f475d5f60dd134e31c970facb20_update();
+                setInterval(web_gl_earth_realtime_9f552f475d5f60dd134e31c970facb20_update, 3000);
             })();
 
 &lt;/script&gt;
@@ -1955,7 +1956,7 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev69+g635f33521</div>
+Folium version 1.0.1.dev70+g8b224576a</div>
       
         <div class="footer-item">
 

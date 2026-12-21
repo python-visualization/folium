@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Draw &#8212; Folium 1.0.1.dev69+g635f33521 documentation</title>
+    <title>Draw &#8212; Folium 1.0.1.dev70+g8b224576a documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=3eea668b"></script>
+    <script src="../../_static/documentation_options.js?v=69c64576"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev69+g635f33521" />
+  <meta name="docsearch:version" content="1.0.1.dev70+g8b224576a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -464,6 +464,7 @@
 <li class="toctree-l2"><a class="reference internal" href="side_by_side_layers.html">SideBySideLayers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tag_filter_button.html">TagFilterButton</a></li>
 <li class="toctree-l2"><a class="reference internal" href="terminator.html">Terminator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tile_layer_color_filter.html">Tile Layer Color Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timeline.html">Timeline and TimelineSlider</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timeslider_choropleth.html">TimeSliderChoropleth</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timestamped_geojson.html">TimestampedGeoJson</a></li>
@@ -576,7 +577,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_55ad3d713a5ff19c9cfda0a2ea81da76 {
+                #map_ac577e1d722607d79172cab1f9ca76ca {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -820,12 +821,12 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_55ad3d713a5ff19c9cfda0a2ea81da76&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_ac577e1d722607d79172cab1f9ca76ca&quot; &gt;&lt;/div&gt;
 
 
 
             &lt;style&gt;
-                #export_draw_control_e187f7081ab70502e5f962973b0f3aed {
+                #export_draw_control_8f60880b8af53371c10843f9ada95b5c {
                     position: absolute;
                     top: 90px;
                     right: 10px;
@@ -840,15 +841,15 @@
                     text-decoration: none;
                 }
             &lt;/style&gt;
-            &lt;a href=&#x27;#&#x27; id=&#x27;export_draw_control_e187f7081ab70502e5f962973b0f3aed&#x27;&gt;Export&lt;/a&gt;
+            &lt;a href=&#x27;#&#x27; id=&#x27;export_draw_control_8f60880b8af53371c10843f9ada95b5c&#x27;&gt;Export&lt;/a&gt;
 
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_55ad3d713a5ff19c9cfda0a2ea81da76 = L.map(
-                &quot;map_55ad3d713a5ff19c9cfda0a2ea81da76&quot;,
+            var map_ac577e1d722607d79172cab1f9ca76ca = L.map(
+                &quot;map_ac577e1d722607d79172cab1f9ca76ca&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -865,7 +866,7 @@
 
 
 
-            var tile_layer_342bb6a5560d5ca364343683ca7cc99f = L.tileLayer(
+            var tile_layer_5d84adf08fc7f91e1e6b7922b34a1502 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -882,7 +883,7 @@
             );
 
 
-            tile_layer_342bb6a5560d5ca364343683ca7cc99f.addTo(map_55ad3d713a5ff19c9cfda0a2ea81da76);
+            tile_layer_5d84adf08fc7f91e1e6b7922b34a1502.addTo(map_ac577e1d722607d79172cab1f9ca76ca);
 
 
             var options = {
@@ -891,16 +892,16 @@
               edit: {},
             }
                 // FeatureGroup is to store editable layers.
-                var drawnItems_draw_control_e187f7081ab70502e5f962973b0f3aed =
+                var drawnItems_draw_control_8f60880b8af53371c10843f9ada95b5c =
                     new L.featureGroup().addTo(
-                        map_55ad3d713a5ff19c9cfda0a2ea81da76
+                        map_ac577e1d722607d79172cab1f9ca76ca
                     );
 
-            options.edit.featureGroup = drawnItems_draw_control_e187f7081ab70502e5f962973b0f3aed;
-            var draw_control_e187f7081ab70502e5f962973b0f3aed = new L.Control.Draw(
+            options.edit.featureGroup = drawnItems_draw_control_8f60880b8af53371c10843f9ada95b5c;
+            var draw_control_8f60880b8af53371c10843f9ada95b5c = new L.Control.Draw(
                 options
-            ).addTo( map_55ad3d713a5ff19c9cfda0a2ea81da76 );
-            map_55ad3d713a5ff19c9cfda0a2ea81da76.on(L.Draw.Event.CREATED, function(e) {
+            ).addTo( map_ac577e1d722607d79172cab1f9ca76ca );
+            map_ac577e1d722607d79172cab1f9ca76ca.on(L.Draw.Event.CREATED, function(e) {
                 var layer = e.layer,
                     type = e.layerType;
                 var coords = JSON.stringify(layer.toGeoJSON());
@@ -910,21 +911,21 @@
                     alert(geometry);
                     console.log(geometry);
                 });
-                drawnItems_draw_control_e187f7081ab70502e5f962973b0f3aed.addLayer(layer);
+                drawnItems_draw_control_8f60880b8af53371c10843f9ada95b5c.addLayer(layer);
             });
-            map_55ad3d713a5ff19c9cfda0a2ea81da76.on(&#x27;draw:created&#x27;, function(e) {
-                drawnItems_draw_control_e187f7081ab70502e5f962973b0f3aed.addLayer(e.layer);
+            map_ac577e1d722607d79172cab1f9ca76ca.on(&#x27;draw:created&#x27;, function(e) {
+                drawnItems_draw_control_8f60880b8af53371c10843f9ada95b5c.addLayer(e.layer);
             });
 
 
-            document.getElementById(&#x27;export_draw_control_e187f7081ab70502e5f962973b0f3aed&#x27;).onclick = function(e) {
-                var data = drawnItems_draw_control_e187f7081ab70502e5f962973b0f3aed.toGeoJSON();
+            document.getElementById(&#x27;export_draw_control_8f60880b8af53371c10843f9ada95b5c&#x27;).onclick = function(e) {
+                var data = drawnItems_draw_control_8f60880b8af53371c10843f9ada95b5c.toGeoJSON();
                 var convertedData = &#x27;text/json;charset=utf-8,&#x27;
                     + encodeURIComponent(JSON.stringify(data));
-                document.getElementById(&#x27;export_draw_control_e187f7081ab70502e5f962973b0f3aed&#x27;).setAttribute(
+                document.getElementById(&#x27;export_draw_control_8f60880b8af53371c10843f9ada95b5c&#x27;).setAttribute(
                     &#x27;href&#x27;, &#x27;data:&#x27; + convertedData
                 );
-                document.getElementById(&#x27;export_draw_control_e187f7081ab70502e5f962973b0f3aed&#x27;).setAttribute(
+                document.getElementById(&#x27;export_draw_control_8f60880b8af53371c10843f9ada95b5c&#x27;).setAttribute(
                     &#x27;download&#x27;, &quot;data.geojson&quot;
                 );
             }
@@ -1005,7 +1006,7 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev69+g635f33521</div>
+Folium version 1.0.1.dev70+g8b224576a</div>
       
         <div class="footer-item">
 

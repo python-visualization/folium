@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API reference &#8212; Folium 1.0.1.dev69+g635f33521 documentation</title>
+    <title>API reference &#8212; Folium 1.0.1.dev70+g8b224576a documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=3eea668b"></script>
+    <script src="_static/documentation_options.js?v=69c64576"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev69+g635f33521" />
+  <meta name="docsearch:version" content="1.0.1.dev70+g8b224576a" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -3964,6 +3964,48 @@ overlay day and night regions on maps.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="folium.plugins.TileLayerColorFilter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">folium.plugins.</span></span><span class="sig-name descname"><span class="pre">TileLayerColorFilter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">color_filter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tiles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'OpenStreetMap'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#folium.plugins.TileLayerColorFilter" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">JSCSSMixin</span></code>, <a class="reference internal" href="#folium.raster_layers.TileLayer" title="folium.raster_layers.TileLayer"><code class="xref py py-class docutils literal notranslate"><span class="pre">TileLayer</span></code></a></p>
+<p>Add a tile layer and apply CSS color filters to its tiles.</p>
+<p>This wraps the <a class="reference external" href="https://github.com/xtk93x/Leaflet.TileLayer.ColorFilter">Leaflet.TileLayer.ColorFilter plugin</a>. A CSS filter
+changes how the tiles are painted, so a single light basemap can serve as a
+dark or grayscale background, which avoids a separate dark tile provider.
+The filter is purely presentational: it applies to the tile images, not to
+markers, vector layers or the controls on top of them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>color_filter</strong> (<em>str</em><em> or </em><em>list</em><em> of </em><em>str</em>) – One or more CSS filters, written as <code class="docutils literal notranslate"><span class="pre">&quot;&lt;name&gt;:&lt;number&gt;&lt;unit&gt;&quot;</span></code>, for
+example <code class="docutils literal notranslate"><span class="pre">&quot;invert:100%&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">[&quot;grayscale:100%&quot;,</span> <span class="pre">&quot;contrast:110%&quot;]</span></code>.
+Supported filters are blur (px), brightness (%), contrast (%),
+grayscale (%), hue-rotate (deg), invert (%), opacity (%), saturate (%)
+and sepia (%), plus the plugin’s short names such as <code class="docutils literal notranslate"><span class="pre">&quot;inv&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;gray&quot;</span></code>. The unit may be left out, it is added for you.</p></li>
+<li><p><strong>tiles</strong> (str or <a class="reference external" href="https://xyzservices.readthedocs.io/en/latest/api.html#xyzservices.TileProvider" title="(in xyzservices v2026.9.2.dev12+gff897889f)"><code class="xref py py-class docutils literal notranslate"><span class="pre">xyzservices.TileProvider</span></code></a>, default ‘OpenStreetMap’) – Map tileset to use. See <a class="reference internal" href="#folium.raster_layers.TileLayer" title="folium.raster_layers.TileLayer"><code class="xref py py-class docutils literal notranslate"><span class="pre">folium.raster_layers.TileLayer</span></code></a>.</p></li>
+<li><p><strong>**kwargs</strong> – Other keyword arguments are passed to
+<a class="reference internal" href="#folium.raster_layers.TileLayer" title="folium.raster_layers.TileLayer"><code class="xref py py-class docutils literal notranslate"><span class="pre">folium.raster_layers.TileLayer</span></code></a>.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>A dark basemap from the default tiles:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="o">.</span><span class="n">Map</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">folium</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">TileLayerColorFilter</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="s2">"invert:100%"</span><span class="p">,</span> <span class="s2">"hue-rotate:180deg"</span><span class="p">,</span> <span class="s2">"brightness:95%"</span><span class="p">,</span> <span class="s2">"contrast:90%"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">name</span><span class="o">=</span><span class="s2">"dark"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>See <a class="github reference external" href="https://github.com/xtk93x/Leaflet.TileLayer.ColorFilter">xtk93x/Leaflet.TileLayer.ColorFilter</a> for the plugin.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="folium.plugins.TileLayerColorFilter.default_js">
+<span class="sig-name descname"><span class="pre">default_js</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#folium.plugins.TileLayerColorFilter.default_js" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="folium.plugins.TimeSliderChoropleth">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">folium.plugins.</span></span><span class="sig-name descname"><span class="pre">TimeSliderChoropleth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">styledict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ddd</span> <span class="pre">MMM</span> <span class="pre">DD</span> <span class="pre">YYYY'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highlight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">control</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_timestamp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stroke_opacity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stroke_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stroke_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'#FFFFFF'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#folium.plugins.TimeSliderChoropleth" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">JSCSSMixin</span></code>, <a class="reference internal" href="#folium.map.Layer" title="folium.map.Layer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Layer</span></code></a></p>
@@ -5121,6 +5163,10 @@ Use this to parse the response and update markers/layers.</p></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#folium.plugins.Terminator.default_js"><code class="docutils literal notranslate"><span class="pre">Terminator.default_js</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#folium.plugins.TileLayerColorFilter"><code class="docutils literal notranslate"><span class="pre">TileLayerColorFilter</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#folium.plugins.TileLayerColorFilter.default_js"><code class="docutils literal notranslate"><span class="pre">TileLayerColorFilter.default_js</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#folium.plugins.TimeSliderChoropleth"><code class="docutils literal notranslate"><span class="pre">TimeSliderChoropleth</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#folium.plugins.TimeSliderChoropleth.default_js"><code class="docutils literal notranslate"><span class="pre">TimeSliderChoropleth.default_js</span></code></a></li>
 </ul>
@@ -5199,7 +5245,7 @@ Use this to parse the response and update markers/layers.</p></li>
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev69+g635f33521</div>
+Folium version 1.0.1.dev70+g8b224576a</div>
       
         <div class="footer-item">
 
