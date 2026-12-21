@@ -112,6 +112,8 @@ def test_heat_map_with_time_start_index_out_of_range(start_index):
     data = [[[48.0, 5.0]] for _ in range(10)]
     with pytest.raises(ValueError, match="start_index"):
         plugins.HeatMapWithTime(data, start_index=start_index)
+
+
 def test_heat_map_with_time_numpy_and_pandas_input():
     pd = pytest.importorskip("pandas")
     data = np.array([[[48.0, 5.0], [49.0, 6.0]], [[48.5, 5.5], [49.5, 6.5]]])
