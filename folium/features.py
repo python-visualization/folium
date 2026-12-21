@@ -1169,6 +1169,9 @@ class GeoJsonDetail(MacroElement):
             return feature;
         }
     }
+    let escapeHtml = value => String(value).replace(/[&<>"']/g, c => (
+        {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]
+    ));
     let fields = {{ this.fields | tojson | safe }};
     let aliases = {{ this.aliases | tojson | safe }};
     let table = '<table>' +
@@ -1176,9 +1179,9 @@ class GeoJsonDetail(MacroElement):
         fields.map(
         (v,i)=>
         `<tr>{% if this.labels %}
-            <th>${aliases[i]{% if this.localize %}.toLocaleString(){% endif %}}</th>
+            <th>${escapeHtml(aliases[i]{% if this.localize %}.toLocaleString(){% endif %})}</th>
             {% endif %}
-            <td>${handleObject(layer.feature.properties[v]){% if this.localize %}.toLocaleString(){% endif %}}</td>
+            <td>${escapeHtml(handleObject(layer.feature.properties[v]){% if this.localize %}.toLocaleString(){% endif %})}</td>
         </tr>`).join(''))
     +'</table>';
     div.innerHTML=table;
