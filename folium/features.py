@@ -185,7 +185,7 @@ class Vega(JSCSSMixin):
         """Renders the HTML representation of the element."""
         super().render(**kwargs)
 
-        self.json = json.dumps(self.data)
+        self.json = _to_escaped_json(self.data)
 
         self._parent.html.add_child(
             Element(Template("""
@@ -275,7 +275,7 @@ class VegaLite(MacroElement):
         if isinstance(self.data, str):
             self.data = json.loads(self.data)
 
-        self.json = json.dumps(self.data)
+        self.json = _to_escaped_json(self.data)
 
         # Size Parameters.
         self.width = _parse_size(
@@ -938,7 +938,8 @@ class GeoJsonStyleMapper:
     @staticmethod
     def _set_default_key(mapping: TypeStyleMapping) -> None:
         """Replace the field with the most features with a 'default' field."""
-        key_longest = max(mapping, key=mapping.get)  # type: ignore
+        # Prefer the last group on ties for compatibility with GeoPandas.
+        key_longest = max(reversed(mapping), key=lambda key: len(mapping[key]))
         mapping["default"] = key_longest
         del mapping[key_longest]
 
@@ -1015,7 +1016,7 @@ class TopoJson(JSCSSMixin, Layer):
                     smoothFactor: {{ this.smooth_factor|tojson }},
                 {%- endif %}
                 }
-            ).addTo({{ this._parent.get_name() }});
+            );
             {{ this.get_name() }}.setStyle(function(feature) {
                 return feature.properties.style;
             });
@@ -1076,10 +1077,25 @@ class TopoJson(JSCSSMixin, Layer):
     def style_data(self) -> None:
         """Applies self.style_function to each feature of self.data."""
 
+        # Write the styles into copies of the dicts on the object path, the
+        # geometries and their properties, so the dict that was passed in is
+        # left as it was and other layers made from it don't pick them up.
+        # The arcs, which hold most of the data, are not copied.
+        *keys, last_key = self.object_path.split(".")
+        self.data = parent = dict(self.data)
+        for key in keys:
+            parent[key] = dict(parent[key])
+            parent = parent[key]
+        parent[last_key] = dict(parent[last_key])
+        if "geometries" in parent[last_key]:
+            parent[last_key]["geometries"] = [
+                dict(geometry) for geometry in parent[last_key]["geometries"]
+            ]
         for feature in self._get_geometries():
-            feature.setdefault("properties", {}).setdefault("style", {}).update(
-                self.style_function(feature)
-            )  # noqa
+            properties = dict(feature.get("properties", {}))
+            properties["style"] = dict(properties.get("style", {}))
+            feature["properties"] = properties
+            properties["style"].update(self.style_function(feature))
 
     def _get_geometries(self) -> list:
         """Return the selected TopoJSON object as a list of geometries."""
@@ -1998,8 +2014,8 @@ class ColorLine(FeatureGroup):
         colors: Iterable[float],
         colormap: ColorMap | Sequence[Any] | None = None,
         nb_steps: int = 12,
-        weight: int | None = None,
-        opacity: float | None = None,
+        weight: int = 2,
+        opacity: float = 1,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
@@ -2007,19 +2023,18 @@ class ColorLine(FeatureGroup):
         coords = validate_locations(positions)
 
         if colormap is None:
+            colormap = ["green", "yellow", "red"]
+
+        if isinstance(colormap, (list, tuple)):
+            # Reuse the values after finding the bounds, even for one-shot iterators.
+            colors = list(colors)
             cm: StepColormap = LinearColormap(
-                ["green", "yellow", "red"],
+                colormap,
                 vmin=min(colors),
                 vmax=max(colors),
             ).to_step(nb_steps)
         elif isinstance(colormap, LinearColormap):
             cm = colormap.to_step(nb_steps)
-        elif isinstance(colormap, list) or isinstance(colormap, tuple):
-            cm = LinearColormap(
-                colormap,
-                vmin=min(colors),
-                vmax=max(colors),
-            ).to_step(nb_steps)
         elif isinstance(colormap, StepColormap):
             cm = colormap
         else:

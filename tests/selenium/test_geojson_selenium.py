@@ -1,3 +1,4 @@
+import pytest
 from selenium.webdriver.common.by import By
 
 import folium
@@ -36,6 +37,29 @@ def test_geojson(driver):
     assert control_label.text == "geojson"
     control_input = control_label.find_element(By.CSS_SELECTOR, value="input")
     assert control_input.get_attribute("checked") is None
+
+
+@pytest.mark.parametrize("show", [True, False])
+def test_topojson_show(driver, show):
+    """LayerControl can toggle a TopoJson layer from either initial state."""
+    topology = {
+        "type": "Topology",
+        "objects": {"point": {"type": "Point", "coordinates": [0, 0]}},
+        "arcs": [],
+    }
+    m = folium.Map((0, 0), tiles=None)
+    folium.TopoJson(topology, "objects.point", show=show).add_to(m)
+    folium.LayerControl(collapsed=False).add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        checkbox = driver.wait_until(".leaflet-control-layers-overlays input")
+        marker = ".leaflet-marker-icon"
+        assert checkbox.is_selected() == show
+        assert bool(driver.find_elements(By.CSS_SELECTOR, marker)) == show
+        checkbox.click()
+        assert bool(driver.find_elements(By.CSS_SELECTOR, marker)) != show
+        driver.verify_js_logs()
 
 
 def test_geojson_on_each_feature(driver):

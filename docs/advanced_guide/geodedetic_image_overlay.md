@@ -1,4 +1,4 @@
-# Geodedetic image overlay
+# Geodetic image overlay
 
 ```{code-cell} ipython3
 import numpy as np
@@ -104,4 +104,4 @@ TODO: Try [rasterio](https://github.com/mapbox/rasterio/blob/ca75cf0a842943c1b3d
 
 From https://scitools.org.uk/cartopy/docs/v0.16/gallery/waves.html
 
-![](https://scitools.org.uk/cartopy/docs/v0.16/_images/sphx_glr_waves_001.png)
+![World map with a broad red equatorial band and mirrored waves of yellow, green, blue and purple toward both poles](https://scitools.org.uk/cartopy/docs/v0.16/_images/sphx_glr_waves_001.png)
