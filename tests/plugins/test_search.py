@@ -110,6 +110,8 @@ def test_search_topojson_non_collection_geometry_bad_label():
 
     with pytest.raises(AssertionError, match="missing"):
         m.get_root().render()
+
+
 def test_search_geojson_first_feature_null_properties():
     m = folium.Map([0, 0], tiles=None)
     layer = folium.GeoJson(
