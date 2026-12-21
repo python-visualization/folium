@@ -1,7 +1,18 @@
+from collections.abc import Iterable
+from typing import Any, Literal, TypeAlias, TypeVar
+
 from folium.elements import JSCSSMixin
 from folium.map import Layer
 from folium.template import Template
-from folium.utilities import if_pandas_df_convert_to_numpy, none_max, none_min
+from folium.utilities import (
+    TypePosition,
+    if_pandas_df_convert_to_numpy,
+    none_max,
+    none_min,
+)
+
+_GradientKeyT = TypeVar("_GradientKeyT", bound=float | str)
+_BoolStr: TypeAlias = Literal["true", "false"]
 
 
 class HeatMapWithTime(JSCSSMixin, Layer):
@@ -213,29 +224,62 @@ class HeatMapWithTime(JSCSSMixin, Layer):
         )
     ]
 
+    data: list[list[list[float]]]
+    index: list[str]
+    times: list[int]
+
+    radius: float
+    blur: float
+    min_opacity: float
+    max_opacity: float
+    scale_radius: _BoolStr
+    use_local_extrema: _BoolStr
+    gradient: dict[Any, str] | None
+
+    auto_play: _BoolStr
+    display_index: _BoolStr
+    min_speed: float
+    max_speed: float
+    position: TypePosition
+    speed_step: float
+    index_steps: int
+    start_index: int
+
+    backward_button: _BoolStr
+    forward_button: _BoolStr
+    limit_sliders: _BoolStr
+    limit_minimum_range: int
+    loop_button: _BoolStr
+    speed_slider: _BoolStr
+    time_slider: _BoolStr
+    play_button: _BoolStr
+    play_reverse_button: _BoolStr
+    time_slider_drag_update: _BoolStr
+    style_NS: str
+
     def __init__(
         self,
-        data,
-        index=None,
-        name=None,
-        radius=15,
-        blur=0.8,
-        min_opacity=0,
-        max_opacity=0.6,
-        scale_radius=False,
-        gradient=None,
-        use_local_extrema=False,
-        auto_play=False,
-        display_index=True,
-        index_steps=1,
-        start_index=0,
-        min_speed=0.1,
-        max_speed=10,
-        speed_step=0.1,
-        position="bottomleft",
-        overlay=True,
-        control=True,
-        show=True,
+        data: Any,
+        index: Iterable[Any] | None = None,
+        name: str | None = None,
+        radius: float = 15,
+        blur: float = 0.8,
+        min_opacity: float = 0,
+        max_opacity: float = 0.6,
+        scale_radius: bool = False,
+        gradient: dict[_GradientKeyT, str] | None = None,
+        use_local_extrema: bool = False,
+        auto_play: bool = False,
+        display_index: bool = True,
+        index_steps: int = 1,
+        start_index: int = 0,
+        min_speed: float = 0.1,
+        max_speed: float = 10,
+        speed_step: float = 0.1,
+        position: TypePosition = "bottomleft",
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "HeatMap"
@@ -298,13 +342,13 @@ class HeatMapWithTime(JSCSSMixin, Layer):
         self.time_slider_drag_update = "false"
         self.style_NS = "leaflet-control-timecontrol"
 
-    def _get_self_bounds(self):
+    def _get_self_bounds(self) -> list[list[float | None]]:
         """
         Computes the bounds of the object itself (not including it's children)
         in the form [[lat_min, lon_min], [lat_max, lon_max]].
 
         """
-        bounds = [[None, None], [None, None]]
+        bounds: list[list[float | None]] = [[None, None], [None, None]]
         for points in self.data:
             for point in points:
                 bounds = [
