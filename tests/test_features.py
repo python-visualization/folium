@@ -282,6 +282,24 @@ def test_color_line():
     m._repr_html_()
 
 
+@pytest.mark.parametrize("colormap", [None, ["b", "g", "y", "r"]])
+def test_color_line_colors_generator(colormap):
+    positions = [[0, 0], [0, 45], [45, 45], [45, 0], [0, 0]]
+    values = [0, 1, 2, 3]
+    expected = folium.ColorLine(positions, list(values), colormap=colormap, nb_steps=4)
+    result = folium.ColorLine(
+        positions, (v for v in values), colormap=colormap, nb_steps=4
+    )
+
+    def segments(color_line):
+        return [
+            (c.options["color"], c.locations) for c in color_line._children.values()
+        ]
+
+    assert segments(result)
+    assert segments(result) == segments(expected)
+
+
 @pytest.mark.parametrize("colormap", [None, ["green", "red"]])
 def test_color_line_with_single_pass_colors(colormap):
     positions = [(0, 0), (0, 45), (45, 45)]
