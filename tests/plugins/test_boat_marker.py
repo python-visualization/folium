@@ -26,7 +26,7 @@ def test_boat_marker():
     out = normalize(m._parent.render())
 
     # We verify that the script import is present.
-    script = '<script src="https://unpkg.com/leaflet.boatmarker/leaflet.boatmarker.min.js"></script>'  # noqa
+    script = '<script src="https://cdn.jsdelivr.net/gh/thomasbrueggemann/leaflet.boatmarker@1193728f0626ae0cc55fbbd5912893446581332f/leaflet.boatmarker.min.js"></script>'  # noqa
     assert script in out
 
     # We verify that the script part is correct.
@@ -66,3 +66,14 @@ def test_boat_marker_with_no_wind_speed_or_heading():
     """)
 
     assert normalize(tmpl.render(this=bm1)) in out
+
+
+def test_boat_marker_and_marker_cluster_load_both_scripts():
+    m = folium.Map()
+    plugins.MarkerCluster().add_to(m)
+    plugins.BoatMarker((34, -43)).add_to(m)
+
+    html = m.get_root().render()
+
+    assert "leaflet.markercluster.js" in html
+    assert "leaflet.boatmarker.min.js" in html

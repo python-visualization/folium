@@ -119,6 +119,10 @@ class TileLayer(Layer):
         {% endmacro %}
         """)
 
+    tile_name: str
+    tiles: str
+    options: dict[str, Any]
+
     def __init__(
         self,
         tiles: str | xyzservices.TileProvider = "OpenStreetMap",
@@ -136,7 +140,7 @@ class TileLayer(Layer):
         tms: bool = False,
         opacity: float = 1,
         api_key: str | None = None,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         if isinstance(tiles, str):
             if tiles.lower() == "openstreetmap":
@@ -159,8 +163,10 @@ class TileLayer(Layer):
 
         if isinstance(tiles, xyzservices.TileProvider):
             attr = attr if attr else tiles.html_attribution  # type: ignore
-            min_zoom = min_zoom or tiles.get("min_zoom")
-            max_zoom = max_zoom or tiles.get("max_zoom")
+            if min_zoom is None:
+                min_zoom = tiles.get("min_zoom")
+            if max_zoom is None:
+                max_zoom = tiles.get("max_zoom")
             subdomains = tiles.get("subdomains", subdomains)
             if name is None:
                 name = tiles.name.replace(".", "").lower()
@@ -178,10 +184,12 @@ class TileLayer(Layer):
         if not attr:
             raise ValueError("Custom tiles must have an attribution.")
 
+        if max_zoom is None:
+            max_zoom = 18
         self.options = remove_empty(
-            min_zoom=min_zoom or 0,
-            max_zoom=max_zoom or 18,
-            max_native_zoom=max_native_zoom or max_zoom or 18,
+            min_zoom=0 if min_zoom is None else min_zoom,
+            max_zoom=max_zoom,
+            max_native_zoom=max_zoom if max_native_zoom is None else max_native_zoom,
             no_wrap=no_wrap,
             attribution=attr,
             subdomains=subdomains,
@@ -238,6 +246,9 @@ class WmsTileLayer(Layer):
         {% endmacro %}
         """)  # noqa
 
+    url: str
+    options: dict[str, Any]
+
     def __init__(
         self,
         url: str,
@@ -251,7 +262,7 @@ class WmsTileLayer(Layer):
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self.url = url
@@ -346,6 +357,11 @@ class ImageOverlay(Layer):
         {% endmacro %}
         """)
 
+    bounds: TypeBounds
+    options: dict[str, Any]
+    pixelated: bool
+    url: str
+
     def __init__(
         self,
         image: Any,
@@ -358,7 +374,7 @@ class ImageOverlay(Layer):
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "ImageOverlay"
@@ -417,6 +433,10 @@ class VideoOverlay(Layer):
             );
         {% endmacro %}
         """)
+
+    video_url: str
+    bounds: TypeBounds
+    options: dict[str, Any]
 
     def __init__(
         self,

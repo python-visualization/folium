@@ -34,6 +34,28 @@ def test_tile_layer():
     assert bounds == [[None, None], [None, None]], bounds
 
 
+def test_tile_layer_zero_zoom_overrides_provider_defaults():
+    provider = xyzservices.TileProvider(
+        name="example",
+        url="https://example.com/{z}/{x}/{y}.png",
+        attribution="Example",
+        min_zoom=2,
+        max_zoom=12,
+    )
+    layer = folium.TileLayer(provider, min_zoom=0, max_zoom=0)
+    assert layer.options["min_zoom"] == 0
+    assert layer.options["max_zoom"] == 0
+    assert layer.options["max_native_zoom"] == 0
+
+
+def test_tile_layer_zero_native_zoom():
+    layer = folium.TileLayer(
+        tiles="https://example.com/{z}/{x}/{y}.png", attr="Example", max_native_zoom=0
+    )
+    assert layer.options["max_zoom"] == 18
+    assert layer.options["max_native_zoom"] == 0
+
+
 def _is_working_zoom_level(zoom, tiles, session):
     """Check if the zoom level works for the given tileset."""
     url = tiles.format(s="a", x=0, y=0, z=zoom)

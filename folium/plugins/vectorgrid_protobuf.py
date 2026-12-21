@@ -104,7 +104,7 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
     _template = Template("""
             {% macro script(this, kwargs) -%}
             var {{ this.get_name() }} = L.vectorGrid.protobuf(
-                '{{ this.url }}',
+                {{ this.url|tojson }},
                 {%- if this.options is defined %}
                     {{ this.options if this.options is string else this.options|tojavascript }}
                 {%- endif %}
@@ -115,7 +115,7 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
     default_js = [
         (
             "vectorGrid",
-            "https://unpkg.com/leaflet.vectorgrid@latest/dist/Leaflet.VectorGrid.bundled.js",
+            "https://unpkg.com/leaflet.vectorgrid@1.3.0/dist/Leaflet.VectorGrid.bundled.js",
         )
     ]
 
