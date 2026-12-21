@@ -3,7 +3,8 @@ Wraps leaflet TileLayer, WmsTileLayer (TileLayer.WMS), ImageOverlay, and VideoOv
 
 """
 
-from typing import Any, Callable, Optional, Union
+from collections.abc import Callable
+from typing import Any
 
 import xyzservices
 
@@ -89,15 +90,19 @@ class TileLayer(Layer):
         {% endmacro %}
         """)
 
+    tile_name: str
+    tiles: str
+    options: dict[str, Any]
+
     def __init__(
         self,
-        tiles: Union[str, xyzservices.TileProvider] = "OpenStreetMap",
-        min_zoom: Optional[int] = None,
-        max_zoom: Optional[int] = None,
-        max_native_zoom: Optional[int] = None,
-        attr: Optional[str] = None,
+        tiles: str | xyzservices.TileProvider = "OpenStreetMap",
+        min_zoom: int | None = None,
+        max_zoom: int | None = None,
+        max_native_zoom: int | None = None,
+        attr: str | None = None,
         detect_retina: bool = False,
-        name: Optional[str] = None,
+        name: str | None = None,
         overlay: bool = False,
         control: bool = True,
         show: bool = True,
@@ -105,7 +110,7 @@ class TileLayer(Layer):
         subdomains: str = "abc",
         tms: bool = False,
         opacity: float = 1,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         if isinstance(tiles, str):
             if tiles.lower() == "openstreetmap":
@@ -120,8 +125,10 @@ class TileLayer(Layer):
 
         if isinstance(tiles, xyzservices.TileProvider):
             attr = attr if attr else tiles.html_attribution  # type: ignore
-            min_zoom = min_zoom or tiles.get("min_zoom")
-            max_zoom = max_zoom or tiles.get("max_zoom")
+            if min_zoom is None:
+                min_zoom = tiles.get("min_zoom")
+            if max_zoom is None:
+                max_zoom = tiles.get("max_zoom")
             subdomains = tiles.get("subdomains", subdomains)
             if name is None:
                 name = tiles.name.replace(".", "").lower()
@@ -139,10 +146,12 @@ class TileLayer(Layer):
         if not attr:
             raise ValueError("Custom tiles must have an attribution.")
 
+        if max_zoom is None:
+            max_zoom = 18
         self.options = remove_empty(
-            min_zoom=min_zoom or 0,
-            max_zoom=max_zoom or 18,
-            max_native_zoom=max_native_zoom or max_zoom or 18,
+            min_zoom=0 if min_zoom is None else min_zoom,
+            max_zoom=max_zoom,
+            max_native_zoom=max_zoom if max_native_zoom is None else max_native_zoom,
             no_wrap=no_wrap,
             attribution=attr,
             subdomains=subdomains,
@@ -187,7 +196,7 @@ class WmsTileLayer(Layer):
         for setting extra tileLayer.wms parameters or as extra parameters in
         the WMS request.
 
-    See https://leafletjs.com/reference.html#tilelayer-wms
+    See https://leafletjs.com/reference-1.9.4.html#tilelayer-wms
     """
 
     _template = Template("""
@@ -199,6 +208,9 @@ class WmsTileLayer(Layer):
         {% endmacro %}
         """)  # noqa
 
+    url: str
+    options: dict[str, Any]
+
     def __init__(
         self,
         url: str,
@@ -208,11 +220,11 @@ class WmsTileLayer(Layer):
         transparent: bool = False,
         version: str = "1.1.1",
         attr: str = "",
-        name: Optional[str] = None,
+        name: str | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self.url = url
@@ -276,7 +288,7 @@ class ImageOverlay(Layer):
     show: bool, default True
         Whether the layer will be shown on opening.
 
-    See https://leafletjs.com/reference.html#imageoverlay for more
+    See https://leafletjs.com/reference-1.9.4.html#imageoverlay for more
     options.
 
     """
@@ -307,19 +319,24 @@ class ImageOverlay(Layer):
         {% endmacro %}
         """)
 
+    bounds: TypeBounds
+    options: dict[str, Any]
+    pixelated: bool
+    url: str
+
     def __init__(
         self,
         image: Any,
         bounds: TypeBounds,
         origin: str = "upper",
-        colormap: Optional[Callable] = None,
+        colormap: Callable | None = None,
         mercator_project: bool = False,
         pixelated: bool = True,
-        name: Optional[str] = None,
+        name: str | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "ImageOverlay"
@@ -365,7 +382,7 @@ class VideoOverlay(Layer):
         Whether the layer will be shown on opening.
     **kwargs:
         Other valid (possibly inherited) options. See:
-        https://leafletjs.com/reference.html#videooverlay
+        https://leafletjs.com/reference-1.9.4.html#videooverlay
 
     """
 
@@ -379,13 +396,17 @@ class VideoOverlay(Layer):
         {% endmacro %}
         """)
 
+    video_url: str
+    bounds: TypeBounds
+    options: dict[str, Any]
+
     def __init__(
         self,
         video_url: str,
         bounds: TypeBounds,
         autoplay: bool = True,
         loop: bool = True,
-        name: Optional[str] = None,
+        name: str | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,

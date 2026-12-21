@@ -24,7 +24,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         Whether to show a visual effect on mouse hover and click.
     name : string, default None
         The name of the Layer, as it will appear in LayerControls.
-    overlay : bool, default False
+    overlay : bool, default True
         Adds the layer as an optional overlay (True) or the base layer (False).
     control : bool, default True
         Whether the Layer will be included in LayerControls.
@@ -93,16 +93,12 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
             let fill_map = function(){
                 for (var feature_id in styledict){
-                    let style = styledict[feature_id]//[current_timestamp];
-                    var fillColor = 'white';
-                    var opacity = 0;
-                    if (current_timestamp in style){
-                        fillColor = style[current_timestamp]['color'];
-                        opacity = style[current_timestamp]['opacity'];
-                        d3.selectAll('#{{ this.get_name() }}-feature-'+feature_id
-                        ).attr('fill', fillColor)
-                        .style('fill-opacity', opacity);
-                    }
+                    let style = styledict[feature_id][current_timestamp] || {
+                        color: 'white', opacity: 0
+                    };
+                    d3.selectAll('#{{ this.get_name() }}-feature-'+feature_id)
+                        .attr('fill', style.color)
+                        .style('fill-opacity', style.opacity);
                 }
             }
 
@@ -156,7 +152,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
                 $("#slider_{{ this.get_name() }}").show();
 
-                d3.selectAll('path')
+                d3.selectAll('path[id^="{{ this.get_name() }}-feature-"]')
                 .attr('stroke', '{{ this.stroke_color }}')
                 .attr('stroke-width', {{ this.stroke_width }})
                 .attr('stroke-dasharray', '{{ this.stroke_dash_array }}')

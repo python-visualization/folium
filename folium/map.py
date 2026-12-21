@@ -5,57 +5,63 @@ Classes for drawing maps.
 
 import warnings
 from collections import OrderedDict, defaultdict
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, Optional, Union, cast
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, Any, Generic, Literal, Self, TypeVar, cast
 
 from branca.element import Element, Figure, Html, MacroElement
 
 from folium.elements import ElementAddToElement, EventHandler, IncludeStatement
+from folium.font_awesome import extra_classes_for_icon
 from folium.template import Template
 from folium.utilities import (
     JsCode,
     TypeBounds,
     TypeBoundsReturn,
     TypeJsonValue,
+    TypeJsonValueNoNone,
     escape_backticks,
     parse_options,
     remove_empty,
     validate_location,
 )
 
+_T_co = TypeVar("_T_co", covariant=True)
 
-class classproperty:
-    def __init__(self, f):
+
+class classproperty(Generic[_T_co]):
+    f: Callable[[type], _T_co]
+
+    def __init__(self, f: Callable[[type], _T_co]):
         self.f = f
 
-    def __get__(self, obj, owner):
+    def __get__(self, obj: object | None, owner: type) -> _T_co:
         return self.f(owner)
 
 
 if TYPE_CHECKING:
-    from folium.features import CustomIcon, DivIcon
+    from folium.features import DivIcon
 
 
 class Class(MacroElement):
     """The root class of the leaflet class hierarchy"""
 
-    _includes: defaultdict[str, dict] = defaultdict(dict)
+    _includes: defaultdict[type, dict[str, Any]] = defaultdict(dict)
 
     @classmethod
-    def include(cls, **kwargs):
+    def include(cls, **kwargs: Any) -> None:
         cls._includes[cls].update(**kwargs)
 
     @classproperty
-    def includes(cls):
+    def includes(cls: type["Class"]) -> dict[str, Any]:
         return cls._includes[cls]
 
     @property
-    def leaflet_class_name(self):
+    def leaflet_class_name(self) -> str:
         # TODO: I did not check all Folium classes to see if
         # this holds up. This breaks at least for CustomIcon.
         return f"L.{self._name}"
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         figure = self.get_root()
         assert isinstance(
             figure, Figure
@@ -79,19 +85,19 @@ class Evented(Class):
 
     Adds the `on` and `once` methods for event handling capabilities.
 
-    See https://leafletjs.com/reference.html#evented for
+    See https://leafletjs.com/reference-1.9.4.html#evented for
     more in depth documentation. Please note that we have
     only added the `on(<Object> eventMap)` variant of this
     method using python keyword arguments.
     """
 
-    def on(self, **event_map: JsCode):
+    def on(self, **event_map: JsCode) -> None:
         self._add(once=False, **event_map)
 
-    def once(self, **event_map: JsCode):
+    def once(self, **event_map: JsCode) -> None:
         self._add(once=True, **event_map)
 
-    def _add(self, once: bool, **event_map: JsCode):
+    def _add(self, once: bool, **event_map: JsCode) -> None:
         for event_type, handler in event_map.items():
             self.add_child(EventHandler(event_type, handler, once))
 
@@ -113,9 +119,15 @@ class Layer(Evented):
         Whether the layer will be shown on opening.
     """
 
+    _parent: Element
+    layer_name: str
+    overlay: bool
+    control: bool
+    show: bool
+
     def __init__(
         self,
-        name: Optional[str] = None,
+        name: str | None = None,
         overlay: bool = False,
         control: bool = True,
         show: bool = True,
@@ -126,7 +138,7 @@ class Layer(Evented):
         self.control = control
         self.show = show
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         if self.show:
             self.add_child(
                 ElementAddToElement(
@@ -159,7 +171,7 @@ class FeatureGroup(Layer):
         Whether the layer will be shown on opening.
     **kwargs
         Additional (possibly inherited) options. See
-        https://leafletjs.com/reference.html#featuregroup
+        https://leafletjs.com/reference-1.9.4.html#featuregroup
 
     """
 
@@ -171,9 +183,12 @@ class FeatureGroup(Layer):
         {% endmacro %}
         """)
 
+    tile_name: str
+    options: dict[str, TypeJsonValueNoNone]
+
     def __init__(
         self,
-        name: Optional[str] = None,
+        name: str | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
@@ -210,7 +225,7 @@ class LayerGroup(Layer):
         Whether the layer will be shown on opening.
     **kwargs
         Additional (possibly inherited) options. See
-        https://leafletjs.com/reference.html#layergroup
+        https://leafletjs.com/reference-1.9.4.html#layergroup
 
     """
 
@@ -222,9 +237,12 @@ class LayerGroup(Layer):
         {% endmacro %}
         """)
 
+    tile_name: str
+    options: dict[str, TypeJsonValueNoNone]
+
     def __init__(
         self,
-        name: Optional[str] = None,
+        name: str | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
@@ -265,7 +283,7 @@ class LayerControl(MacroElement):
           to True to allow dragging the control around.
     **kwargs
         Additional (possibly inherited) options. See
-        https://leafletjs.com/reference.html#control-layers
+        https://leafletjs.com/reference-1.9.4.html#control-layers
 
     """
 
@@ -296,6 +314,12 @@ class LayerControl(MacroElement):
         {% endmacro %}
         """)
 
+    _parent: Element
+    options: dict[str, TypeJsonValueNoNone]
+    draggable: bool
+    base_layers: OrderedDict[str, str]
+    overlays: OrderedDict[str, str]
+
     def __init__(
         self,
         position: str = "topright",
@@ -310,14 +334,14 @@ class LayerControl(MacroElement):
             position=position, collapsed=collapsed, autoZIndex=autoZIndex, **kwargs
         )
         self.draggable = draggable
-        self.base_layers: OrderedDict[str, str] = OrderedDict()
-        self.overlays: OrderedDict[str, str] = OrderedDict()
+        self.base_layers = OrderedDict()
+        self.overlays = OrderedDict()
 
     def reset(self) -> None:
         self.base_layers = OrderedDict()
         self.overlays = OrderedDict()
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         """Renders the HTML representation of the element."""
         self.reset()
         for item in self._parent._children.values():
@@ -346,6 +370,8 @@ class Icon(MacroElement):
              'darkpurple', 'white', 'pink', 'lightblue', 'lightgreen',
              'gray', 'black', 'lightgray']
 
+        or a hex color code such as '#00A6A6'.
+
     icon_color : str, default 'white'
         The color of the drawing on the marker. You can use colors above,
         or an html color code.
@@ -358,7 +384,9 @@ class Icon(MacroElement):
         The icon will be rotated by this amount of degrees.
     prefix : str, default 'glyphicon'
         The prefix states the source of the icon. 'fa' for font-awesome or
-        'glyphicon' for bootstrap 3.
+        'glyphicon' for bootstrap 3. Font Awesome brand icons (for example
+        'fa-bluetooth') automatically get the 'fa-brands' class required by
+        Font Awesome 6.
 
     https://github.com/lvoogdt/Leaflet.awesome-markers
 
@@ -374,25 +402,24 @@ class Icon(MacroElement):
         {% macro header(this, kwargs) %}
             {% if this.is_hex %}
             <style>
-                /* Dynamically generated CSS to replace the sprite image with a colored teardrop */
+                /* Replace the sprite image with a pin of the same size in the given color.
+                   Leaflet positions the marker with an inline transform, so the pin is a
+                   rotated pseudo-element behind the icon. */
                 .awesome-marker-icon-{{ this.color_name }} {
                     background-image: none;
-                    background-color: {{ this.color }};
-                    width: 35px;
-                    height: 35px;
-                    border-radius: 50% 50% 50% 0;
-                    transform: rotate(-45deg);
-                    margin-top: -15px;
-                    margin-left: -17px;
-                    border: 2px solid white;
-                    box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
                 }
-                /* Counter-rotate the inner icon so it stands up straight */
-                .awesome-marker-icon-{{ this.color_name }} i {
-                    transform: rotate(45deg);
+                .awesome-marker-icon-{{ this.color_name }}::before {
+                    content: "";
+                    position: absolute;
+                    z-index: -1;
+                    left: 3px;
+                    top: 4px;
+                    width: 29px;
+                    height: 29px;
+                    background-color: {{ this.color }};
+                    border-radius: 50% 50% 50% 0;
+                    transform: scaleY(1.14) rotate(-45deg);
+                    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
                 }
             </style>
             {% endif %}
@@ -420,6 +447,11 @@ class Icon(MacroElement):
         "black",
     }
 
+    is_hex: bool
+    color: str
+    color_name: str
+    options: dict[str, TypeJsonValueNoNone]
+
     def __init__(
         self,
         color: str = "blue",
@@ -433,7 +465,9 @@ class Icon(MacroElement):
         self._name = "Icon"
 
         # 1. Determine if the input is a hex color
-        self.is_hex = color.startswith("#") and len(color) in (4, 7)
+        self.is_hex = (
+            isinstance(color, str) and color.startswith("#") and len(color) in (4, 7)
+        )
         self.color = color
 
         # 2. Strip the '#' for the CSS class name generation
@@ -452,7 +486,7 @@ class Icon(MacroElement):
             icon_color=icon_color,
             icon=icon,
             prefix=prefix,
-            extra_classes=f"fa-rotate-{angle}",
+            extra_classes=extra_classes_for_icon(prefix, icon, f"fa-rotate-{angle}"),
             **kwargs,
         )
 
@@ -500,24 +534,42 @@ class Marker(MacroElement):
         {% endmacro %}
         """)
 
+    location: list[float] | None
+    options: dict[str, TypeJsonValueNoNone]
+    icon: "Icon | DivIcon | None"
+
     class SetIcon(MacroElement):
         """Set the icon of a marker after both are created."""
 
+        # Leaflet reuses the current <img> element when the new icon is also an
+        # image, and keeps its inline size and margins if the new icon does not
+        # set them. Clear them first, so an icon without `icon_size` keeps the
+        # natural size of its image instead of the size of the default icon.
         _template = Template("""
             {% macro script(this, kwargs) %}
+                {
+                    const element = {{ this.marker.get_name() }}.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
                 {{ this.marker.get_name() }}.setIcon({{ this.icon.get_name() }});
             {% endmacro %}
         """)
 
-        def __init__(
-            self, marker: "Marker", icon: Union[Icon, "CustomIcon", "DivIcon"]
-        ):
+        marker: "Marker"
+        icon: "Icon | DivIcon"
+
+        def __init__(self, marker: "Marker", icon: "Icon | DivIcon"):
             super().__init__()
             self._name = "SetIcon"
             self.marker = marker
             self.icon = icon
 
-        def render(self, **kwargs):
+        def render(self, **kwargs: Any) -> None:  # type: ignore[override]
             figure = self.get_root()
             assert isinstance(
                 figure, Figure
@@ -531,10 +583,10 @@ class Marker(MacroElement):
 
     def __init__(
         self,
-        location: Optional[Sequence[float]] = None,
-        popup: Union["Popup", str, None] = None,
-        tooltip: Union["Tooltip", str, None] = None,
-        icon: Optional[Union[Icon, "CustomIcon", "DivIcon"]] = None,
+        location: Sequence[float] | None = None,
+        popup: "Popup | str | None" = None,
+        tooltip: "Tooltip | str | None" = None,
+        icon: "Icon | DivIcon | None" = None,
         draggable: bool = False,
         **kwargs: TypeJsonValue,
     ):
@@ -563,7 +615,7 @@ class Marker(MacroElement):
         assert self.location is not None
         return cast(TypeBoundsReturn, [self.location, self.location])
 
-    def render(self):
+    def render(self) -> None:  # type: ignore[override]
         if self.location is None:
             raise ValueError(
                 f"{self._name} location must be assigned when added directly to map."
@@ -572,12 +624,14 @@ class Marker(MacroElement):
             self.add_child(self.SetIcon(marker=self, icon=self.icon))
         super().render()
 
-    def set_icon(self, icon):
+    def set_icon(self, icon: "Icon | DivIcon") -> None:
         """Set the icon for this Marker"""
         super().add_child(icon)
         self.icon = icon
 
-    def add_child(self, child, name=None, index=None):
+    def add_child(
+        self, child: Element, name: str | None = None, index: int | None = None
+    ) -> Self:
         import folium.features as features
 
         if isinstance(child, (Icon, features.CustomIcon, features.DivIcon)):
@@ -628,11 +682,19 @@ class Popup(MacroElement):
         {% endfor %}
     """)  # noqa
 
+    header: Element
+    html: Element
+    script: Element
+
+    show: bool
+    lazy: bool
+    options: dict[str, TypeJsonValueNoNone]
+
     def __init__(
         self,
-        html: Union[str, Element, None] = None,
+        html: str | Element | None = None,
         parse_html: bool = False,
-        max_width: Union[str, int] = "100%",
+        max_width: str | int = "100%",
         show: bool = False,
         sticky: bool = False,
         lazy: bool = False,
@@ -665,7 +727,7 @@ class Popup(MacroElement):
             **kwargs,
         )
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         """Renders the HTML representation of the element."""
         for name, child in self._children.items():
             child.render(**kwargs)
@@ -697,7 +759,7 @@ class Tooltip(MacroElement):
         Whether the tooltip should follow the mouse.
     **kwargs
         These values will map directly to the Leaflet Options. More info
-        available here: https://leafletjs.com/reference.html#tooltip
+        available here: https://leafletjs.com/reference-1.9.4.html#tooltip
 
     """
 
@@ -712,17 +774,21 @@ class Tooltip(MacroElement):
         {% endmacro %}
         """)
 
+    text: str
+    options: dict[str, TypeJsonValueNoNone]
+    style: str  # only set if `style` is given and not `None` in `__init__`
+
     def __init__(
         self,
         text: str,
-        style: Optional[str] = None,
+        style: str | None = None,
         sticky: bool = True,
         **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "Tooltip"
 
-        self.text = str(text)
+        self.text = escape_backticks(str(text))
 
         kwargs.update({"sticky": sticky})
         self.options = remove_empty(**kwargs)
@@ -758,20 +824,46 @@ class FitBounds(MacroElement):
 
     _template = Template("""
         {% macro script(this, kwargs) %}
-            {{ this._parent.get_name() }}.fitBounds(
-                {{ this.bounds|tojson }},
-                {{ this.options|tojson }}
-            );
+            (function (map) {
+                function fit() {
+                    map.fitBounds(
+                        {{ this.bounds|tojson }},
+                        {{ this.options|tojson }}
+                    );
+                }
+                fit();
+                // A map that is hidden while it loads, like a notebook cell
+                // outside the viewport or an inactive tab, has no size yet,
+                // so fitBounds zooms all the way out. Fit again once the map
+                // gets a size.
+                var container = map.getContainer();
+                if (
+                    !(container.clientWidth && container.clientHeight)
+                    && typeof ResizeObserver !== "undefined"
+                ) {
+                    var observer = new ResizeObserver(function () {
+                        if (container.clientWidth && container.clientHeight) {
+                            observer.disconnect();
+                            map.invalidateSize();
+                            fit();
+                        }
+                    });
+                    observer.observe(container);
+                }
+            })({{ this._parent.get_name() }});
         {% endmacro %}
         """)
+
+    bounds: TypeBounds
+    options: dict[str, TypeJsonValueNoNone]
 
     def __init__(
         self,
         bounds: TypeBounds,
-        padding_top_left: Optional[Sequence[float]] = None,
-        padding_bottom_right: Optional[Sequence[float]] = None,
-        padding: Optional[Sequence[float]] = None,
-        max_zoom: Optional[int] = None,
+        padding_top_left: Sequence[float] | None = None,
+        padding_bottom_right: Sequence[float] | None = None,
+        padding: Sequence[float] | None = None,
+        max_zoom: int | None = None,
     ):
         super().__init__()
         self._name = "FitBounds"
@@ -819,10 +911,14 @@ class FitOverlays(MacroElement):
         {% endmacro %}
     """)
 
+    method: Literal["flyToBounds", "fitBounds"]
+    fit_on_map_load: bool
+    options: dict[str, TypeJsonValueNoNone]
+
     def __init__(
         self,
         padding: int = 0,
-        max_zoom: Optional[int] = None,
+        max_zoom: int | None = None,
         fly: bool = False,
         fit_on_map_load: bool = True,
     ):
@@ -850,7 +946,7 @@ class CustomPane(MacroElement):
         determine which map elements lie over/under it. The default
         (625) corresponds to between markers and tooltips. Default
         panes and z-indexes can be found at
-        https://leafletjs.com/reference.html#map-pane
+        https://leafletjs.com/reference-1.9.4.html#map-pane
     pointer_events: bool, default False
         Whether or not layers in the pane should interact with the
         cursor. Setting to False will prevent interfering with
@@ -868,10 +964,14 @@ class CustomPane(MacroElement):
         {% endmacro %}
         """)
 
+    name: str
+    z_index: int | str
+    pointer_events: bool
+
     def __init__(
         self,
         name: str,
-        z_index: Union[int, str] = 625,
+        z_index: int | str = 625,
         pointer_events: bool = False,
     ):
         super().__init__()

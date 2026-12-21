@@ -122,7 +122,8 @@ def test_slider_overlays_map():
     assert '.style("position", "absolute")' in rendered
 
 
-def _single_feature_plugin(**kwargs):
+def test_stroke_style_only_targets_own_features():
+    # the stroke and fill reset must not restyle paths of other layers
     geojson = json.dumps(
         {
             "type": "FeatureCollection",
@@ -160,3 +161,33 @@ def test_stroke_dash_array_custom():
     rendered = plugin._template.module.script(plugin)
     assert ".attr('stroke-dasharray', '0')" in rendered
     assert ".attr('stroke-dasharray', '5,5')" not in rendered
+
+    
+def _single_feature_plugin(**kwargs):
+    folium.GeoJson(geojson, name="other").add_to(m)
+    plugin = TimeSliderChoropleth(geojson, styledict)
+    plugin.add_to(m)
+    rendered = plugin._template.module.script(plugin)
+
+    assert "d3.selectAll('path')" not in rendered
+    selector = f"d3.selectAll('path[id^=\"{plugin.get_name()}-feature-\"]')"
+    assert selector in rendered
+
+    
+def test_sparse_timestamps_clear_the_previous_fill():
+    data = {"type": "FeatureCollection", "features": []}
+    styledict = {
+        "a": {"100": {"color": "red", "opacity": 0.8}},
+        "b": {"200": {"color": "blue", "opacity": 0.5}},
+    }
+    plugin = TimeSliderChoropleth(data, styledict)
+    plugin.add_to(folium.Map())
+    rendered = normalize(plugin._template.module.script(plugin))
+
+    # Apply the transparent default even when the new timestamp has no entry.
+    assert normalize("""
+        let style = styledict[feature_id][current_timestamp] || {
+            color: 'white', opacity: 0
+        };
+        """) in rendered
+    assert normalize(".style('fill-opacity', style.opacity)") in rendered

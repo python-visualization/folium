@@ -1,4 +1,4 @@
-from typing import Optional, TextIO, Union
+from typing import TextIO
 
 from branca.element import MacroElement
 
@@ -41,6 +41,15 @@ class Timeline(GeoJson):
 
         If `get_interval` is not provided, 'start' and 'end' properties are
         assumed to be present on each feature.
+
+    name : string, default None
+        The name of the Layer, as it will appear in LayerControls.
+    overlay : bool, default True
+        Adds the layer as an optional overlay (True) or the base layer (False).
+    control : bool, default True
+        Whether the Layer will be included in LayerControls.
+    show: bool, default True
+        Whether the layer will be shown on opening.
 
     Examples
     --------
@@ -86,7 +95,6 @@ class Timeline(GeoJson):
               {{ this.data|tojson }},
               {{ this.get_name() }}_options
           );
-          {{ this.get_name() }}.addTo({{ this._parent.get_name() }});
         {% endmacro %}
     """)
 
@@ -103,11 +111,15 @@ class Timeline(GeoJson):
 
     def __init__(
         self,
-        data: Union[dict, str, TextIO],
-        get_interval: Optional[JsCode] = None,
+        data: dict | str | TextIO,
+        get_interval: JsCode | None = None,
+        name: str | None = None,
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
         **kwargs,
     ):
-        super().__init__(data)
+        super().__init__(data, name=name, overlay=overlay, control=control, show=show)
         self._name = "Timeline"
 
         if get_interval is not None:
@@ -204,8 +216,8 @@ class TimelineSlider(JSCSSMixin, MacroElement):
         # arguments relevant to both interval and timestamp mode
         auto_play: bool = True,
         date_options: str = "YYYY-MM-DD HH:mm:ss",
-        start: Optional[Union[str, int, float]] = None,
-        end: Optional[Union[str, int, float]] = None,
+        start: str | int | float | None = None,
+        end: str | int | float | None = None,
         enable_playback: bool = True,
         enable_keyboard_controls: bool = False,
         show_ticks: bool = True,

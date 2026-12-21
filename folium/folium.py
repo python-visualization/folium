@@ -6,7 +6,8 @@ Make beautiful, interactive maps with Python and Leaflet.js
 import time
 import webbrowser
 from collections.abc import Sequence
-from typing import Any, Optional, Union
+from importlib.resources import files as _resource_files
+from typing import Any, Literal
 
 from branca.element import Element, Figure
 
@@ -25,7 +26,7 @@ from folium.utilities import (
 )
 
 _default_js = [
-    ("leaflet", "https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"),
+    ("leaflet", "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"),
     ("jquery", "https://code.jquery.com/jquery-3.7.1.min.js"),
     (
         "bootstrap",
@@ -38,16 +39,17 @@ _default_js = [
 ]
 
 _default_css = [
-    ("leaflet_css", "https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"),
+    ("leaflet_css", "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"),
     (
         "bootstrap_css",
         "https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css",
     ),
-    # glyphicons came from Bootstrap 3 and are used for Awesome Markers
-    (
-        "glyphicons_css",
-        "https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css",
-    ),
+    # glyphicons (used for the default Awesome Markers) are inlined into every
+    # ``Map`` as a ``<style>`` block from ``_GLYPHICONS_CSS`` below, rather than
+    # linked from a CDN. The previous netdna stylesheet shipped a full
+    # Bootstrap-3 reset that leaked global ``body`` styles onto the host page
+    # (GH-1820); inlining a glyphicons-only sheet keeps markers working with no
+    # page-wide side effects and no external stylesheet request.
     (
         "awesome_markers_font_css",
         "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css",
@@ -62,6 +64,13 @@ _default_css = [
     ),  # noqa
 ]
 
+# Glyphicons-only stylesheet inlined into every ``Map`` (see the note in
+# ``_default_css``). Read once from the packaged template; the file ships via
+# ``recursive-include folium/templates`` in ``MANIFEST.in``.
+_GLYPHICONS_CSS = (
+    _resource_files("folium") / "templates" / "glyphicons.css"
+).read_text(encoding="utf-8")
+
 
 class GlobalSwitches(Element):
     _template = Template("""
@@ -71,7 +80,10 @@ class GlobalSwitches(Element):
         </script>
     """)
 
-    def __init__(self, no_touch=False, disable_3d=False):
+    no_touch: bool
+    disable_3d: bool
+
+    def __init__(self, no_touch: bool = False, disable_3d: bool = False):
         super().__init__()
         self._name = "GlobalSwitches"
         self.no_touch = no_touch
@@ -157,7 +169,7 @@ class Map(JSCSSMixin, Evented):
         string ending in 'rem', 'em', or 'px'.
     **kwargs
         Additional keyword arguments are passed to Leaflets Map class:
-        https://leafletjs.com/reference.html#map
+        https://leafletjs.com/reference-1.9.4.html#map
 
     Returns
     -------
@@ -210,6 +222,8 @@ class Map(JSCSSMixin, Evented):
             }
             </style>
 
+            <style>{{ this.glyphicons_css }}</style>
+
             <script>
                 L_NO_TOUCH = {{ this.global_switches.no_touch |tojson}};
                 L_DISABLE_3D = {{ this.global_switches.disable_3d|tojson }};
@@ -257,18 +271,37 @@ class Map(JSCSSMixin, Evented):
     default_js = _default_js
     default_css = _default_css
 
+    # Inlined into the map header as a ``<style>`` block (see ``_GLYPHICONS_CSS``).
+    glyphicons_css = _GLYPHICONS_CSS
+
+    png_enabled: bool
+    location: list[float]
+    width: tuple[float, str]
+    height: tuple[float, str]
+    left: tuple[float, str]
+    top: tuple[float, str]
+    position: str
+    font_size: str
+    crs: str
+    control_scale: bool
+    zoom_control_position: bool
+    zoom_control: Literal["topleft", "topright", "bottomleft", "bottomright"]
+    global_switches: GlobalSwitches
+    options: dict[str, Any]
+    objects_to_stay_in_front: list[Layer]
+
     def __init__(
         self,
-        location: Optional[Sequence[float]] = None,
-        width: Union[str, float] = "100%",
-        height: Union[str, float] = "100%",
-        left: Union[str, float] = "0%",
-        top: Union[str, float] = "0%",
+        location: Sequence[float] | None = None,
+        width: str | float = "100%",
+        height: str | float = "100%",
+        left: str | float = "0%",
+        top: str | float = "0%",
         position: str = "relative",
-        tiles: Union[str, TileLayer, None] = "OpenStreetMap",
-        attr: Optional[str] = None,
-        min_zoom: Optional[int] = None,
-        max_zoom: Optional[int] = None,
+        tiles: str | TileLayer | None = "OpenStreetMap",
+        attr: str | None = None,
+        min_zoom: int | None = None,
+        max_zoom: int | None = None,
         zoom_start: int = 10,
         min_lat: float = -90,
         max_lat: float = 90,
@@ -281,14 +314,14 @@ class Map(JSCSSMixin, Evented):
         no_touch: bool = False,
         disable_3d: bool = False,
         png_enabled: bool = False,
-        zoom_control: Union[bool, str] = True,
+        zoom_control: bool | str = True,
         font_size: str = "1rem",
         **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "Map"
 
-        self._png_image: Optional[bytes] = None
+        self._png_image: bytes | None = None
         self.png_enabled = png_enabled
 
         if location is None:
@@ -303,8 +336,6 @@ class Map(JSCSSMixin, Evented):
         # Map Size Parameters.
         self.width = _parse_size(width)
         self.height = _parse_size(height)
-        self._height_is_percent = self.height[1] == "%"
-        self._width_is_percent = self.width[1] == "%"
         self.left = _parse_size(left)
         self.top = _parse_size(top)
         self.position = position
@@ -324,7 +355,7 @@ class Map(JSCSSMixin, Evented):
                 raise ValueError(
                     "Incorrect value for `zoom_control`, choose from 'topleft', 'topright', 'bottomleft' or 'bottomright'."
                 )
-            self.zoom_control = zoom_control
+            self.zoom_control = zoom_control  # type: ignore[assignment]
         else:
             self.zoom_control_position = False
 
@@ -338,7 +369,7 @@ class Map(JSCSSMixin, Evented):
             **kwargs,
         )
 
-        self.objects_to_stay_in_front: list[Layer] = []
+        self.objects_to_stay_in_front = []
 
         if isinstance(tiles, TileLayer):
             self.add_child(tiles)
@@ -347,6 +378,14 @@ class Map(JSCSSMixin, Evented):
                 tiles=tiles, attr=attr, min_zoom=min_zoom, max_zoom=max_zoom
             )
             self.add_child(tile_layer, name=tile_layer.tile_name)
+
+    @property
+    def _width_is_percent(self) -> bool:
+        return self.width[1] == "%"
+
+    @property
+    def _height_is_percent(self) -> bool:
+        return self.height[1] == "%"
 
     def _repr_html_(self, **kwargs) -> str:
         """Displays the HTML Map in a Jupyter notebook."""
@@ -360,7 +399,7 @@ class Map(JSCSSMixin, Evented):
         return out
 
     def _to_png(
-        self, delay: int = 3, driver: Any = None, size: Optional[Sequence[int]] = None
+        self, delay: int = 3, driver: Any = None, size: Sequence[int] | None = None
     ) -> bytes:
         """Export the HTML to byte representation of a PNG image.
 
@@ -412,7 +451,7 @@ class Map(JSCSSMixin, Evented):
             self._png_image = png
         return self._png_image
 
-    def _repr_png_(self) -> Optional[bytes]:
+    def _repr_png_(self) -> bytes | None:
         """Displays the PNG Map in a Jupyter notebook."""
         # The notebook calls all _repr_*_ by default.
         # We don't want that here b/c this one is quite slow.
@@ -438,10 +477,10 @@ class Map(JSCSSMixin, Evented):
     def fit_bounds(
         self,
         bounds: TypeBounds,
-        padding_top_left: Optional[Sequence[float]] = None,
-        padding_bottom_right: Optional[Sequence[float]] = None,
-        padding: Optional[Sequence[float]] = None,
-        max_zoom: Optional[int] = None,
+        padding_top_left: Sequence[float] | None = None,
+        padding_bottom_right: Sequence[float] | None = None,
+        padding: Sequence[float] | None = None,
+        max_zoom: int | None = None,
     ) -> None:
         """Fit the map to contain a bounding box with the
         maximum zoom level possible.

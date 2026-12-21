@@ -4,7 +4,7 @@ Wraps leaflet Polyline, Polygon, Rectangle, Circle, and CircleMarker
 """
 
 from collections.abc import Sequence
-from typing import Optional, Union
+from typing import Any
 
 from branca.element import MacroElement
 
@@ -22,8 +22,8 @@ from folium.utilities import (
 
 
 def path_options(
-    line: bool = False, radius: Optional[float] = None, **kwargs: TypePathOptions
-):
+    line: bool = False, radius: float | None = None, **kwargs: TypePathOptions
+) -> dict[str, Any]:
     """
     Contains options and constants shared between vector overlays
     (Polygon, Polyline, Circle, CircleMarker, and Rectangle).
@@ -74,7 +74,7 @@ def path_options(
 
     This function accepts both snake_case and lowerCamelCase equivalents.
 
-    See https://leafletjs.com/reference.html#path
+    See https://leafletjs.com/reference-1.9.4.html#path
 
     """
 
@@ -86,7 +86,7 @@ def path_options(
             "smoothFactor": kwargs.pop("smoothFactor", 1.0),
             "noClip": kwargs.pop("noClip", False),
         }
-    if radius:
+    if radius is not None:
         extra_options.update({"radius": radius})
 
     color = kwargs.pop("color", "#3388ff")
@@ -138,11 +138,13 @@ class BaseMultiLocation(MacroElement):
 
     """
 
+    locations: list[list[float]] | list[list[list[float]]]
+
     def __init__(
         self,
         locations: TypeMultiLine,
-        popup: Union[Popup, str, None] = None,
-        tooltip: Union[Tooltip, str, None] = None,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
     ):
         super().__init__()
         self.locations = validate_multi_locations(locations)
@@ -153,7 +155,7 @@ class BaseMultiLocation(MacroElement):
                 tooltip if isinstance(tooltip, Tooltip) else Tooltip(str(tooltip))
             )
 
-    def _get_self_bounds(self) -> list[list[Optional[float]]]:
+    def _get_self_bounds(self) -> list[list[float | None]]:
         """Compute the bounds of the object itself."""
         return get_bounds(self.locations)
 
@@ -180,7 +182,7 @@ class PolyLine(BaseMultiLocation):
         Disable polyline clipping.
     **kwargs
         Other valid (possibly inherited) options. See:
-        https://leafletjs.com/reference.html#polyline
+        https://leafletjs.com/reference-1.9.4.html#polyline
 
     """
 
@@ -193,10 +195,18 @@ class PolyLine(BaseMultiLocation):
         {% endmacro %}
         """)
 
-    def __init__(self, locations, popup=None, tooltip=None, **kwargs):
+    options: dict[str, Any]
+
+    def __init__(
+        self,
+        locations: TypeMultiLine,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
+        **kwargs: TypePathOptions,
+    ):
         super().__init__(locations, popup=popup, tooltip=tooltip)
         self._name = "PolyLine"
-        self.options = path_options(line=True, **kwargs)
+        self.options = path_options(line=True, **kwargs)  # type: ignore[arg-type]
 
 
 class Polygon(BaseMultiLocation):
@@ -217,7 +227,7 @@ class Polygon(BaseMultiLocation):
         Display a text when hovering over the object.
     **kwargs
         Other valid (possibly inherited) options. See:
-        https://leafletjs.com/reference.html#polygon
+        https://leafletjs.com/reference-1.9.4.html#polygon
 
     """
 
@@ -230,11 +240,13 @@ class Polygon(BaseMultiLocation):
         {% endmacro %}
         """)
 
+    options: dict[str, Any]
+
     def __init__(
         self,
         locations: TypeMultiLine,
-        popup: Union[Popup, str, None] = None,
-        tooltip: Union[Tooltip, str, None] = None,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
         **kwargs: TypePathOptions,
     ):
         super().__init__(locations, popup=popup, tooltip=tooltip)
@@ -257,7 +269,7 @@ class Rectangle(MacroElement):
         Display a text when hovering over the object.
     **kwargs
         Other valid (possibly inherited) options. See:
-        https://leafletjs.com/reference.html#rectangle
+        https://leafletjs.com/reference-1.9.4.html#rectangle
 
     """
 
@@ -270,11 +282,14 @@ class Rectangle(MacroElement):
         {% endmacro %}
         """)
 
+    options: dict[str, Any]
+    locations: list[list[float]]
+
     def __init__(
         self,
         bounds: TypeLine,
-        popup: Union[Popup, str, None] = None,
-        tooltip: Union[Tooltip, str, None] = None,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
         **kwargs: TypePathOptions,
     ):
         super().__init__()
@@ -289,7 +304,7 @@ class Rectangle(MacroElement):
                 tooltip if isinstance(tooltip, Tooltip) else Tooltip(str(tooltip))
             )
 
-    def _get_self_bounds(self) -> list[list[Optional[float]]]:
+    def _get_self_bounds(self) -> list[list[float | None]]:
         """Compute the bounds of the object itself."""
         return get_bounds(self.locations)
 
@@ -315,7 +330,7 @@ class Circle(Marker):
         Radius of the circle, in meters.
     **kwargs
         Other valid (possibly inherited) options. See:
-        https://leafletjs.com/reference.html#circle
+        https://leafletjs.com/reference-1.9.4.html#circle
 
     """
 
@@ -330,10 +345,10 @@ class Circle(Marker):
 
     def __init__(
         self,
-        location: Optional[Sequence[float]] = None,
+        location: Sequence[float] | None = None,
         radius: float = 50,
-        popup: Union[Popup, str, None] = None,
-        tooltip: Union[Tooltip, str, None] = None,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
         **kwargs: TypePathOptions,
     ):
         super().__init__(location, popup=popup, tooltip=tooltip)
@@ -359,7 +374,7 @@ class CircleMarker(Marker):
         Radius of the circle marker, in pixels.
     **kwargs
         Other valid (possibly inherited) options. See:
-        https://leafletjs.com/reference.html#circlemarker
+        https://leafletjs.com/reference-1.9.4.html#circlemarker
 
     """
 
@@ -374,10 +389,10 @@ class CircleMarker(Marker):
 
     def __init__(
         self,
-        location: Optional[Sequence[float]] = None,
+        location: Sequence[float] | None = None,
         radius: float = 10,
-        popup: Union[Popup, str, None] = None,
-        tooltip: Union[Tooltip, str, None] = None,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
         **kwargs: TypePathOptions,
     ):
         super().__init__(location, popup=popup, tooltip=tooltip)

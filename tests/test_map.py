@@ -9,8 +9,9 @@ import warnings
 import numpy as np
 import pytest
 
+import folium
 from folium import GeoJson, Map, TileLayer
-from folium.map import Class, CustomPane, Icon, LayerControl, Marker, Popup
+from folium.map import Class, CustomPane, Icon, LayerControl, Marker, Popup, Tooltip
 from folium.utilities import JsCode, normalize
 
 tmpl = """
@@ -255,6 +256,42 @@ def test_popup_backslashes():
     assert normalize(rendered) == normalize(expected)
 
 
+@pytest.mark.parametrize("parse_html", [False, True])
+def test_popup_template_literal_interpolation(parse_html):
+    m = Map()
+    popup = Popup("price: ${price}", parse_html=parse_html).add_to(m)
+    rendered = popup._template.render(this=popup, kwargs={})
+    assert "price: \\${price}" in rendered
+    assert "price: ${price}" not in rendered
+
+
+def test_tooltip_template_literal_interpolation():
+    m = Map()
+    marker = Marker([0, 0]).add_to(m)
+    tooltip = Tooltip("price: ${price}").add_to(marker)
+    rendered = tooltip._template.module.script(this=tooltip, kwargs={})
+    assert "price: \\${price}" in rendered
+    assert "price: ${price}" not in rendered
+
+
+def test_tooltip_backslashes_and_backticks():
+    m = Map()
+    marker = Marker([0, 0]).add_to(m)
+    tooltip = Tooltip("C:\\path\\20190221 `tick`").add_to(marker)
+    rendered = tooltip._template.module.script(this=tooltip, kwargs={})
+    expected = rf"""
+    {marker.get_name()}.bindTooltip(
+        `<div>
+             C:\\path\\20190221 \`tick\`
+         </div>`,
+        {{
+          "sticky": true,
+        }}
+    );
+    """
+    assert normalize(rendered) == normalize(expected)
+
+
 def test_icon_valid_marker_colors():
     assert len(Icon.color_options) == 19
     with warnings.catch_warnings():
@@ -287,6 +324,36 @@ def test_marker_numpy_array_as_location():
     Marker(np.array([0, 0]))
 
 
+def test_set_icon_clears_size_of_previous_icon():
+    # Leaflet reuses the <img> of the default icon, so its inline size must be
+    # cleared for a custom icon without icon_size to keep its natural size.
+    from folium.features import CustomIcon
+
+    m = Map()
+    marker = Marker([0, 0], icon=CustomIcon("https://example.com/logo.png"))
+    marker.add_to(m)
+    script = normalize(m.get_root().render())
+    element = f"{marker.get_name()}.getElement()"
+    set_icon = f"{marker.get_name()}.setIcon({marker.icon.get_name()});"
+    assert element in script
+    assert set_icon in script
+    assert script.index(element) < script.index(set_icon)
+    for prop in ("width", "height", "marginLeft", "marginTop"):
+        assert f'.style.{prop} = "";' in script
+
+
+def test_icon_hex_marker_color():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        icon = Icon(color="#00A6A6")
+    assert icon.options["marker_color"] == "00A6A6"
+    header = normalize(icon._template.module.header(this=icon, kwargs={}))
+    # The pin is drawn on a pseudo-element: Leaflet's inline transform on the
+    # marker element would override a rotation set on the element itself.
+    assert ".awesome-marker-icon-00A6A6::before {" in header
+    assert "background-color: #00A6A6;" in header
+
+
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_icon_invalid_marker_colors():
     pytest.warns(UserWarning, Icon, color="lila")
@@ -316,3 +383,43 @@ def test_repeated_save_produces_identical_html(tmp_path):
     html2 = path2.read_text()
     html3 = path3.read_text()
     assert html1 == html2 == html3
+
+
+@pytest.mark.parametrize(
+    "add_element, expected",
+    [
+        (
+            lambda m: folium.CircleMarker([45, 3], radius=np.int64(5)).add_to(m),
+            '"radius": 5',
+        ),
+        (
+            lambda m: folium.TileLayer(max_zoom=np.int64(18)).add_to(m),
+            '"maxZoom": 18',
+        ),
+        (
+            lambda m: folium.Marker(
+                [45, 3], popup=folium.Popup("x", max_width=np.int64(300))
+            ).add_to(m),
+            '"maxWidth": 300,',
+        ),
+        (
+            lambda m: folium.Marker(
+                [45, 3], icon=folium.DivIcon(icon_size=np.array([20, 20]))
+            ).add_to(m),
+            '"iconSize": [20,20]',
+        ),
+        (
+            lambda m: m.fit_bounds(np.array([[45.0, 3.0], [46.0, 4.0]])),
+            "fitBounds([[45.0,3.0],[46.0,4.0]]",
+        ),
+        (
+            lambda m: m.fit_bounds([[45, 3], [46, 4]], max_zoom=np.int64(5)),
+            '"maxZoom": 5',
+        ),
+    ],
+)
+def test_numpy_option_values(add_element, expected):
+    m = folium.Map()
+    add_element(m)
+    out = normalize(m.get_root().render())
+    assert expected in out

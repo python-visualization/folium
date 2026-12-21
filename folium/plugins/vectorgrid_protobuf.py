@@ -1,5 +1,3 @@
-from typing import Optional, Union
-
 from folium.elements import JSCSSMixin
 from folium.map import Layer
 from folium.template import Template
@@ -106,7 +104,7 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
     _template = Template("""
             {% macro script(this, kwargs) -%}
             var {{ this.get_name() }} = L.vectorGrid.protobuf(
-                '{{ this.url }}',
+                {{ this.url|tojson }},
                 {%- if this.options is defined %}
                     {{ this.options if this.options is string else this.options|tojavascript }}
                 {%- endif %}
@@ -124,8 +122,8 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
     def __init__(
         self,
         url: str,
-        name: Optional[str] = None,
-        options: Union[str, dict, None] = None,
+        name: str | None = None,
+        options: str | dict | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,

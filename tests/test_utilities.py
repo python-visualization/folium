@@ -8,10 +8,13 @@ from folium.utilities import (
     _is_url,
     camelize,
     deep_copy,
+    escape_backticks,
     escape_double_quotes,
     get_obj_in_upper_tree,
     if_pandas_df_convert_to_numpy,
+    image_to_url,
     javascript_identifier_path_to_array_notation,
+    mercator_transform,
     normalize_bounds_type,
     parse_font_size,
     parse_options,
@@ -29,6 +32,7 @@ from folium.utilities import (
         np.array([5, 3]),
         np.array([[5, 3]]),
         pd.Series([5, 3]),
+        pd.Series([5, 3], index=["lat", "lon"]),
         pd.DataFrame([5, 3]),
         pd.DataFrame([[5, 3]]),
         ("5.0", "3.0"),
@@ -80,6 +84,20 @@ def test_validate_locations(locations):
     assert outcome == [[0.0, 5.0], [1.0, 6.0], [2.0, 7.0]]
 
 
+@pytest.mark.parametrize("validator", [validate_locations, validate_multi_locations])
+@pytest.mark.parametrize("count", [1, 3])
+@pytest.mark.parametrize("iterator_type", [iter, lambda points: (p for p in points)])
+def test_validate_locations_iterators(validator, count, iterator_type):
+    points = [[i, i + 5] for i in range(count)]
+    assert validator(iterator_type(points)) == points
+
+
+@pytest.mark.parametrize("validator", [validate_locations, validate_multi_locations])
+def test_validate_locations_empty_iterator(validator):
+    with pytest.raises(ValueError, match="Locations is empty"):
+        validator(iter([]))
+
+
 @pytest.mark.parametrize(
     "locations",
     [
@@ -89,6 +107,15 @@ def test_validate_locations(locations):
 def test_validate_multi_locations(locations):
     outcome = validate_multi_locations(locations)
     assert outcome == [[[0, 5], [1, 6], [2, 7]], [[3, 8], [4, 9]]]
+
+
+@pytest.mark.parametrize("outer_iterator", [False, True])
+def test_validate_multi_locations_iterators(outer_iterator):
+    lines = [[[0, 5], [1, 6], [2, 7]], [[3, 8], [4, 9]]]
+    locations = [iter(line) for line in lines]
+    if outer_iterator:
+        locations = iter(locations)
+    assert validate_multi_locations(locations) == lines
 
 
 @pytest.mark.parametrize(
@@ -146,6 +173,15 @@ def test_if_pandas_df_convert_to_numpy():
 )
 def test_normalize_bounds_type(bounds, expected):
     assert normalize_bounds_type(bounds) == expected
+
+
+def test_mercator_transform_keeps_integer_dtype():
+    # A uint8 image must stay uint8, otherwise write_png treats the result as
+    # float data and stretches every channel to its maximum.
+    data = np.full((4, 3, 4), (100, 50, 200, 255), dtype="uint8")
+    out = mercator_transform(data, (40, 50))
+    assert out.dtype == np.uint8
+    np.testing.assert_array_equal(out, data)
 
 
 def test_camelize():
@@ -212,6 +248,50 @@ def test_is_url(url):
 
 
 @pytest.mark.parametrize(
+    "image",
+    [
+        [[0.0, 1.0], [1.0, 0.0]],
+        [[[255, 0, 0], [0, 255, 0]], [[0, 0, 255], [255, 255, 255]]],
+        ((0.0, 1.0), (1.0, 0.0)),
+    ],
+)
+def test_image_to_url_array_like(image):
+    url = image_to_url(image)
+    assert url == image_to_url(np.array(image))
+    assert url.startswith("data:image/png;base64,")
+
+
+def test_image_to_url_url():
+    url = "https://example.com/img.png"
+    assert image_to_url(url) == url
+
+
+def test_image_to_url_svg(tmp_path):
+    path = tmp_path / "icon.svg"
+    path.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+    assert image_to_url(str(path)).startswith("data:image/svg+xml;base64,")
+
+
+@pytest.mark.parametrize(
+    "text,result",
+    [
+        ("bla", "bla"),
+        ("a`b", r"a\`b"),
+        (r"a\b", r"a\\b"),
+        ("${x}", r"\${x}"),
+        ("$5 and {x}", "$5 and {x}"),
+        (r"\${x}", r"\\\${x}"),
+    ],
+)
+def test_escape_backticks(text, result):
+    assert escape_backticks(text) == result
+
+
+def test_escape_backticks_interpolate():
+    assert escape_backticks("a`b ${lat}", interpolate=True) == r"a\`b ${lat}"
+
+
+@pytest.mark.parametrize(
     "text,result",
     [
         ("bla", "bla"),
@@ -248,6 +328,55 @@ def test_js_code_init_js_code():
     assert isinstance(js_code_2.js_code, str)
 
 
+def test_js_code_without_params_is_not_formatted():
+    js_code = JsCode("var x = 10 % 3; var y = '%(name)s';")
+    assert js_code.js_code == "var x = 10 % 3; var y = '%(name)s';"
+
+
+def test_js_code_params_element():
+    m = Map()
+    marker = Marker([0, 0]).add_to(m)
+    js_code = JsCode("%(marker)s.openPopup();", marker=marker)
+    assert js_code.js_code == f"{marker.get_name()}.openPopup();"
+    assert str(js_code) == js_code.js_code
+
+
+def test_js_code_params_js_code_and_plain_values():
+    inner = JsCode("function(e) { return %(n)s; }", n=5)
+    js_code = JsCode(
+        "var f = %(func)s; var s = '%(text)s'; var p = 10 %% 3;",
+        func=inner,
+        text="hello",
+    )
+    assert js_code.js_code == (
+        "var f = function(e) { return 5; }; var s = 'hello'; var p = 10 % 3;"
+    )
+
+
+def test_js_code_params_merged_when_wrapping_js_code():
+    js_code = JsCode("%(a)s %(b)s", a=1, b=2)
+    js_code_2 = JsCode(js_code, b=3)
+    assert js_code_2.js_code == "1 3"
+    assert js_code.js_code == "1 2"
+
+
+def test_js_code_params_resolved_at_render_time():
+    m = Map()
+    marker = Marker([0, 0])
+    js_code = JsCode("%(marker)s", marker=marker)
+    marker._name = "SomethingElse"
+    marker.add_to(m)
+    assert js_code.js_code == marker.get_name()
+
+
+def test_js_code_params_rendered_in_map():
+    m = Map()
+    marker = Marker([0, 0]).add_to(m)
+    m.on(click=JsCode("function(e) { %(marker)s.openPopup(); }", marker=marker))
+    html = m.get_root().render()
+    assert f"{marker.get_name()}.openPopup();" in html
+
+
 @pytest.mark.parametrize(
     "value,expected",
     [
@@ -269,3 +398,21 @@ expected_errors = "The font size must be expressed in rem, em, or px."
 def test_parse_font_size_invalid(value, error_message):
     with pytest.raises(ValueError, match=error_message):
         parse_font_size(value)
+
+
+def test_mercator_transform_clips_bounds_beyond_mercator_limit():
+    # Each row holds the latitude of its centre, from -89.5 (bottom) to 89.5.
+    height = 180
+    lats = np.linspace(-90, 90, height + 1)[:-1] + 0.5
+    data = np.repeat(lats[:, None], 2, axis=1)
+
+    out = mercator_transform(data, (-90, 90), origin="lower")
+
+    # The output only covers the Web Mercator range, so every output row must
+    # hold (up to interpolation, well within one 1 degree input pixel) the
+    # latitude of its own centre: rows beyond +-85.05 are dropped, not
+    # squeezed into the output.
+    # Output row centres in Web Mercator y (degrees); +-85.05 maps to +-180.
+    y = np.linspace(-180, 180, height + 1)[:-1] + 180 / height
+    expected = np.degrees(np.arctan(np.sinh(np.radians(y))))
+    np.testing.assert_allclose(out[:, 0, 0], expected, atol=0.05)

@@ -53,6 +53,19 @@ def test_location_args():
     assert m.location == [45.5236, -122.6750]
 
 
+def test_glyphicons_css_is_vendored():
+    # GH-1820: the glyphicon rules must come from folium's inlined glyphicons-only
+    # stylesheet, not netdna's ``bootstrap-glyphicons.css`` which despite its name
+    # ships a full Bootstrap-3 reset that leaked global ``body`` styles onto the page.
+    m = folium.Map()
+    html = m.get_root().render()
+    # Inlined as a <style> block rather than linked from a CDN, so the glyphicon
+    # rules are present verbatim and no netdna stylesheet is requested.
+    assert "Glyphicons Halflings" in html
+    assert ".glyphicon" in html
+    assert "netdna.bootstrapcdn.com" not in html
+
+
 class TestFolium:
     """Test class for the Folium library."""
 
@@ -77,7 +90,7 @@ class TestFolium:
             {% endif %}
             {% endif %}
             {% if bounds %}
-            {{this._parent.get_name()}}.fitBounds({{ bounds }},
+            map.fitBounds({{ bounds }},
                 {{ fit_bounds_options }}
             );
             {% endif %}
@@ -426,6 +439,7 @@ class TestFolium:
         )
 
         assert "".join(fit_bounds_rendered.split()) in "".join(out.split())
+        assert f"}})({self.m.get_name()});" in "".join(out.split())
 
     def test_fit_bounds_2(self):
         bounds = ((52.193636, -2.221575), (52.636878, -1.139759))
@@ -452,6 +466,7 @@ class TestFolium:
         )
 
         assert "".join(fit_bounds_rendered.split()) in "".join(out.split())
+        assert f"}})({self.m.get_name()});" in "".join(out.split())
 
         bounds = self.m.get_bounds()
         assert bounds == [[None, None], [None, None]], bounds
@@ -545,3 +560,7 @@ class TestFolium:
         assert "position must be one of ('bottomright', 'bottomleft'" in str(
             excinfo.value
         )
+
+    def test_control_keeps_args_with_position(self):
+        control = folium.Control("MiniMap", "layer", position="bottomright")
+        assert control.args == ("layer",)

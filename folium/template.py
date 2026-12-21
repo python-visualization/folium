@@ -1,13 +1,14 @@
 import json
-from typing import Union
+from typing import Any
 
 import jinja2
+import numpy as np
 from branca.element import Element
 
 from folium.utilities import JsCode, TypeJsonValue, camelize
 
 
-def tojavascript(obj: Union[str, JsCode, dict, list, Element]) -> str:
+def tojavascript(obj: str | JsCode | dict | list | Element) -> str:
     if isinstance(obj, JsCode):
         return obj.js_code
     elif isinstance(obj, Element):
@@ -34,9 +35,18 @@ def tojavascript(obj: Union[str, JsCode, dict, list, Element]) -> str:
         return _to_escaped_json(obj)
 
 
+def _json_default(obj):
+    """Convert numpy values, which ``json`` can't serialize, to Python ones."""
+    if isinstance(obj, np.generic):
+        return obj.item()
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
 def _to_escaped_json(obj: TypeJsonValue) -> str:
     return (
-        json.dumps(obj)
+        json.dumps(obj, default=_json_default)
         .replace("<", "\\u003c")
         .replace(">", "\\u003e")
         .replace("&", "\\u0026")
@@ -45,9 +55,13 @@ def _to_escaped_json(obj: TypeJsonValue) -> str:
 
 
 class Environment(jinja2.Environment):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.filters["tojavascript"] = tojavascript
+        self.policies["json.dumps_kwargs"] = {
+            **self.policies["json.dumps_kwargs"],
+            "default": _json_default,
+        }
 
 
 class Template(jinja2.Template):
