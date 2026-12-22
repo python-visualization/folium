@@ -1,3 +1,6 @@
+from collections.abc import Mapping
+from typing import Any
+
 from folium.plugins.marker_cluster import MarkerCluster
 from folium.template import Template
 from folium.utilities import if_pandas_df_convert_to_numpy, validate_location
@@ -64,17 +67,20 @@ class FastMarkerCluster(MarkerCluster):
             })();
         {% endmacro %}""")
 
+    data: list[list[Any]]
+    callback: str
+
     def __init__(
         self,
-        data,
-        callback=None,
-        options=None,
-        name=None,
-        overlay=True,
-        control=True,
-        show=True,
-        icon_create_function=None,
-        **kwargs,
+        data: Any,
+        callback: str | None = None,
+        options: Mapping[str, Any] | None = None,
+        name: str | None = None,
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
+        icon_create_function: str | None = None,
+        **kwargs: Any,
     ):
         if options is not None:
             kwargs.update(options)  # options argument is legacy

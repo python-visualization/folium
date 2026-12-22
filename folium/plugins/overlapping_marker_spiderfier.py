@@ -1,9 +1,11 @@
+from typing import Any, cast
+
 from jinja2 import Template
 
 from folium.elements import Element, JSCSSMixin, MacroElement
 from folium.folium import Map
 from folium.map import Marker
-from folium.utilities import get_obj_in_upper_tree, parse_options
+from folium.utilities import TypeJsonValue, get_obj_in_upper_tree, parse_options
 
 
 class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
@@ -68,13 +70,17 @@ class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
         )
     ]
 
+    options: dict[str, Any]
+    map: Map | None
+    markers: list[Marker]
+
     def __init__(
         self,
         keep_spiderfied: bool = True,
         nearby_distance: int = 20,
         leg_weight: float = 1.5,
         circle_spiral_switchover: int = 9,
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "OverlappingMarkerSpiderfier"
@@ -85,18 +91,19 @@ class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
             circle_spiral_switchover=circle_spiral_switchover,
             **kwargs,
         )
-        self.map: Map | None = None
-        self.markers: list[Marker] = []
+        self.map = None
+        self.markers = []
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         # Look the markers up now rather than when the plugin is added, so it
         # also works with `add_child` and with markers added to a group later.
-        self.map = get_obj_in_upper_tree(self, Map)
+        self.map = cast(Map, get_obj_in_upper_tree(self, Map))
+        assert self._parent is not None
         self.markers = self._get_all_markers(self._parent)
         super().render(**kwargs)
 
-    def _get_all_markers(self, element: Element) -> list:
-        markers = []
+    def _get_all_markers(self, element: Element) -> list[Marker]:
+        markers: list[Marker] = []
         for child in element._children.values():
             if isinstance(child, Marker):
                 markers.append(child)
