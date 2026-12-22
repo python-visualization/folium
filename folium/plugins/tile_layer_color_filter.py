@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
+from typing import Any
+
+import xyzservices
 
 from folium.elements import JSCSSMixin
 from folium.raster_layers import TileLayer
@@ -115,11 +118,13 @@ class TileLayerColorFilter(JSCSSMixin, TileLayer):
         )
     ]
 
+    color_filter: list[str]
+
     def __init__(
         self,
         color_filter: str | Sequence[str],
-        tiles: str = "OpenStreetMap",
-        **kwargs,
+        tiles: str | xyzservices.TileProvider = "OpenStreetMap",
+        **kwargs: Any,
     ):
         super().__init__(tiles=tiles, **kwargs)
         self._name = "TileLayerColorFilter"
