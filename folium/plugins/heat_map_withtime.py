@@ -294,22 +294,23 @@ class HeatMapWithTime(JSCSSMixin, Layer):
             ]
             for frame in data
         ]
+        n_frames = len(self.data)
         self.index = (
             [str(label) for label in index]
             if index is not None
-            else [str(i) for i in range(1, len(data) + 1)]
+            else [str(i) for i in range(1, n_frames + 1)]
         )
-        if len(self.data) != len(self.index):
+        if n_frames != len(self.index):
             raise ValueError(
                 "Input data and index are not of compatible lengths."
             )  # noqa
-        self.times = list(range(1, len(data) + 1))
-        if data and not -len(data) <= start_index < len(data):
+        self.times = list(range(1, n_frames + 1))
+        if n_frames and not -n_frames <= start_index < n_frames:
             raise ValueError(
-                f"start_index must be between {-len(data)} and {len(data) - 1}, "
+                f"start_index must be between {-n_frames} and {n_frames - 1}, "
                 f"got {start_index}."
             )
-        self.start_index = start_index % len(data) if data else 0
+        self.start_index = start_index % n_frames if n_frames else 0
 
         # Heatmap settings.
         self.radius = radius
