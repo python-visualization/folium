@@ -1,8 +1,10 @@
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
 
 class MousePosition(JSCSSMixin, MacroElement):
@@ -22,7 +24,7 @@ class MousePosition(JSCSSMixin, MacroElement):
     lng_first : bool, default False
         Whether to put the longitude first or not.
         Set as True to display longitude before latitude.
-    num_digits : int, default '5'
+    num_digits : int, default 5
         Number of decimal places included in the displayed
         longitude and latitude decimal degree values.
     prefix : str, default ''
@@ -71,17 +73,21 @@ class MousePosition(JSCSSMixin, MacroElement):
         )
     ]
 
+    options: dict[str, Any]
+    lat_formatter: str
+    lng_formatter: str
+
     def __init__(
         self,
-        position="bottomright",
-        separator=" : ",
-        empty_string="Unavailable",
-        lng_first=False,
-        num_digits=5,
-        prefix="",
-        lat_formatter=None,
-        lng_formatter=None,
-        **kwargs,
+        position: TypePosition = "bottomright",
+        separator: str = " : ",
+        empty_string: str = "Unavailable",
+        lng_first: bool = False,
+        num_digits: int = 5,
+        prefix: str = "",
+        lat_formatter: str | None = None,
+        lng_formatter: str | None = None,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "MousePosition"
