@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
+from typing import Any
 
 from folium.elements import JSCSSMixin
 from folium.features import MacroElement
 from folium.template import Template
+from folium.utilities import TypePathOptions
 from folium.vector_layers import path_options
 
 
@@ -73,10 +75,12 @@ class PolyLineFromEncoded(_BaseFromEncoded):
     >>> PolyLineFromEncoded(encoded=encoded, color="green").add_to(m)
     """
 
-    def __init__(self, encoded: str, **kwargs):
+    options: dict[str, Any]
+
+    def __init__(self, encoded: str, **kwargs: TypePathOptions):
         self._name = "PolyLineFromEncoded"
         super().__init__(encoded=encoded)
-        self.options = path_options(line=True, **kwargs)
+        self.options = path_options(line=True, **kwargs)  # type: ignore[arg-type]
 
     @property
     def _encoding_type(self) -> str:
@@ -107,7 +111,9 @@ class PolygonFromEncoded(_BaseFromEncoded):
     >>> PolygonFromEncoded(encoded=encoded).add_to(m)
     """
 
-    def __init__(self, encoded: str, **kwargs):
+    options: dict[str, Any]
+
+    def __init__(self, encoded: str, **kwargs: TypePathOptions):
         self._name = "PolygonFromEncoded"
         super().__init__(encoded)
         self.options = path_options(line=True, radius=None, **kwargs)
