@@ -54,14 +54,19 @@ class Search(JSCSSMixin, MacroElement):
                 position: {{ this.position|tojson }},
             {% if this.geom_type == 'Point' %}
                 initial: false,
-                {% if this.search_zoom %}
+                {% if this.search_zoom == 0 %}
+                {# Leaflet.Search checks zoom for truthiness and would only pan. #}
+                moveToLocation: function(latlng, title, map) {
+                    map.setView(latlng, 0);
+                },
+                {% elif this.search_zoom is not none %}
                 zoom: {{this.search_zoom}},
                 {% endif %}
                 hideMarkerOnCollapse: true
             {% else %}
                 marker: false,
                 moveToLocation: function(latlng, title, map) {
-                var zoom = {% if this.search_zoom %} {{ this.search_zoom }} {% else %} map.getBoundsZoom(latlng.layer.getBounds()) {% endif %}
+                    var zoom = {% if this.search_zoom is not none %}{{ this.search_zoom }}{% else %}map.getBoundsZoom(latlng.layer.getBounds()){% endif %};
                     map.flyTo(latlng, zoom); // access the zoom
                 }
             {% endif %}
