@@ -1,8 +1,10 @@
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, remove_empty
 
 
 class TagFilterButton(JSCSSMixin, MacroElement):
@@ -73,14 +75,16 @@ class TagFilterButton(JSCSSMixin, MacroElement):
         ),
     ]
 
+    options: dict[str, Any]
+
     def __init__(
         self,
-        data,
-        icon="fa-filter",
-        clear_text="clear",
-        filter_on_every_click=True,
-        open_popup_on_hover=False,
-        **kwargs,
+        data: list[str],
+        icon: str = "fa-filter",
+        clear_text: str = "clear",
+        filter_on_every_click: bool = True,
+        open_popup_on_hover: bool = False,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "TagFilterButton"
