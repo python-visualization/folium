@@ -79,4 +79,4 @@ class LocateControl(JSCSSMixin, MacroElement):
         super().__init__()
         self._name = "LocateControl"
         self.auto_start = auto_start
-        self.options = remove_empty(**kwargs)  # type: ignore[arg-type]
+        self.options = remove_empty(**kwargs)
