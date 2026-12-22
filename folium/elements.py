@@ -173,6 +173,53 @@ class ElementAddToElement(MacroElement):
             )
 
 
+class ShowColorMapWithLayer(MacroElement):
+    """Show the legend of a colormap only while a layer is on the map.
+
+    If a colormap is used by multiple layers, its legend is shown while at least
+    one of those layers is on the map.
+    """
+
+    _template = Template("""
+        {% macro script(this, kwargs) %}
+        {
+            const map = {{ this.map_name }};
+            const layer = {{ this.layer_name }};
+            const colormap = {{ this.colormap_name }};
+            colormap.layers = (colormap.layers || []).concat(layer);
+            const updateLegend = function() {
+                const show = colormap.layers.some((item) => map.hasLayer(item));
+                colormap.svg.style("display", show ? null : "none");
+            };
+            layer.on("add remove", updateLegend);
+            updateLegend();
+        }
+        {% endmacro %}
+    """)
+
+    map_name: str
+    layer_name: str
+    colormap_name: str
+
+    def __init__(self, map_name: str, layer_name: str, colormap_name: str):
+        super().__init__()
+        self._name = "ShowColorMapWithLayer"
+        self.map_name = map_name
+        self.layer_name = layer_name
+        self.colormap_name = colormap_name
+
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        figure = self.get_root()
+        assert isinstance(
+            figure, Figure
+        ), "You cannot render this Element if it is not in a Figure."
+        figure.script.add_child(
+            Element(self._template.module.__dict__["script"](self, kwargs)),
+            # make sure each combination gets rendered only once
+            name=f"show_{self.colormap_name}_with_{self.layer_name}",
+        )
+
+
 class IncludeStatement(MacroElement):
     """Generate an include statement on a class."""
 
