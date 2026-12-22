@@ -17,6 +17,7 @@ from jinja2.utils import htmlsafe_json_dumps
 import folium
 from folium import TileLayer
 from folium.features import Choropleth, GeoJson
+from folium.plugins import HeatMap
 from folium.template import Template
 
 rootpath = os.path.abspath(os.path.dirname(__file__))
@@ -64,6 +65,54 @@ def test_glyphicons_css_is_vendored():
     assert "Glyphicons Halflings" in html
     assert ".glyphicon" in html
     assert "netdna.bootstrapcdn.com" not in html
+
+
+LEAK_JS = "https://example.com/leak-test.js"
+LEAK_CSS = "https://example.com/leak-test.css"
+
+
+@pytest.mark.parametrize(
+    "cls, args",
+    [
+        (folium.Map, ()),
+        (HeatMap, ([[45.0, 5.0]],)),
+        (folium.Control, ("Zoom",)),
+    ],
+)
+def test_added_links_stay_on_the_instance(cls, args):
+    """Links are per instance, not written into the shared class-level lists."""
+    js_before = list(cls.default_js)
+    css_before = list(cls.default_css)
+
+    owner = cls(*args)
+    owner.add_js_link("leak_js", "https://example.com/old.js")
+    # The same name again updates the link instead of adding a second one.
+    owner.add_js_link("leak_js", LEAK_JS)
+    owner.add_css_link("leak_css", LEAK_CSS)
+    assert [name for name, _ in owner.default_js].count("leak_js") == 1
+    assert ("leak_js", LEAK_JS) in owner.default_js
+    assert ("leak_css", LEAK_CSS) in owner.default_css
+
+    assert cls.default_js == js_before
+    assert cls.default_css == css_before
+    later = cls(*args)
+    assert later.default_js == js_before
+    assert later.default_css == css_before
+
+
+def test_added_link_is_rendered_only_by_its_own_map():
+    owner = folium.Map()
+    owner.add_js_link("leak_js", LEAK_JS)
+    owner.add_css_link("leak_css", LEAK_CSS)
+    other = folium.Map()
+    HeatMap([[45.0, 5.0]]).add_to(other)
+
+    owner_html = owner.get_root().render()
+    other_html = other.get_root().render()
+    assert LEAK_JS in owner_html
+    assert LEAK_CSS in owner_html
+    assert LEAK_JS not in other_html
+    assert LEAK_CSS not in other_html
 
 
 class TestFolium:
