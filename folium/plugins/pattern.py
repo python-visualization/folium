@@ -1,9 +1,11 @@
+from typing import Any, cast
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.folium import Map
 from folium.template import Template
-from folium.utilities import get_obj_in_upper_tree, remove_empty
+from folium.utilities import TypeJsonValue, get_obj_in_upper_tree, remove_empty
 
 
 class StripePattern(JSCSSMixin, MacroElement):
@@ -44,16 +46,19 @@ class StripePattern(JSCSSMixin, MacroElement):
         ("pattern", "https://teastman.github.io/Leaflet.pattern/leaflet.pattern.js")
     ]
 
+    options: dict[str, Any]
+    parent_map: Map | None
+
     def __init__(
         self,
-        angle=0.5,
-        weight=4,
-        space_weight=4,
-        color="#000000",
-        space_color="#ffffff",
-        opacity=0.75,
-        space_opacity=0.0,
-        **kwargs,
+        angle: float = 0.5,
+        weight: float = 4,
+        space_weight: float = 4,
+        color: str = "#000000",
+        space_color: str = "#ffffff",
+        opacity: float = 0.75,
+        space_opacity: float = 0.0,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "StripePattern"
@@ -69,8 +74,8 @@ class StripePattern(JSCSSMixin, MacroElement):
         )
         self.parent_map = None
 
-    def render(self, **kwargs):
-        self.parent_map = get_obj_in_upper_tree(self, Map)
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        self.parent_map = cast(Map, get_obj_in_upper_tree(self, Map))
         super().render(**kwargs)
 
 
@@ -118,16 +123,20 @@ class CirclePattern(JSCSSMixin, MacroElement):
         ("pattern", "https://teastman.github.io/Leaflet.pattern/leaflet.pattern.js")
     ]
 
+    options_pattern_circle: dict[str, Any]
+    options_pattern: dict[str, int]
+    parent_map: str | None
+
     def __init__(
         self,
-        width=20,
-        height=20,
-        radius=12,
-        weight=2.0,
-        color="#3388ff",
-        fill_color="#3388ff",
-        opacity=0.75,
-        fill_opacity=0.5,
+        width: int = 20,
+        height: int = 20,
+        radius: int = 12,
+        weight: float = 2.0,
+        color: str = "#3388ff",
+        fill_color: str = "#3388ff",
+        opacity: float = 0.75,
+        fill_opacity: float = 0.5,
     ):
         super().__init__()
         self._name = "CirclePattern"
@@ -148,6 +157,6 @@ class CirclePattern(JSCSSMixin, MacroElement):
         )
         self.parent_map = None
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         self.parent_map = get_obj_in_upper_tree(self, Map).get_name()
         super().render(**kwargs)
