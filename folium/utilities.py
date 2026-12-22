@@ -404,7 +404,7 @@ def get_obj_in_upper_tree(element: Element, cls: type) -> Element:
     return parent  # type: ignore
 
 
-def parse_options(**kwargs: TypeJsonValue) -> dict[str, TypeJsonValueNoNone]:
+def parse_options(**kwargs: _T | None) -> dict[str, _T]:
     """Return a dict with lower-camelcase keys and non-None values.."""
     return {camelize(key): value for key, value in kwargs.items() if value is not None}
 
