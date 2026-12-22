@@ -263,3 +263,21 @@ def test_timestamped_geo_json_date_options_with_quotes():
     plugins.TimestampedGeoJson(data, date_options='YYYY "Q"Q').add_to(m)
     out = m.get_root().render()
     assert 'newdate.format("YYYY \\"Q\\"Q");' in out
+
+
+def test_timestamped_geo_json_with_timestamps():
+    pd = pytest.importorskip("pandas")
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [0, 0]},
+                "properties": {"times": [pd.Timestamp("2020-01-02")]},
+            }
+        ],
+    }
+    layer = plugins.TimestampedGeoJson(data)
+    assert json.loads(layer.data)["features"][0]["properties"]["times"] == [
+        "2020-01-02T00:00:00"
+    ]

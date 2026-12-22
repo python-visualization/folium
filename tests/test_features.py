@@ -5,6 +5,7 @@ Folium Features Tests
 """
 
 import copy
+import datetime
 import json
 import os
 import warnings
@@ -749,3 +750,29 @@ def test_vega_escapes_script_tags():
 
     assert VEGA_SCRIPT_PAYLOAD not in out
     assert json.loads(vega.json) == spec
+
+
+def test_geojson_from_geodataframe_with_dates():
+    gpd = pytest.importorskip("geopandas")
+    pd = pytest.importorskip("pandas")
+    shapely_geometry = pytest.importorskip("shapely.geometry")
+    gdf = gpd.GeoDataFrame(
+        {
+            "when": pd.to_datetime(["2020-01-02 03:04:05", None]),
+            "utc": pd.to_datetime(["2020-01-02", "2020-01-03"]).tz_localize("UTC"),
+            "day": [datetime.date(2020, 1, 2), datetime.date(2020, 1, 3)],
+        },
+        geometry=[shapely_geometry.Point(0, 0), shapely_geometry.Point(1, 1)],
+        crs=4326,
+    )
+    geojson = GeoJson(gdf)
+    props = [f["properties"] for f in geojson.data["features"]]
+    assert props[0] == {
+        "when": "2020-01-02T03:04:05",
+        "utc": "2020-01-02T00:00:00+00:00",
+        "day": "2020-01-02",
+    }
+    assert props[1]["when"] is None
+    m = Map()
+    geojson.add_to(m)
+    assert "2020-01-02T03:04:05" in m.get_root().render()

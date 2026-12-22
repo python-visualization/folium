@@ -1,3 +1,4 @@
+import datetime
 import json
 from typing import Any
 
@@ -36,11 +37,16 @@ def tojavascript(obj: str | JsCode | dict | list | Element) -> str:
 
 
 def _json_default(obj):
-    """Convert numpy values, which ``json`` can't serialize, to Python ones."""
+    """Convert numpy values and dates, which ``json`` can't serialize, to Python ones.
+
+    Dates, datetimes, times and ``pandas.Timestamp`` values become ISO 8601 strings.
+    """
     if isinstance(obj, np.generic):
         return obj.item()
     if isinstance(obj, np.ndarray):
         return obj.tolist()
+    if isinstance(obj, (datetime.date, datetime.time)):
+        return obj.isoformat()
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
