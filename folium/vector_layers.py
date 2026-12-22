@@ -4,6 +4,7 @@ Wraps leaflet Polyline, Polygon, Rectangle, Circle, and CircleMarker
 """
 
 from collections.abc import Sequence
+from typing import Any
 
 from branca.element import MacroElement
 
@@ -22,7 +23,7 @@ from folium.utilities import (
 
 def path_options(
     line: bool = False, radius: float | None = None, **kwargs: TypePathOptions
-):
+) -> dict[str, Any]:
     """
     Contains options and constants shared between vector overlays
     (Polygon, Polyline, Circle, CircleMarker, and Rectangle).
@@ -85,7 +86,7 @@ def path_options(
             "smoothFactor": kwargs.pop("smoothFactor", 1.0),
             "noClip": kwargs.pop("noClip", False),
         }
-    if radius:
+    if radius is not None:
         extra_options.update({"radius": radius})
 
     color = kwargs.pop("color", "#3388ff")
@@ -136,6 +137,8 @@ class BaseMultiLocation(MacroElement):
     :meta private:
 
     """
+
+    locations: list[list[float]] | list[list[list[float]]]
 
     def __init__(
         self,
@@ -192,10 +195,18 @@ class PolyLine(BaseMultiLocation):
         {% endmacro %}
         """)
 
-    def __init__(self, locations, popup=None, tooltip=None, **kwargs):
+    options: dict[str, Any]
+
+    def __init__(
+        self,
+        locations: TypeMultiLine,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
+        **kwargs: TypePathOptions,
+    ):
         super().__init__(locations, popup=popup, tooltip=tooltip)
         self._name = "PolyLine"
-        self.options = path_options(line=True, **kwargs)
+        self.options = path_options(line=True, **kwargs)  # type: ignore[arg-type]
 
 
 class Polygon(BaseMultiLocation):
@@ -228,6 +239,8 @@ class Polygon(BaseMultiLocation):
             ).addTo({{this._parent.get_name()}});
         {% endmacro %}
         """)
+
+    options: dict[str, Any]
 
     def __init__(
         self,
@@ -268,6 +281,9 @@ class Rectangle(MacroElement):
             ).addTo({{this._parent.get_name()}});
         {% endmacro %}
         """)
+
+    options: dict[str, Any]
+    locations: list[list[float]]
 
     def __init__(
         self,
