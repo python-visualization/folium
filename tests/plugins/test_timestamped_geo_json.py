@@ -138,7 +138,6 @@ def test_timestamped_geo_json():
         L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
             _getDisplayDateFormat: function(date){
                 var newdate = new moment(date);
-                console.log(newdate)
                 return newdate.format({{ this.date_options|tojson }});
             }
         });
