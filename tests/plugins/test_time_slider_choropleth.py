@@ -170,3 +170,21 @@ def test_sparse_timestamps_clear_the_previous_fill():
         };
         """) in rendered
     assert normalize(".style('fill-opacity', style.opacity)") in rendered
+
+
+@pytest.mark.parametrize(
+    "kwargs, expected",
+    [
+        ({}, '"5,5"'),
+        ({"stroke_dash_array": "10,2"}, '"10,2"'),
+        # d3 removes an attribute that is set to null, so the border is solid
+        ({"stroke_dash_array": None}, "null"),
+    ],
+)
+def test_stroke_dash_array(kwargs, expected):
+    data = {"type": "FeatureCollection", "features": []}
+    plugin = TimeSliderChoropleth(data, {"a": {"100": {}}}, **kwargs)
+    plugin.add_to(folium.Map())
+    rendered = plugin._template.module.script(plugin)
+
+    assert f".attr('stroke-dasharray', {expected})" in rendered
