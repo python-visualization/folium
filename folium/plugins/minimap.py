@@ -1,9 +1,12 @@
+from collections.abc import Sequence
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.raster_layers import TileLayer
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
 
 class MiniMap(JSCSSMixin, MacroElement):
@@ -36,7 +39,7 @@ class MiniMap(JSCSSMixin, MacroElement):
         regardless of the main map zoom.
         Set it to any valid zoom level, if unset zoom_level_offset is used
         instead.
-    center_fixed : bool, default False
+    center_fixed : bool, tuple or list, default False
         Applies a fixed position to the minimap regardless of the main map's
         view / position. Prevents panning the minimap, but does allow zooming
         (both in the minimap and the main map).
@@ -86,22 +89,25 @@ class MiniMap(JSCSSMixin, MacroElement):
         ),
     ]
 
+    tile_layer: TileLayer
+    options: dict[str, Any]
+
     def __init__(
         self,
-        tile_layer=None,
-        position="bottomright",
-        width=150,
-        height=150,
-        collapsed_width=25,
-        collapsed_height=25,
-        zoom_level_offset=-5,
-        zoom_level_fixed=None,
-        center_fixed=False,
-        zoom_animation=False,
-        toggle_display=False,
-        auto_toggle_display=False,
-        minimized=False,
-        **kwargs,
+        tile_layer: TileLayer | str | None = None,
+        position: TypePosition = "bottomright",
+        width: int = 150,
+        height: int = 150,
+        collapsed_width: int = 25,
+        collapsed_height: int = 25,
+        zoom_level_offset: int = -5,
+        zoom_level_fixed: int | None = None,
+        center_fixed: bool | Sequence[float] = False,
+        zoom_animation: bool = False,
+        toggle_display: bool = False,
+        auto_toggle_display: bool = False,
+        minimized: bool = False,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "MiniMap"
