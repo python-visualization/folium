@@ -3,11 +3,13 @@
 Based on leaflet plugin: https://github.com/domoritz/leaflet-locatecontrol
 """
 
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import JsCode, TypeJsonValue, remove_empty
 
 
 class LocateControl(JSCSSMixin, MacroElement):
@@ -70,8 +72,11 @@ class LocateControl(JSCSSMixin, MacroElement):
         )
     ]
 
-    def __init__(self, auto_start=False, **kwargs):
+    auto_start: bool
+    options: dict[str, Any]
+
+    def __init__(self, auto_start: bool = False, **kwargs: TypeJsonValue | JsCode):
         super().__init__()
         self._name = "LocateControl"
         self.auto_start = auto_start
-        self.options = remove_empty(**kwargs)
+        self.options = remove_empty(**kwargs)  # type: ignore[arg-type]

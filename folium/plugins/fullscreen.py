@@ -1,8 +1,10 @@
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
 
 class Fullscreen(JSCSSMixin, MacroElement):
@@ -48,13 +50,15 @@ class Fullscreen(JSCSSMixin, MacroElement):
         )
     ]
 
+    options: dict[str, Any]
+
     def __init__(
         self,
-        position="topleft",
-        title="Full Screen",
-        title_cancel="Exit Full Screen",
-        force_separate_button=False,
-        **kwargs,
+        position: TypePosition = "topleft",
+        title: str = "Full Screen",
+        title_cancel: str = "Exit Full Screen",
+        force_separate_button: bool = False,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "Fullscreen"

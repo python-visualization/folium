@@ -1,8 +1,10 @@
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
 
 class MeasureControl(JSCSSMixin, MacroElement):
@@ -59,14 +61,16 @@ class MeasureControl(JSCSSMixin, MacroElement):
         )
     ]
 
+    options: dict[str, Any]
+
     def __init__(
         self,
-        position="topright",
-        primary_length_unit="meters",
-        secondary_length_unit="miles",
-        primary_area_unit="sqmeters",
-        secondary_area_unit="acres",
-        **kwargs,
+        position: TypePosition = "topright",
+        primary_length_unit: str = "meters",
+        secondary_length_unit: str = "miles",
+        primary_area_unit: str = "sqmeters",
+        secondary_area_unit: str = "acres",
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "MeasureControl"
