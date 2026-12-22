@@ -1,3 +1,5 @@
+from typing import Any
+
 from folium.elements import JSCSSMixin
 from folium.map import Layer
 from folium.template import Template
@@ -119,11 +121,14 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
         )
     ]
 
+    url: str
+    options: str | dict[str, Any]
+
     def __init__(
         self,
         url: str,
         name: str | None = None,
-        options: str | dict | None = None,
+        options: str | dict[str, Any] | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
