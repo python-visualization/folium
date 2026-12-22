@@ -36,6 +36,23 @@ def _geojson_point():
     }
 
 
+def test_search_geojson_single_feature():
+    m = folium.Map([0, 0], tiles=None)
+    layer = folium.GeoJson(_geojson_point()).add_to(m)
+    Search(layer, search_label="name").add_to(m)
+
+    assert f"{layer.get_name()}searchControl" in m.get_root().render()
+
+
+def test_search_geojson_single_feature_bad_label():
+    m = folium.Map([0, 0], tiles=None)
+    layer = folium.GeoJson(_geojson_point()).add_to(m)
+    Search(layer, search_label="missing").add_to(m)
+
+    with pytest.raises(AssertionError, match="missing"):
+        m.get_root().render()
+
+
 def test_search_restores_layer_map_membership():
     m = folium.Map([0, 0], tiles=None)
     layer = folium.GeoJson(_geojson_point(), show=False).add_to(m)

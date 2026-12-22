@@ -149,11 +149,12 @@ class Search(JSCSSMixin, MacroElement):
 
     def render(self, **kwargs):
         if isinstance(self.layer, GeoJson):
+            features = self.layer.data.get("features", [self.layer.data])
             # GeoJSON allows null properties, so skip features without them.
             properties = next(
                 (
                     feature["properties"]
-                    for feature in self.layer.data["features"]
+                    for feature in features
                     if feature.get("properties") is not None
                 ),
                 {},
