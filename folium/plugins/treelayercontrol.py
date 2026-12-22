@@ -1,8 +1,12 @@
+from typing import Any, TypeAlias
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, remove_empty
+
+_Tree: TypeAlias = dict[str, Any] | list[dict[str, Any]]
 
 
 class TreeLayerControl(JSCSSMixin, MacroElement):
@@ -13,8 +17,8 @@ class TreeLayerControl(JSCSSMixin, MacroElement):
 
     Parameters
     ----------
-    base_tree : dict
-        A dictionary defining the base layers.
+    base_tree : dict or list of dict
+        A dictionary defining the base layers, or a list of them for multiple top-level nodes.
         Valid elements are
 
         children: list
@@ -44,7 +48,7 @@ class TreeLayerControl(JSCSSMixin, MacroElement):
             sub-tree. In case of being a <str>, that text will be the title
             (tooltip). When any overlay in the sub-tree is clicked, the
             checkbox goes into indeterminate state (a dash in the box).
-    overlay_tree: dict
+    overlay_tree: dict or list of dict
         Similar to baseTree, but for overlays.
     closed_symbol: str, default '+',
         Symbol displayed on a closed node (that you can click to open).
@@ -130,10 +134,14 @@ class TreeLayerControl(JSCSSMixin, MacroElement):
         {% endmacro %}
         """)
 
+    options: dict[str, Any]
+    base_tree: _Tree | None
+    overlay_tree: _Tree | None
+
     def __init__(
         self,
-        base_tree: dict | list | None = None,
-        overlay_tree: dict | list | None = None,
+        base_tree: _Tree | None = None,
+        overlay_tree: _Tree | None = None,
         closed_symbol: str = "+",
         opened_symbol: str = "-",
         space_symbol: str = "&nbsp;",
@@ -142,7 +150,7 @@ class TreeLayerControl(JSCSSMixin, MacroElement):
         collapse_all: str = "",
         expand_all: str = "",
         label_is_selector: str = "both",
-        **kwargs,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "TreeLayerControl"
