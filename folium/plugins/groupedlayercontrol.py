@@ -1,8 +1,12 @@
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
+from folium.map import Layer
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, remove_empty
 
 
 class GroupedLayerControl(JSCSSMixin, MacroElement):
@@ -80,13 +84,18 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
         {% endmacro %}
         """)
 
+    options: dict[str, Any]
+    base_layers: dict[str, str]
+    layers_untoggle: set[str]
+    grouped_overlays: dict[str, dict[str, str]]
+
     def __init__(
         self,
-        groups,
-        exclusive_groups=True,
-        base_layers=None,
-        group_checkboxes=False,
-        **kwargs,
+        groups: Mapping[str, Sequence[Layer]],
+        exclusive_groups: bool = True,
+        base_layers: Iterable[Layer] | None = None,
+        group_checkboxes: bool = False,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "GroupedLayerControl"

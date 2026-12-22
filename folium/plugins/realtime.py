@@ -1,8 +1,11 @@
+from typing import Any
+
 from folium.elements import JSCSSMixin
 from folium.features import GeoJson
 from folium.map import FeatureGroup
+from folium.plugins.marker_cluster import MarkerCluster
 from folium.template import Template
-from folium.utilities import JsCode, remove_empty
+from folium.utilities import JsCode, TypeJsonValue, remove_empty
 
 
 class Realtime(JSCSSMixin, FeatureGroup):
@@ -92,20 +95,23 @@ class Realtime(JSCSSMixin, FeatureGroup):
         )
     ]
 
+    src: str | dict[str, Any] | JsCode
+    options: dict[str, Any]
+
     def __init__(
         self,
-        source: str | dict | JsCode,
+        source: str | dict[str, Any] | JsCode,
         start: bool = True,
         interval: int = 60000,
         get_feature_id: JsCode | str | None = None,
         update_feature: JsCode | str | None = None,
         remove_missing: bool = False,
-        container: FeatureGroup | GeoJson | None = None,
+        container: FeatureGroup | GeoJson | MarkerCluster | None = None,
         name: str | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue | JsCode,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "Realtime"
@@ -118,6 +124,5 @@ class Realtime(JSCSSMixin, FeatureGroup):
         if update_feature is not None:
             kwargs["update_feature"] = JsCode(update_feature)
         kwargs["remove_missing"] = remove_missing
-        kwargs["container"] = container
 
-        self.options = remove_empty(**kwargs)
+        self.options = remove_empty(**kwargs, container=container)  # type: ignore[arg-type]
