@@ -4,6 +4,7 @@ Leaflet GeoJson and miscellaneous features.
 """
 
 import functools
+import html
 import json
 import operator
 import warnings
@@ -1179,7 +1180,7 @@ class GeoJsonDetail(MacroElement):
         fields.map(
         (v,i)=>
         `<tr>{% if this.labels %}
-            <th>${escapeHtml(aliases[i]{% if this.localize %}.toLocaleString(){% endif %})}</th>
+            <th>${aliases[i]{% if this.localize %}.toLocaleString(){% endif %}}</th>
             {% endif %}
             <td>${escapeHtml(handleObject(layer.feature.properties[v]){% if this.localize %}.toLocaleString(){% endif %})}</td>
         </tr>`).join(''))
@@ -1212,7 +1213,9 @@ class GeoJsonDetail(MacroElement):
         assert isinstance(localize, bool), "localize must be bool."
         self._name = "GeoJsonDetail"
         self.fields = fields
-        self.aliases = aliases if aliases is not None else fields
+        self.aliases = [
+            html.escape(alias) for alias in (aliases if aliases is not None else fields)
+        ]
         self.labels = labels
         self.localize = localize
         self.class_name = class_name

@@ -197,7 +197,8 @@ def test_geojson_detail_escapes_html(detail_type):
 
     rendered = map_.get_root().render()
     assert "escapeHtml(handleObject(layer.feature.properties[v])" in rendered
-    assert "escapeHtml(aliases[i]" in rendered
+    assert "\\u0026lt;b\\u0026gt;Name\\u0026lt;/b\\u0026gt;" in rendered
+    assert "<b>Name</b>" not in rendered
 
 
 @pytest.fixture
