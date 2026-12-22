@@ -1,7 +1,10 @@
+from typing import Any
+
 from folium.elements import JSCSSMixin
 from folium.features import MacroElement
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, remove_empty
+from folium.vector_layers import PolyLine
 
 
 class PolyLineTextPath(JSCSSMixin, MacroElement):
@@ -20,9 +23,9 @@ class PolyLineTextPath(JSCSSMixin, MacroElement):
         Centers the text according to the polyline's bounding box
     below: bool, default False
         Show text below the path
-    offset: int, default 0
+    offset: float, default 0
         Set an offset to position text relative to the polyline.
-    orientation: int, default 0
+    orientation: float, default 0
         Rotate text to a specified angle.
     attributes: dict
         Object containing the attributes applied to the text tag.
@@ -50,17 +53,21 @@ class PolyLineTextPath(JSCSSMixin, MacroElement):
         )
     ]
 
+    polyline: PolyLine
+    text: str
+    options: dict[str, Any]
+
     def __init__(
         self,
-        polyline,
-        text,
-        repeat=False,
-        center=False,
-        below=False,
-        offset=0,
-        orientation=0,
-        attributes=None,
-        **kwargs,
+        polyline: PolyLine,
+        text: str,
+        repeat: bool = False,
+        center: bool = False,
+        below: bool = False,
+        offset: float = 0,
+        orientation: float = 0,
+        attributes: dict[str, Any] | None = None,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "PolyLineTextPath"
