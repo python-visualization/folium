@@ -96,3 +96,45 @@ def test_geojson_on_each_feature(driver):
         driver.verify_js_logs()
     tooltip = driver.wait_until(".leaflet-tooltip")
     assert tooltip.text == "point"
+
+
+@pytest.mark.parametrize("localize", [True, False])
+@pytest.mark.parametrize(
+    "detail_type, event",
+    [(folium.GeoJsonPopup, "click"), (folium.GeoJsonTooltip, "mouseover")],
+)
+def test_geojson_detail_missing_property(driver, detail_type, event, localize):
+    """A feature that lacks one of the fields shows an empty cell for it."""
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"name": "first", "population": 1000},
+                "geometry": {"type": "Point", "coordinates": [0.0, 0.0]},
+            },
+            {
+                "type": "Feature",
+                "properties": {"name": "second"},
+                "geometry": {"type": "Point", "coordinates": [1.0, 0.0]},
+            },
+        ],
+    }
+    m = folium.Map((0, 0), zoom_start=5)
+    geojson = folium.GeoJson(data).add_to(m)
+    detail = detail_type(fields=["name", "population"], localize=localize)
+    detail.add_to(geojson)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        assert driver.wait_until(".folium-map")
+        marker = driver.find_elements(By.CSS_SELECTOR, ".leaflet-marker-icon")[1]
+        driver.execute_script(
+            "arguments[0].dispatchEvent(new MouseEvent(arguments[1], {bubbles: true}))",
+            marker,
+            event,
+        )
+        table = driver.wait_until(f".{detail.class_name} table")
+        cells = table.find_elements(By.CSS_SELECTOR, "td")
+        assert [cell.text for cell in cells] == ["second", ""]
+        driver.verify_js_logs()

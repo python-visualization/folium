@@ -1209,7 +1209,7 @@ class GeoJsonDetail(MacroElement):
     let div = L.DomUtil.create('div');
     {% if this.fields %}
     let handleObject = feature => {
-        if (feature === null) {
+        if (feature === null || feature === undefined) {
             return '';
         } else if (typeof(feature)=='object') {
             return JSON.stringify(feature);
