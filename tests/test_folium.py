@@ -414,6 +414,49 @@ class TestFolium:
         assert '"fillColor":"a_random_color","fillOpacity":0.123454321' not in out_str
         assert '"fillOpacity":0.543212345' in out_str
 
+    @pytest.mark.parametrize(
+        "values",
+        [
+            pd.array([1, None, 3], dtype="Int64"),
+            pd.array([1.5, None, 3.5], dtype="Float64"),
+            pd.Series([1, None, 3], dtype=object),
+            pd.Series([1, np.nan, 3], dtype=float),
+        ],
+        ids=["Int64", "Float64", "object", "float"],
+    )
+    @pytest.mark.parametrize("as_series", [False, True])
+    def test_choropleth_missing_values(self, values, as_series):
+        """Missing values get the nan fill color, however pandas represents them."""
+        with open(os.path.join(rootpath, "geo_grid.json")) as f:
+            geo_data = json.load(f)
+        geo_data["features"] = geo_data["features"][:3]
+        ids = [feature["id"] for feature in geo_data["features"]]
+        df = pd.DataFrame({"idx": ids, "value": values})
+
+        choropleth = Choropleth(
+            geo_data=geo_data,
+            data=df.set_index("idx")["value"] if as_series else df,
+            columns=None if as_series else ["idx", "value"],
+            key_on="feature.id",
+            fill_opacity=0.5,
+            nan_fill_color="purple",
+            nan_fill_opacity=0.1,
+        )
+
+        styles = [
+            choropleth.geojson.style_function(feature)
+            for feature in geo_data["features"]
+        ]
+        assert [style["fillColor"] == "purple" for style in styles] == [
+            False,
+            True,
+            False,
+        ]
+        assert [style["fillOpacity"] for style in styles] == [0.5, 0.1, 0.5]
+        # The missing value does not affect the range of the color scale.
+        assert choropleth.color_scale.vmin == values[0]
+        assert choropleth.color_scale.vmax == values[2]
+
     def test_tile_attr_unicode(self):
         """Test tile attribution unicode"""
         m = folium.Map(location=[45.5236, -122.6750], tiles="test", attr="юникод")

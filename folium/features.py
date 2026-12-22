@@ -42,6 +42,7 @@ from folium.utilities import (
     get_obj_in_upper_tree,
     image_to_url,
     javascript_identifier_path_to_array_notation,
+    missing_to_nan,
     none_max,
     none_min,
     remove_empty,
@@ -1684,6 +1685,7 @@ class Choropleth(FeatureGroup):
         self.color_scale = None
 
         if color_data is not None and key_on is not None:
+            color_data = {k: missing_to_nan(v) for k, v in color_data.items()}
             real_values = np.array(list(color_data.values()))
             real_values = real_values[~np.isnan(real_values)]
             if use_jenks:
