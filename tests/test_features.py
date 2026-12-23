@@ -202,6 +202,31 @@ def test_geojson_geometry_detail_unknown_field(detail_type):
         map_.get_root().render()
 
 
+@pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
+def test_geojson_detail_escapes_html(detail_type):
+    """Property values and aliases are escaped before innerHTML."""
+    feature = {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": [0, 0]},
+        "properties": {"name": '<img src=x onerror="alert(1)">'},
+    }
+
+    map_ = folium.Map()
+    geojson = folium.GeoJson(feature).add_to(map_)
+    detail_type(fields=["name"], aliases=["<b>Name</b>"]).add_to(geojson)
+
+    rendered = map_.get_root().render()
+    assert "escapeHtml(handleObject(layer.feature.properties[v])" in rendered
+    assert "\\u0026lt;b\\u0026gt;Name\\u0026lt;/b\\u0026gt;" in rendered
+    assert "<b>Name</b>" not in rendered
+
+
+def test_geojson_detail_numeric_aliases():
+    """Numeric aliases, as passed by geopandas explore, are kept as-is."""
+    detail = folium.GeoJsonTooltip(fields=["name"], aliases=[0])
+    assert detail.aliases == [0]
+
+
 @pytest.fixture
 def tmpl():
     yield ("""
