@@ -1,8 +1,30 @@
 import pytest
 
 import folium
-from folium.plugins import Search
+from folium.plugins import MarkerCluster, Search
 from folium.utilities import normalize
+
+
+@pytest.mark.parametrize("geom_type", ["Point", "Line", "Polygon"])
+@pytest.mark.parametrize("zoom", [None, 0, 7])
+def test_search_zoom(geom_type, zoom):
+    m = folium.Map([0, 0], tiles=None)
+    layer = folium.FeatureGroup().add_to(m)
+    search = Search(layer, geom_type=geom_type, search_zoom=zoom).add_to(m)
+    script = search._template.module.script(search)
+
+    if geom_type == "Point":
+        if zoom is None:
+            assert "zoom:" not in script
+            assert "moveToLocation:" not in script
+        elif zoom == 0:
+            assert "map.setView(latlng, 0);" in script
+        else:
+            assert f"zoom: {zoom}," in script
+    elif zoom is None:
+        assert "var zoom = map.getBoundsZoom(latlng.layer.getBounds());" in script
+    else:
+        assert f"var zoom = {zoom};" in script
 
 
 def test_search_opens_popup_bound_to_geojson_group():
@@ -112,6 +134,55 @@ def _non_collection_topology():
     }
 
 
+def test_search_resets_geojson_style_before_highlight_and_on_collapse():
+    m = folium.Map(tiles=None)
+    feature = _geojson_point()
+    feature["properties"]["style"] = {"color": "green"}
+    layer = folium.GeoJson(
+        feature,
+        marker=folium.CircleMarker(),
+        style_function=lambda feature: {"color": "blue"},
+    ).add_to(m)
+    search = Search(layer, search_label="name", color="red", weight=9).add_to(m)
+    rendered = normalize(search._template.module.script(search))
+
+    reset = f"{layer.get_name()}.resetStyle();"
+    found, collapsed = rendered.split("search:collapsed")
+    assert reset + "e.layer.setStyle(" in found
+    assert reset in collapsed
+    assert "feature.properties.style" not in rendered
+
+
+@pytest.mark.parametrize("layer_type", [folium.GeoJson, folium.TopoJson])
+def test_search_restores_feature_styles(layer_type):
+    m = folium.Map(tiles=None)
+    if layer_type is folium.TopoJson:
+        layer = folium.TopoJson(
+            _non_collection_topology(),
+            "objects.shape",
+            style_function=lambda f: {"color": "blue"},
+        )
+    else:
+        feature = _geojson_point()
+        feature["properties"]["style"] = {"color": "blue"}
+        layer = folium.GeoJson(feature, marker=folium.CircleMarker())
+    search = Search(layer.add_to(m), color="red", weight=9).add_to(m)
+    rendered = normalize(search._template.module.script(search))
+
+    reset = f"{layer.get_name()}.resetStyle();"
+    for handler in rendered.split("search:collapsed"):
+        assert handler.index(reset) < handler.index("feature.properties.style")
+
+
+@pytest.mark.parametrize("group", [folium.FeatureGroup, MarkerCluster])
+def test_search_does_not_reset_style_on_groups(group):
+    m = folium.Map(tiles=None)
+    layer = group().add_to(m)
+    search = Search(layer).add_to(m)
+
+    assert ".resetStyle(" not in search._template.module.script(search)
+
+
 def test_search_topojson_non_collection_geometry():
     m = folium.Map()
     layer = folium.TopoJson(_non_collection_topology(), "objects.shape").add_to(m)
@@ -127,6 +198,27 @@ def test_search_topojson_non_collection_geometry_bad_label():
 
     with pytest.raises(AssertionError, match="missing"):
         m.get_root().render()
+
+
+def test_search_topojson_label_present_only_on_later_geometry():
+    topology = _non_collection_topology()
+    labeled_geometry = topology["objects"]["shape"]
+    topology["objects"]["shape"] = {
+        "type": "GeometryCollection",
+        "geometries": [
+            {"type": "Polygon", "arcs": [[1]]},
+            labeled_geometry,
+        ],
+    }
+    topology["arcs"].append([[2, 0], [1, 0], [0, 1], [-1, -1]])
+    m = folium.Map([0, 0], tiles=None)
+    layer = folium.TopoJson(topology, "objects.shape").add_to(m)
+    Search(layer, search_label="name", geom_type="Polygon").add_to(m)
+
+    rendered = m.get_root().render()
+
+    assert f"{layer.get_name()}searchControl" in rendered
+    assert 'propertyName: "name"' in rendered
 
 
 def test_search_geojson_first_feature_null_properties():

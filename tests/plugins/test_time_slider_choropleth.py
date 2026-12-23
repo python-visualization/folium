@@ -224,3 +224,19 @@ def test_highlight_sparse_data(highlight_script):
         }
     """
     subprocess.run(["node"], input=highlight_script + check, text=True, check=True)
+@pytest.mark.parametrize(
+    "kwargs, expected",
+    [
+        ({}, '"5,5"'),
+        ({"stroke_dash_array": "10,2"}, '"10,2"'),
+        # d3 removes an attribute that is set to null, so the border is solid
+        ({"stroke_dash_array": None}, "null"),
+    ],
+)
+def test_stroke_dash_array(kwargs, expected):
+    data = {"type": "FeatureCollection", "features": []}
+    plugin = TimeSliderChoropleth(data, {"a": {"100": {}}}, **kwargs)
+    plugin.add_to(folium.Map())
+    rendered = plugin._template.module.script(plugin)
+
+    assert f".attr('stroke-dasharray', {expected})" in rendered

@@ -8,7 +8,7 @@ import tempfile
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypeVar
 from urllib.parse import urlparse, uses_netloc, uses_params, uses_relative
 
 import numpy as np
@@ -31,6 +31,8 @@ except ImportError:
 if TYPE_CHECKING:
     from .features import Popup
 
+
+_T = TypeVar("_T")
 
 TypeLine: TypeAlias = Iterable[Sequence[float]]
 TypeMultiLine: TypeAlias = TypeLine | Iterable[TypeLine]
@@ -134,14 +136,18 @@ def validate_multi_locations(
     # Keep the nesting check below from consuming a point from an inner iterator.
     if isinstance(next(iter(locations)), Iterator):
         locations = [list(line) for line in locations]
-    try:
-        float(next(iter(next(iter(next(iter(locations)))))))  # type: ignore
-    except (TypeError, StopIteration):
-        # locations is a list of coordinate pairs
-        return [validate_location(coord_pair) for coord_pair in locations]  # type: ignore
-    else:
-        # locations is a list of a list of coordinate pairs, recurse
+    # A numeric string is a single coordinate, even though it is iterable.
+    first = next(iter(next(iter(locations))), None)
+    if isinstance(first, Iterable) and not isinstance(first, (str, bytes)):
         return [validate_locations(lst) for lst in locations]  # type: ignore
+    return [validate_location(coord_pair) for coord_pair in locations]  # type: ignore
+
+
+def missing_to_nan(value: Any) -> Any:
+    """Replace `None` and `pandas.NA` with NaN, so numpy can handle the value."""
+    if value is None or (pd is not None and value is pd.NA):
+        return math.nan
+    return value
 
 
 def if_pandas_df_convert_to_numpy(obj: Any) -> Any:
@@ -402,12 +408,12 @@ def get_obj_in_upper_tree(element: Element, cls: type) -> Element:
     return parent  # type: ignore
 
 
-def parse_options(**kwargs: TypeJsonValue) -> dict[str, TypeJsonValueNoNone]:
+def parse_options(**kwargs: _T | None) -> dict[str, _T]:
     """Return a dict with lower-camelcase keys and non-None values.."""
     return {camelize(key): value for key, value in kwargs.items() if value is not None}
 
 
-def remove_empty(**kwargs: TypeJsonValue) -> dict[str, TypeJsonValueNoNone]:
+def remove_empty(**kwargs: _T | None) -> dict[str, _T]:
     """Return a dict without None values."""
     return {key: value for key, value in kwargs.items() if value is not None}
 

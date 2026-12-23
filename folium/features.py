@@ -42,6 +42,7 @@ from folium.utilities import (
     get_obj_in_upper_tree,
     image_to_url,
     javascript_identifier_path_to_array_notation,
+    missing_to_nan,
     none_max,
     none_min,
     remove_empty,
@@ -680,7 +681,7 @@ class GeoJson(Layer):
         {%- endif %}
 
         {%- if not this.style %}
-        {{this.get_name()}}.setStyle(function(feature) {return feature.properties.style;});
+        {{this.get_name()}}.setStyle(function(feature) {return (feature.properties || {}).style;});
         {%- endif %}
 
         {% endmacro %}
@@ -998,7 +999,8 @@ class TopoJson(JSCSSMixin, Layer):
         embedded in Leaflet's JavaScript.
         * If dict, then data will be converted to JSON and embedded
         in the JavaScript.
-        * If str, then data will be passed to the JavaScript as-is.
+        * If str, it can be a TopoJSON string, a URL or a path to a file.
+        The data will be loaded and embedded in the JavaScript.
 
     object_path: str
         The path of the desired object into the TopoJson structure.
@@ -1028,7 +1030,7 @@ class TopoJson(JSCSSMixin, Layer):
     --------
     >>> # Providing file that shall be embedded.
     >>> TopoJson(open("foo.json"), "object.myobject")
-    >>> # Providing filename that shall not be embedded.
+    >>> # Providing filename.
     >>> TopoJson("foo.json", "object.myobject")
     >>> # Providing dict.
     >>> TopoJson(json.load(open("foo.json")), "object.myobject")
@@ -1100,6 +1102,15 @@ class TopoJson(JSCSSMixin, Layer):
         elif type(data) is dict:
             self.embed = True
             self.data = data
+        elif isinstance(data, str):
+            self.embed = True
+            if data.lower().startswith(("http:", "ftp:", "https:")):
+                self.data = requests.get(data).json()
+            elif data.lstrip()[:1] == "{":
+                self.data = json.loads(data)
+            else:
+                with open(data, "rb") as f:
+                    self.data = json.load(f)
         else:
             self.embed = False
             self.data = data
@@ -1209,7 +1220,7 @@ class GeoJsonDetail(MacroElement):
     let div = L.DomUtil.create('div');
     {% if this.fields %}
     let handleObject = feature => {
-        if (feature === null) {
+        if (feature === null || feature === undefined) {
             return '';
         } else if (typeof(feature)=='object') {
             return JSON.stringify(feature);
@@ -1684,6 +1695,7 @@ class Choropleth(FeatureGroup):
         self.color_scale = None
 
         if color_data is not None and key_on is not None:
+            color_data = {k: missing_to_nan(v) for k, v in color_data.items()}
             real_values = np.array(list(color_data.values()))
             real_values = real_values[~np.isnan(real_values)]
             if use_jenks:
@@ -1802,17 +1814,6 @@ class Choropleth(FeatureGroup):
             return cls._get_by_key(value, new_key)
         else:
             return value
-
-    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
-        """Render the GeoJson/TopoJson and color scale objects."""
-        if self.color_scale:
-            # ColorMap needs Map as its parent
-            assert isinstance(
-                self._parent, Map
-            ), "Choropleth must be added to a Map object."
-            self.color_scale._parent = self._parent
-
-        super().render(**kwargs)
 
 
 class DivIcon(MacroElement):

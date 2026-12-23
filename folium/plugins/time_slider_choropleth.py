@@ -1,3 +1,5 @@
+from typing import Any
+
 from folium.elements import JSCSSMixin
 from folium.features import GeoJson
 from folium.map import Layer
@@ -13,8 +15,8 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
     Parameters
     ----------
-    data: str
-        geojson string
+    data: str or dict
+        geojson string or dict
     styledict: dict
         A dictionary where the keys are the geojson feature ids and the values are
         dicts of `{time: style_options_dict}`
@@ -35,6 +37,9 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         `[-L, L-1]`, where `L` is the maximum number of time stamps in
         `styledict`. For example, use `-1` to initialize the slider to the
         latest timestamp.
+    stroke_dash_array: str or None, default "5,5"
+        Dash pattern of the feature borders, as an SVG `stroke-dasharray` value.
+        Use None for solid borders.
     """
 
     _template = Template("""
@@ -147,7 +152,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                 d3.selectAll('path[id^="{{ this.get_name() }}-feature-"]')
                 .attr('stroke', '{{ this.stroke_color }}')
                 .attr('stroke-width', {{ this.stroke_width }})
-                .attr('stroke-dasharray', '5,5')
+                .attr('stroke-dasharray', {{ this.stroke_dash_array|tojson }})
                 .attr('stroke-opacity', {{ this.stroke_opacity }})
                 .attr('fill-opacity', 0);
 
@@ -174,20 +179,34 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         ),
     ]
 
+    data: dict[str, Any]
+    date_format: str
+    highlight: bool
+
+    stroke_opacity: float
+    stroke_width: float
+    stroke_color: str
+    stroke_dash_array: str | None
+
+    timestamps: list[Any]
+    styledict: dict[str, dict[Any, Any]]
+    init_timestamp: int
+
     def __init__(
         self,
-        data,
-        styledict,
+        data: str | dict[str, Any],
+        styledict: dict[str, dict[Any, Any]],
         date_options: str = "ddd MMM DD YYYY",
         highlight: bool = False,
-        name=None,
-        overlay=True,
-        control=True,
-        show=True,
-        init_timestamp=0,
-        stroke_opacity=1,
-        stroke_width=0.8,
-        stroke_color="#FFFFFF",
+        name: str | None = None,
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
+        init_timestamp: int = 0,
+        stroke_opacity: float = 1,
+        stroke_width: float = 0.8,
+        stroke_color: str = "#FFFFFF",
+        stroke_dash_array: str | None = "5,5",
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self.data = GeoJson.process_data(GeoJson({}), data)
@@ -197,6 +216,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         self.stroke_opacity = stroke_opacity
         self.stroke_width = stroke_width
         self.stroke_color = stroke_color
+        self.stroke_dash_array = stroke_dash_array
 
         if not isinstance(styledict, dict):
             raise ValueError(f"styledict must be a dictionary, got {styledict!r}")

@@ -1,4 +1,6 @@
 from folium.elements import JSCSSMixin
+from folium.map import Popup, Tooltip
+from folium.utilities import TypeMultiLine, TypePathOptions
 from folium.vector_layers import PolyLine
 
 
@@ -21,7 +23,7 @@ class PolyLineOffset(JSCSSMixin, PolyLine):
         Input text or visualization for object displayed when clicking.
     tooltip: str or folium.Tooltip, optional
         Display a text when hovering over the object.
-    offset: int, default 0
+    offset: float, default 0
         Relative pixel offset to draw a line parallel to an existent one,
         at a fixed distance.
     **kwargs:
@@ -48,7 +50,14 @@ class PolyLineOffset(JSCSSMixin, PolyLine):
         )
     ]
 
-    def __init__(self, locations, popup=None, tooltip=None, offset=0, **kwargs):
+    def __init__(
+        self,
+        locations: TypeMultiLine,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
+        offset: float = 0,
+        **kwargs: TypePathOptions,
+    ):
         super().__init__(locations=locations, popup=popup, tooltip=tooltip, **kwargs)
         self._name = "PolyLineOffset"
         # Add PolyLineOffset offset.

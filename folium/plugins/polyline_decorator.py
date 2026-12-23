@@ -1,7 +1,11 @@
+from collections.abc import Iterable, Mapping
+from typing import Any
+
 from folium.elements import JSCSSMixin
 from folium.features import MacroElement
 from folium.template import Template, tojavascript
 from folium.utilities import JsCode
+from folium.vector_layers import Polygon, PolyLine
 
 
 class PolyLineDecorator(JSCSSMixin, MacroElement):
@@ -41,7 +45,15 @@ class PolyLineDecorator(JSCSSMixin, MacroElement):
 
     symbol_types = {"arrowHead", "dash", "marker"}
 
-    def __init__(self, polyline, patterns, **kwargs):
+    polyline: PolyLine | Polygon
+    options: dict[str, Any]
+
+    def __init__(
+        self,
+        polyline: PolyLine | Polygon,
+        patterns: Iterable[Mapping[str, Any]],
+        **kwargs: Any,
+    ):
         super().__init__()
         self._name = "PolyLineDecorator"
         self.polyline = polyline
@@ -50,7 +62,7 @@ class PolyLineDecorator(JSCSSMixin, MacroElement):
             **kwargs,
         }
 
-    def _to_pattern(self, pattern):
+    def _to_pattern(self, pattern: Mapping[str, Any]) -> dict[str, Any]:
         pattern = dict(pattern)
         symbol = dict(pattern["symbol"])
         symbol_type = symbol.pop("type")

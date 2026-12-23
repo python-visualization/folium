@@ -150,6 +150,25 @@ def test_topojson_popup(popup):
     assert f"{topojson.get_name()}.bindPopup(" in map_.get_root().render()
 
 
+@pytest.mark.parametrize("as_filename", [False, True])
+def test_topojson_from_str(as_filename):
+    """TopoJson accepts a TopoJSON string or a filename, as documented."""
+    path = os.path.join(os.path.dirname(__file__), "or_counties_topo.json")
+    if as_filename:
+        data = path
+    else:
+        with open(path) as f:
+            data = f.read()
+
+    map_ = folium.Map()
+    topojson = folium.TopoJson(data, "objects.or_counties_geo").add_to(map_)
+    map_.get_root().render()
+
+    assert isinstance(topojson.data, dict)
+    assert topojson.data["type"] == "Topology"
+    assert topojson.get_bounds() is not None
+
+
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
 @pytest.mark.parametrize(
     "properties, fields",
@@ -587,6 +606,32 @@ def test_geojson_empty_features_with_styling():
     data = {"type": "FeatureCollection", "features": []}
     GeoJson(data, style_function=lambda x: {}).add_to(m)
     m.get_root().render()
+
+
+def test_geojson_null_properties_default_style():
+    """Without a style_function, features with null properties must not crash.
+
+    RFC 7946 allows "properties": null. The default style callback used to
+    read feature.properties.style directly, which throws in the browser.
+    """
+    m = Map()
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": None,
+                "geometry": {"type": "Point", "coordinates": [0, 0]},
+            }
+        ],
+    }
+    geojson = GeoJson(data).add_to(m)
+    rendered = m.get_root().render()
+    expected = (
+        f"{geojson.get_name()}.setStyle(function(feature) "
+        "{return (feature.properties || {}).style;});"
+    )
+    assert expected in rendered
 
 
 def test_geojson_style_float_feature_ids():

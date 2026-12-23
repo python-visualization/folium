@@ -65,7 +65,8 @@ def test_heat_map_with_time():
             .addTo({{this._parent.get_name()}});
 
             var {{this.get_name()}} = new TDHeatmap({{ this.data|tojson }},
-            {heatmapOptions: {
+            {pane: {{ this.pane|tojson }},
+            heatmapOptions: {
                     radius: {{this.radius}},
                     blur: {{this.blur}},
                     minOpacity: {{this.min_opacity}},
@@ -138,3 +139,17 @@ def test_heat_map_with_time_numpy_and_pandas_input():
     out = normalize(m._parent.render())
     expected_data = "[[[48.0,5.0,0.5],[49.0,6.0,1.0]],[[50.0,7.0,0.2]]]"
     assert f"new TDHeatmap({expected_data}," in out
+
+
+@pytest.mark.parametrize("pane", ["overlayPane", "heatmap"])
+def test_heat_map_with_time_pane(pane):
+    data = [[[48.0, 5.0]], [[48.1, 5.1]]]
+    m = folium.Map()
+    if pane != "overlayPane":
+        folium.map.CustomPane(pane, z_index=450).add_to(m)
+    hm = plugins.HeatMapWithTime(data, pane=pane).add_to(m)
+
+    out = normalize(m._parent.render())
+    assert hm.pane == pane
+    assert f'{{pane: "{pane}",heatmapOptions:' in out
+    assert "new PanedHeatmapOverlay(heatmapCfg,options.pane)" in out

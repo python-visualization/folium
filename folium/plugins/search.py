@@ -1,3 +1,6 @@
+from collections.abc import Container
+from typing import Any, Literal
+
 from branca.element import MacroElement
 
 from folium import FeatureGroup, GeoJson, TopoJson
@@ -8,7 +11,7 @@ from folium.elements import JSCSSMixin
 from folium.folium import Map
 from folium.plugins import MarkerCluster
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
 
 class Search(JSCSSMixin, MacroElement):
@@ -43,6 +46,18 @@ class Search(JSCSSMixin, MacroElement):
     """
 
     _template = Template("""
+        {% macro reset_style(this) %}
+            {% if this.is_geojson %}
+            {{this.layer.get_name()}}.resetStyle();
+            {% endif %}
+            {# TopoJson and GeoJson without a style_function apply styles after loading. #}
+            {% if not this.layer.style %}
+            {{this.layer.get_name()}}.setStyle(function(feature) {
+                return feature.properties && feature.properties.style;
+            });
+            {% endif %}
+        {% endmacro %}
+
         {% macro script(this, kwargs) %}
             var {{this.layer.get_name()}}searchControl = new L.Control.Search({
                 layer: {{this.layer.get_name()}},
@@ -54,22 +69,25 @@ class Search(JSCSSMixin, MacroElement):
                 position: {{ this.position|tojson }},
             {% if this.geom_type == 'Point' %}
                 initial: false,
-                {% if this.search_zoom %}
+                {% if this.search_zoom == 0 %}
+                {# Leaflet.Search checks zoom for truthiness and would only pan. #}
+                moveToLocation: function(latlng, title, map) {
+                    map.setView(latlng, 0);
+                },
+                {% elif this.search_zoom is not none %}
                 zoom: {{this.search_zoom}},
                 {% endif %}
                 hideMarkerOnCollapse: true
             {% else %}
                 marker: false,
                 moveToLocation: function(latlng, title, map) {
-                var zoom = {% if this.search_zoom %} {{ this.search_zoom }} {% else %} map.getBoundsZoom(latlng.layer.getBounds()) {% endif %}
+                    var zoom = {% if this.search_zoom is not none %}{{ this.search_zoom }}{% else %}map.getBoundsZoom(latlng.layer.getBounds()){% endif %};
                     map.flyTo(latlng, zoom); // access the zoom
                 }
             {% endif %}
                 });
                 {{this.layer.get_name()}}searchControl.on('search:locationfound', function(e) {
-                    {{this.layer.get_name()}}.setStyle(function(feature){
-                        return feature.properties.style
-                    })
+                    {{ reset_style(this) }}
                     {% if this.options %}
                     e.layer.setStyle({{ this.options|tojavascript }});
                     {% endif %}
@@ -83,9 +101,7 @@ class Search(JSCSSMixin, MacroElement):
                     }
                 })
                 {{this.layer.get_name()}}searchControl.on('search:collapsed', function(e) {
-                        {{this.layer.get_name()}}.setStyle(function(feature){
-                            return feature.properties.style
-                    });
+                    {{ reset_style(this) }}
                 });
             // L.Control.Search adds its layer to the map when the control is
             // added. Remove it again if it was not on the map before, e.g.
@@ -112,16 +128,25 @@ class Search(JSCSSMixin, MacroElement):
         )
     ]
 
+    layer: GeoJson | TopoJson | FeatureGroup | MarkerCluster
+    search_label: str | None
+    search_zoom: int | None
+    geom_type: Literal["Point", "Line", "Polygon"]
+    position: TypePosition
+    placeholder: str
+    collapsed: bool
+    options: dict[str, Any]
+
     def __init__(
         self,
-        layer,
-        search_label=None,
-        search_zoom=None,
-        geom_type="Point",
-        position="topleft",
-        placeholder="Search",
-        collapsed=False,
-        **kwargs,
+        layer: GeoJson | TopoJson | FeatureGroup | MarkerCluster,
+        search_label: str | None = None,
+        search_zoom: int | None = None,
+        geom_type: Literal["Point", "Line", "Polygon"] = "Point",
+        position: TypePosition = "topleft",
+        placeholder: str = "Search",
+        collapsed: bool = False,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         assert isinstance(layer, (GeoJson, MarkerCluster, FeatureGroup, TopoJson)), (
@@ -130,6 +155,7 @@ class Search(JSCSSMixin, MacroElement):
             "this time."
         )
         self.layer = layer
+        self.is_geojson = isinstance(layer, (GeoJson, TopoJson))
         self.search_label = search_label
         self.search_zoom = search_zoom
         self.geom_type = geom_type
@@ -138,7 +164,7 @@ class Search(JSCSSMixin, MacroElement):
         self.collapsed = collapsed
         self.options = remove_empty(**kwargs)
 
-    def test_params(self, keys):
+    def test_params(self, keys: Container[str] | None) -> None:
         if keys is not None and self.search_label is not None:
             assert self.search_label in keys, (
                 f"The label '{self.search_label}' was not " f"available in {keys}" ""
@@ -147,11 +173,11 @@ class Search(JSCSSMixin, MacroElement):
             self._parent, Map
         ), "Search can only be added to folium Map objects."
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         if isinstance(self.layer, GeoJson):
             features = self.layer.data.get("features", [self.layer.data])
             # GeoJSON allows null properties, so skip features without them.
-            properties = next(
+            properties: dict[str, Any] = next(
                 (
                     feature["properties"]
                     for feature in features
@@ -161,7 +187,14 @@ class Search(JSCSSMixin, MacroElement):
             )
             keys = tuple(properties.keys())
         elif isinstance(self.layer, TopoJson):
-            keys = tuple(self.layer._get_geometries()[0]["properties"].keys())
+            # A TopoJSON collection can have different properties on each geometry.
+            keys = tuple(
+                dict.fromkeys(
+                    key
+                    for geometry in self.layer._get_geometries()
+                    for key in (geometry.get("properties") or {})
+                )
+            )
         else:
             keys = None
         self.test_params(keys=keys)

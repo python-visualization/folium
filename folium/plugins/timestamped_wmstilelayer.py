@@ -1,3 +1,6 @@
+from collections.abc import Sequence
+from typing import Any, Literal
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
@@ -13,7 +16,7 @@ class TimestampedWmsTileLayers(JSCSSMixin, MacroElement):
 
     Parameters
     ----------
-    data: WmsTileLayer.
+    data: WmsTileLayer or list of WmsTileLayer.
         The WmsTileLayer that you want to add time support to.
         Must  be created like a typical WmsTileLayer and added to the map
         before being passed to this class.
@@ -31,6 +34,9 @@ class TimestampedWmsTileLayers(JSCSSMixin, MacroElement):
         from the first available time. Format: ISO8601 Duration
         ex: 'P1M' -> 1/month, 'P1D' -> 1/day, 'PT1H' -> 1/hour, and 'PT1M' -> 1/minute
         Note: this seems to be overridden by the WMS Tile Layer GetCapabilities.
+    time_interval: str or False, default False
+        Used to construct the first and last available time.
+        Format: ISO8601 Time interval, ex: '2014-09-30/2014-10-30'
 
     Examples
     --------
@@ -119,14 +125,18 @@ class TimestampedWmsTileLayers(JSCSSMixin, MacroElement):
         ),
     ]
 
+    options: dict[str, Any]
+    options_control: dict[str, Any]
+    layers: Sequence[WmsTileLayer]
+
     def __init__(
         self,
-        data,
-        transition_time=200,
-        loop=False,
-        auto_play=False,
-        period="P1D",
-        time_interval=False,
+        data: WmsTileLayer | Sequence[WmsTileLayer],
+        transition_time: int = 200,
+        loop: bool = False,
+        auto_play: bool = False,
+        period: str = "P1D",
+        time_interval: str | Literal[False] = False,
     ):
         super().__init__()
         self._name = "TimestampedWmsTileLayers"
