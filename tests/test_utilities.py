@@ -102,11 +102,23 @@ def test_validate_locations_empty_iterator(validator):
     "locations",
     [
         [[(0, 5), (1, 6), (2, 7)], [(3, 8), (4, 9)]],
+        [[("0", "5"), ("1", "6"), ("2", "7")], [("3", "8"), ("4", "9")]],
     ],
 )
 def test_validate_multi_locations(locations):
     outcome = validate_multi_locations(locations)
     assert outcome == [[[0, 5], [1, 6], [2, 7]], [[3, 8], [4, 9]]]
+
+
+@pytest.mark.parametrize(
+    "locations",
+    [
+        [("51", "13"), ("52", "14")],
+        [("51.0", "13.0"), ("52.0", "14.0")],
+    ],
+)
+def test_validate_multi_locations_numeric_strings(locations):
+    assert validate_multi_locations(locations) == [[51, 13], [52, 14]]
 
 
 @pytest.mark.parametrize("outer_iterator", [False, True])

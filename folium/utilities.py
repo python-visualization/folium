@@ -136,14 +136,11 @@ def validate_multi_locations(
     # Keep the nesting check below from consuming a point from an inner iterator.
     if isinstance(next(iter(locations)), Iterator):
         locations = [list(line) for line in locations]
-    try:
-        float(next(iter(next(iter(next(iter(locations)))))))  # type: ignore
-    except (TypeError, StopIteration):
-        # locations is a list of coordinate pairs
-        return [validate_location(coord_pair) for coord_pair in locations]  # type: ignore
-    else:
-        # locations is a list of a list of coordinate pairs, recurse
+    # A numeric string is a single coordinate, even though it is iterable.
+    first = next(iter(next(iter(locations))), None)
+    if isinstance(first, Iterable) and not isinstance(first, (str, bytes)):
         return [validate_locations(lst) for lst in locations]  # type: ignore
+    return [validate_location(coord_pair) for coord_pair in locations]  # type: ignore
 
 
 def missing_to_nan(value: Any) -> Any:
