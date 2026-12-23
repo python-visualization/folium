@@ -37,6 +37,9 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         `[-L, L-1]`, where `L` is the maximum number of time stamps in
         `styledict`. For example, use `-1` to initialize the slider to the
         latest timestamp.
+    stroke_dash_array: str or None, default "5,5"
+        Dash pattern of the feature borders, as an SVG `stroke-dasharray` value.
+        Use None for solid borders.
     """
 
     _template = Template("""
@@ -148,7 +151,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                 d3.selectAll('path[id^="{{ this.get_name() }}-feature-"]')
                 .attr('stroke', '{{ this.stroke_color }}')
                 .attr('stroke-width', {{ this.stroke_width }})
-                .attr('stroke-dasharray', '5,5')
+                .attr('stroke-dasharray', {{ this.stroke_dash_array|tojson }})
                 .attr('stroke-opacity', {{ this.stroke_opacity }})
                 .attr('fill-opacity', 0);
 
@@ -182,6 +185,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
     stroke_opacity: float
     stroke_width: float
     stroke_color: str
+    stroke_dash_array: str | None
 
     timestamps: list[Any]
     styledict: dict[str, dict[Any, Any]]
@@ -201,6 +205,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         stroke_opacity: float = 1,
         stroke_width: float = 0.8,
         stroke_color: str = "#FFFFFF",
+        stroke_dash_array: str | None = "5,5",
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self.data = GeoJson.process_data(GeoJson({}), data)
@@ -210,6 +215,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         self.stroke_opacity = stroke_opacity
         self.stroke_width = stroke_width
         self.stroke_color = stroke_color
+        self.stroke_dash_array = stroke_dash_array
 
         if not isinstance(styledict, dict):
             raise ValueError(f"styledict must be a dictionary, got {styledict!r}")
