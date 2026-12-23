@@ -122,6 +122,7 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
                 # don't show up in the regular LayerControl.
                 element.control = False
             if exclusive_groups:
-                # only enable the first radio button
-                for element in sublist[1:]:
+                # only enable the radio button of the first layer that should be shown
+                shown = [element for element in sublist if element.show]
+                for element in shown[1:]:
                     self.layers_untoggle.add(element.get_name())
