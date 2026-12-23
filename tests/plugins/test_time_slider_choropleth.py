@@ -5,6 +5,8 @@ tests TimeSliderChoropleth
 """
 
 import json
+import shutil
+import subprocess
 import sys
 
 import numpy as np
@@ -170,3 +172,51 @@ def test_sparse_timestamps_clear_the_previous_fill():
         };
         """) in rendered
     assert normalize(".style('fill-opacity', style.opacity)") in rendered
+
+
+@pytest.fixture
+def highlight_script():
+    data = {"type": "FeatureCollection", "features": []}
+    styledict = {
+        "current": {"0": {"color": "red", "opacity": 0.5}},
+        "later": {"1": {"color": "blue", "opacity": 0.8}},
+    }
+    plugin = TimeSliderChoropleth(data, styledict, highlight=True)
+    plugin.add_to(folium.Map())
+    script = plugin._template.module.script(plugin)
+    # Isolate the rendered data and event handlers from the slider UI and Leaflet.
+    variables = script[script.index("let timestamps") : script.index("function formatDate")]
+    handlers = script[script.index("let onEachFeature") : script.index(f"var {plugin.get_name()} =")]
+    return variables + handlers
+
+
+def test_highlight_guards_missing_styles(highlight_script):
+    rendered = normalize(highlight_script)
+    assert "const styles = styledict[feature.id];" in rendered
+    for event in ("mouseover", "mouseout"):
+        guard = normalize(f"""
+            {event}: function(e) {{
+                if (styles && styles[current_timestamp]) {{
+        """)
+        assert guard in rendered
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+def test_highlight_sparse_data(highlight_script):
+    check = """
+        const assert = require("assert");
+        const changes = [];
+        const d3 = {selectAll: () => ({style: (key, value) => changes.push([key, value])})};
+        for (const id of ["missing", "later", "current"]) {
+            changes.length = 0;
+            const feature = {id};
+            const event = {target: {feature}};
+            onEachFeature(feature, {on(handlers) {
+                handlers.mouseover(event);
+                handlers.mouseout(event);
+            }});
+            const expected = id === "current" ? [["fill-opacity", 1], ["fill-opacity", 0.5]] : [];
+            assert.deepStrictEqual(changes, expected);
+        }
+    """
+    subprocess.run(["node"], input=highlight_script + check, text=True, check=True)
