@@ -49,6 +49,10 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
             let styledict = {{ this.styledict|tojson }};
             let current_timestamp = timestamps[{{ this.init_timestamp }}];
 
+            function selectFeature(id) {
+                return d3.selectAll('#{{ this.get_name() }}-feature-' + CSS.escape(id));
+            }
+
             function formatDate(date) {
                var newdate = new moment(date);
                return newdate.format({{this.date_format|tojson}});
@@ -92,7 +96,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                     let style = styledict[feature_id][current_timestamp] || {
                         color: 'white', opacity: 0
                     };
-                    d3.selectAll('#{{ this.get_name() }}-feature-'+feature_id)
+                    selectFeature(feature_id)
                         .attr('fill', style.color)
                         .style('fill-opacity', style.opacity);
                 }
@@ -113,12 +117,12 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                         mouseout: function(e) {
                         if (styles && styles[current_timestamp]) {
                             var opacity = styles[current_timestamp].opacity;
-                            d3.selectAll('#{{ this.get_name() }}-feature-'+e.target.feature.id).style('fill-opacity', opacity);
+                            selectFeature(e.target.feature.id).style('fill-opacity', opacity);
                         }
                     },
                         mouseover: function(e) {
                         if (styles && styles[current_timestamp]) {
-                            d3.selectAll('#{{ this.get_name() }}-feature-'+e.target.feature.id).style('fill-opacity', 1);
+                            selectFeature(e.target.feature.id).style('fill-opacity', 1);
                         }
                     },
                         click: function(e) {

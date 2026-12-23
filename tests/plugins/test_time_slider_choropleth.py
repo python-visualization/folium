@@ -210,6 +210,7 @@ def test_highlight_sparse_data(highlight_script):
     check = """
         const assert = require("assert");
         const changes = [];
+        const CSS = {escape: id => id};
         const d3 = {selectAll: () => ({style: (key, value) => changes.push([key, value])})};
         for (const id of ["missing", "later", "current"]) {
             changes.length = 0;
@@ -242,3 +243,29 @@ def test_stroke_dash_array(kwargs, expected):
     rendered = plugin._template.module.script(plugin)
 
     assert f".attr('stroke-dasharray', {expected})" in rendered
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+def test_feature_ids_with_css_metacharacters():
+    data = {"type": "FeatureCollection", "features": []}
+    styles = {key: {"0": {"color": "red"}} for key in ("New York", "US.CA")}
+    plugin = TimeSliderChoropleth(data, styles)
+    plugin.add_to(folium.Map())
+    script = plugin._template.module.script(plugin)
+    variables = script[
+        script.index("let timestamps") : script.index("function formatDate")
+    ]
+    start = script.index("let fill_map")
+    fill = script[start : script.index("d3.select(", start)]
+    check = r"""
+        const assert = require("assert");
+        const CSS = {escape: id => id.replace(/[ .]/g, "\\$&")};
+        const selectors = [];
+        const d3 = {selectAll(selector) {
+            selectors.push(selector.split("-feature-")[1]);
+            return {attr() {return this;}, style() {}};
+        }};
+        fill_map();
+        assert.deepStrictEqual(selectors, ["New\\ York", "US\\.CA"]);
+    """
+    subprocess.run(["node"], input=variables + fill + check, text=True, check=True)
