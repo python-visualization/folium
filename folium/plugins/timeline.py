@@ -1,4 +1,4 @@
-from typing import TextIO
+from typing import Any, Self, TextIO
 
 from branca.element import MacroElement
 
@@ -6,7 +6,7 @@ from folium.elements import JSCSSMixin
 from folium.features import GeoJson
 from folium.folium import Map
 from folium.template import Template
-from folium.utilities import JsCode, get_bounds, remove_empty
+from folium.utilities import JsCode, TypeJsonValue, get_bounds, remove_empty
 
 
 class Timeline(GeoJson):
@@ -111,13 +111,13 @@ class Timeline(GeoJson):
 
     def __init__(
         self,
-        data: dict | str | TextIO,
+        data: dict[str, Any] | str | TextIO,
         get_interval: JsCode | None = None,
         name: str | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        **kwargs,
+        **kwargs: TypeJsonValue | JsCode,
     ):
         super().__init__(data, name=name, overlay=overlay, control=control, show=show)
         self._name = "Timeline"
@@ -125,9 +125,9 @@ class Timeline(GeoJson):
         if get_interval is not None:
             kwargs["get_interval"] = get_interval
 
-        self.options = remove_empty(**kwargs)
+        self.options = remove_empty(**kwargs)  # type: ignore[arg-type]
 
-    def _get_self_bounds(self):
+    def _get_self_bounds(self) -> list[list[float | None]]:
         """
         Computes the bounds of the object itself (not including it's children)
         in the form [[lat_min, lon_min], [lat_max, lon_max]].
@@ -211,6 +211,9 @@ class TimelineSlider(JSCSSMixin, MacroElement):
         ),
     ]
 
+    timelines: list[Timeline]
+    options: dict[str, Any]
+
     def __init__(
         self,
         # arguments relevant to both interval and timestamp mode
@@ -223,7 +226,7 @@ class TimelineSlider(JSCSSMixin, MacroElement):
         show_ticks: bool = True,
         steps: int = 1000,
         playback_duration: int = 10000,
-        **kwargs,
+        **kwargs: TypeJsonValue | JsCode,
     ):
         super().__init__()
         self._name = "TimelineSlider"
@@ -248,15 +251,15 @@ class TimelineSlider(JSCSSMixin, MacroElement):
         """
         )
 
-        self.timelines: list[Timeline] = []
-        self.options = remove_empty(**kwargs)
+        self.timelines = []
+        self.options = remove_empty(**kwargs)  # type: ignore[arg-type]
 
-    def add_timelines(self, *args):
+    def add_timelines(self, *args: Timeline) -> Self:
         """Add timelines to the control"""
         self.timelines += args  # we do not check for duplicates
         return self
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         assert isinstance(
             self._parent, Map
         ), "TimelineSlider can only be added to a Map object."
