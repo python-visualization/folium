@@ -1,8 +1,11 @@
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin, leaflet_method
+from folium.map import FeatureGroup
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import JsCode, TypeJsonValue, TypePosition, remove_empty
 
 
 class GeoMan(JSCSSMixin, MacroElement):
@@ -85,7 +88,17 @@ class GeoMan(JSCSSMixin, MacroElement):
         )
     ]
 
-    def __init__(self, position="topleft", feature_group=None, on=None, **kwargs):
+    feature_group: FeatureGroup | None
+    on: dict[str, JsCode]
+    options: dict[str, Any]
+
+    def __init__(
+        self,
+        position: TypePosition = "topleft",
+        feature_group: FeatureGroup | None = None,
+        on: dict[str, JsCode] | None = None,
+        **kwargs: TypeJsonValue,
+    ):
         super().__init__()
         self._name = "GeoMan"
         self.feature_group = feature_group
@@ -93,57 +106,59 @@ class GeoMan(JSCSSMixin, MacroElement):
         self.options = remove_empty(position=position, **kwargs)
 
     @leaflet_method
-    def set_global_options(self, **kwargs):
+    def set_global_options(self, **kwargs: Any) -> None:
         pass
 
     @leaflet_method
-    def enable_draw(self, shape, /, **kwargs):
+    def enable_draw(self, shape: str, /, **kwargs: Any) -> None:
         pass
 
     @leaflet_method
-    def disable_draw(self):
+    def disable_draw(self) -> None:
         pass
 
     @leaflet_method
-    def set_path_options(self, *, options_modifier, **options):
+    def set_path_options(
+        self, *, options_modifier: dict[str, Any], **options: Any
+    ) -> None:
         pass
 
     @leaflet_method
-    def enable_global_edit_mode(self, **options):
+    def enable_global_edit_mode(self, **options: Any) -> None:
         pass
 
     @leaflet_method
-    def disable_global_edit_mode(self):
+    def disable_global_edit_mode(self) -> None:
         pass
 
     @leaflet_method
-    def enable_global_drag_mode(self):
+    def enable_global_drag_mode(self) -> None:
         pass
 
     @leaflet_method
-    def disable_global_drag_mode(self):
+    def disable_global_drag_mode(self) -> None:
         pass
 
     @leaflet_method
-    def enable_global_removal_mode(self):
+    def enable_global_removal_mode(self) -> None:
         pass
 
     @leaflet_method
-    def disable_global_removal_mode(self):
+    def disable_global_removal_mode(self) -> None:
         pass
 
     @leaflet_method
-    def enable_global_cut_mode(self):
+    def enable_global_cut_mode(self) -> None:
         pass
 
     @leaflet_method
-    def disable_global_cut_mode(self):
+    def disable_global_cut_mode(self) -> None:
         pass
 
     @leaflet_method
-    def enable_global_rotation_mode(self):
+    def enable_global_rotation_mode(self) -> None:
         pass
 
     @leaflet_method
-    def disable_global_rotation_mode(self):
+    def disable_global_rotation_mode(self) -> None:
         pass
