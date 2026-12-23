@@ -43,6 +43,18 @@ class Search(JSCSSMixin, MacroElement):
     """
 
     _template = Template("""
+        {% macro reset_style(this) %}
+            {% if this.is_geojson %}
+            {{this.layer.get_name()}}.resetStyle();
+            {% endif %}
+            {# TopoJson and GeoJson without a style_function apply styles after loading. #}
+            {% if not this.layer.style %}
+            {{this.layer.get_name()}}.setStyle(function(feature) {
+                return feature.properties && feature.properties.style;
+            });
+            {% endif %}
+        {% endmacro %}
+
         {% macro script(this, kwargs) %}
             var {{this.layer.get_name()}}searchControl = new L.Control.Search({
                 layer: {{this.layer.get_name()}},
@@ -67,9 +79,7 @@ class Search(JSCSSMixin, MacroElement):
             {% endif %}
                 });
                 {{this.layer.get_name()}}searchControl.on('search:locationfound', function(e) {
-                    {{this.layer.get_name()}}.setStyle(function(feature){
-                        return feature.properties.style
-                    })
+                    {{ reset_style(this) }}
                     {% if this.options %}
                     e.layer.setStyle({{ this.options|tojavascript }});
                     {% endif %}
@@ -83,9 +93,7 @@ class Search(JSCSSMixin, MacroElement):
                     }
                 })
                 {{this.layer.get_name()}}searchControl.on('search:collapsed', function(e) {
-                        {{this.layer.get_name()}}.setStyle(function(feature){
-                            return feature.properties.style
-                    });
+                    {{ reset_style(this) }}
                 });
             // L.Control.Search adds its layer to the map when the control is
             // added. Remove it again if it was not on the map before, e.g.
@@ -130,6 +138,7 @@ class Search(JSCSSMixin, MacroElement):
             "this time."
         )
         self.layer = layer
+        self.is_geojson = isinstance(layer, (GeoJson, TopoJson))
         self.search_label = search_label
         self.search_zoom = search_zoom
         self.geom_type = geom_type

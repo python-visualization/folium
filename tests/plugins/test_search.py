@@ -1,7 +1,7 @@
 import pytest
 
 import folium
-from folium.plugins import Search
+from folium.plugins import MarkerCluster, Search
 from folium.utilities import normalize
 
 
@@ -110,6 +110,55 @@ def _non_collection_topology():
         "arcs": [[[0, 0], [1, 0], [0, 1], [-1, -1]]],
         "transform": {"scale": [1, 1], "translate": [0, 0]},
     }
+
+
+def test_search_resets_geojson_style_before_highlight_and_on_collapse():
+    m = folium.Map(tiles=None)
+    feature = _geojson_point()
+    feature["properties"]["style"] = {"color": "green"}
+    layer = folium.GeoJson(
+        feature,
+        marker=folium.CircleMarker(),
+        style_function=lambda feature: {"color": "blue"},
+    ).add_to(m)
+    search = Search(layer, search_label="name", color="red", weight=9).add_to(m)
+    rendered = normalize(search._template.module.script(search))
+
+    reset = f"{layer.get_name()}.resetStyle();"
+    found, collapsed = rendered.split("search:collapsed")
+    assert reset + "e.layer.setStyle(" in found
+    assert reset in collapsed
+    assert "feature.properties.style" not in rendered
+
+
+@pytest.mark.parametrize("layer_type", [folium.GeoJson, folium.TopoJson])
+def test_search_restores_feature_styles(layer_type):
+    m = folium.Map(tiles=None)
+    if layer_type is folium.TopoJson:
+        layer = folium.TopoJson(
+            _non_collection_topology(),
+            "objects.shape",
+            style_function=lambda f: {"color": "blue"},
+        )
+    else:
+        feature = _geojson_point()
+        feature["properties"]["style"] = {"color": "blue"}
+        layer = folium.GeoJson(feature, marker=folium.CircleMarker())
+    search = Search(layer.add_to(m), color="red", weight=9).add_to(m)
+    rendered = normalize(search._template.module.script(search))
+
+    reset = f"{layer.get_name()}.resetStyle();"
+    for handler in rendered.split("search:collapsed"):
+        assert handler.index(reset) < handler.index("feature.properties.style")
+
+
+@pytest.mark.parametrize("group", [folium.FeatureGroup, MarkerCluster])
+def test_search_does_not_reset_style_on_groups(group):
+    m = folium.Map(tiles=None)
+    layer = group().add_to(m)
+    search = Search(layer).add_to(m)
+
+    assert ".resetStyle(" not in search._template.module.script(search)
 
 
 def test_search_topojson_non_collection_geometry():
