@@ -8,7 +8,7 @@ import tempfile
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypeVar
 from urllib.parse import urlparse, uses_netloc, uses_params, uses_relative
 
 import numpy as np
@@ -31,6 +31,8 @@ except ImportError:
 if TYPE_CHECKING:
     from .features import Popup
 
+
+_T = TypeVar("_T")
 
 TypeLine: TypeAlias = Iterable[Sequence[float]]
 TypeMultiLine: TypeAlias = TypeLine | Iterable[TypeLine]
@@ -409,12 +411,12 @@ def get_obj_in_upper_tree(element: Element, cls: type) -> Element:
     return parent  # type: ignore
 
 
-def parse_options(**kwargs: TypeJsonValue) -> dict[str, TypeJsonValueNoNone]:
+def parse_options(**kwargs: _T | None) -> dict[str, _T]:
     """Return a dict with lower-camelcase keys and non-None values.."""
     return {camelize(key): value for key, value in kwargs.items() if value is not None}
 
 
-def remove_empty(**kwargs: TypeJsonValue) -> dict[str, TypeJsonValueNoNone]:
+def remove_empty(**kwargs: _T | None) -> dict[str, _T]:
     """Return a dict without None values."""
     return {key: value for key, value in kwargs.items() if value is not None}
 
