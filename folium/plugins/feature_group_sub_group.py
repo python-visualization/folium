@@ -69,7 +69,14 @@ class FeatureGroupSubGroup(JSCSSMixin, Layer):
         ),
     ]
 
-    def __init__(self, group, name=None, overlay=True, control=True, show=True):
+    def __init__(
+        self,
+        group: Layer,
+        name: str | None = None,
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
+    ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
 
         self._group = group

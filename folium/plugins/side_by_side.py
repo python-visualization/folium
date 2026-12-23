@@ -1,6 +1,7 @@
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
+from folium.map import Layer
 from folium.template import Template
 
 
@@ -41,7 +42,10 @@ class SideBySideLayers(JSCSSMixin, MacroElement):
         ),
     ]
 
-    def __init__(self, layer_left, layer_right):
+    layer_left: Layer
+    layer_right: Layer
+
+    def __init__(self, layer_left: Layer, layer_right: Layer):
         super().__init__()
         self._name = "SideBySideLayers"
         self.layer_left = layer_left

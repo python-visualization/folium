@@ -8,6 +8,7 @@ import warnings
 
 import numpy as np
 import pytest
+from branca.colormap import LinearColormap
 
 import folium
 from folium import GeoJson, Map, TileLayer
@@ -423,3 +424,52 @@ def test_numpy_option_values(add_element, expected):
     add_element(m)
     out = normalize(m.get_root().render())
     assert expected in out
+
+
+@pytest.mark.parametrize(
+    "layer",
+    [
+        folium.FeatureGroup(),
+        folium.GeoJson({"type": "Point", "coordinates": [0, 0]}),
+        folium.TileLayer("OpenStreetMap"),
+    ],
+    ids=["FeatureGroup", "GeoJson", "TileLayer"],
+)
+def test_colormap_in_layer(layer):
+    """The legend is added to the map, and shown together with the layer."""
+    m = Map(tiles=None)
+    layer.add_to(m)
+    colormap = LinearColormap(["red", "blue"]).add_to(layer)
+    out = normalize(m.get_root().render())
+
+    assert f"{colormap.get_name()}.legend.addTo({m.get_name()});" in out
+    expected = normalize(f"""
+        const map = {m.get_name()};
+        const layer = {layer.get_name()};
+        const colormap = {colormap.get_name()};
+    """)
+    assert out.count(expected) == 1
+    # The colormap has to be defined before we can use it.
+    assert out.index(f"var {colormap.get_name()} = ") < out.index(expected)
+
+
+def test_colormap_in_layer_render_again():
+    """Showing a map, then changing it and showing it again is common in notebooks."""
+    m = Map(tiles=None)
+    layer = folium.FeatureGroup().add_to(m)
+    first = LinearColormap(["red", "blue"]).add_to(layer)
+    m.get_root().render()
+    second = LinearColormap(["red", "blue"]).add_to(layer)
+    out = normalize(m.get_root().render())
+
+    for colormap in (first, second):
+        name = colormap.get_name()
+        assert out.count(f"const colormap = {name};") == 1
+        assert out.index(f"var {name} = ") < out.index(f"const colormap = {name};")
+
+
+def test_colormap_in_layer_without_map():
+    layer = folium.FeatureGroup().add_to(folium.Figure())
+    LinearColormap(["red", "blue"]).add_to(layer)
+    with pytest.raises(ValueError, match="without finding"):
+        layer.render()

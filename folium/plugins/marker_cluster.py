@@ -1,9 +1,12 @@
+from collections.abc import Iterable, Mapping
 from itertools import repeat
+from typing import Any
 
 from folium.elements import JSCSSMixin
-from folium.map import Layer, Marker
+from folium.features import DivIcon
+from folium.map import Icon, Layer, Marker, Popup
 from folium.template import Template
-from folium.utilities import remove_empty, validate_locations
+from folium.utilities import TypeJsonValue, TypeLine, remove_empty, validate_locations
 
 
 class MarkerCluster(JSCSSMixin, Layer):
@@ -75,18 +78,21 @@ class MarkerCluster(JSCSSMixin, Layer):
         ),
     ]
 
+    options: dict[str, Any]
+    icon_create_function: str | None
+
     def __init__(
         self,
-        locations=None,
-        popups=None,
-        icons=None,
-        name=None,
-        overlay=True,
-        control=True,
-        show=True,
-        icon_create_function=None,
-        options=None,
-        **kwargs,
+        locations: TypeLine | None = None,
+        popups: Iterable[Popup | str | None] | None = None,
+        icons: Iterable[Icon | DivIcon | None] | None = None,
+        name: str | None = None,
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
+        icon_create_function: str | None = None,
+        options: Mapping[str, Any] | None = None,
+        **kwargs: TypeJsonValue,
     ):
         if options is not None:
             kwargs.update(options)  # options argument is legacy

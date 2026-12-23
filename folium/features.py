@@ -1805,17 +1805,6 @@ class Choropleth(FeatureGroup):
         else:
             return value
 
-    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
-        """Render the GeoJson/TopoJson and color scale objects."""
-        if self.color_scale:
-            # ColorMap needs Map as its parent
-            assert isinstance(
-                self._parent, Map
-            ), "Choropleth must be added to a Map object."
-            self.color_scale._parent = self._parent
-
-        super().render(**kwargs)
-
 
 class DivIcon(MacroElement):
     """

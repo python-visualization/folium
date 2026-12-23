@@ -8,9 +8,15 @@ from collections import OrderedDict, defaultdict
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any, Generic, Literal, Self, TypeVar, cast
 
+from branca.colormap import ColorMap
 from branca.element import Element, Figure, Html, MacroElement
 
-from folium.elements import ElementAddToElement, EventHandler, IncludeStatement
+from folium.elements import (
+    ElementAddToElement,
+    EventHandler,
+    IncludeStatement,
+    ShowColorMapWithLayer,
+)
 from folium.font_awesome import extra_classes_for_icon
 from folium.template import Template
 from folium.utilities import (
@@ -20,6 +26,7 @@ from folium.utilities import (
     TypeJsonValue,
     TypeJsonValueNoNone,
     escape_backticks,
+    get_obj_in_upper_tree,
     parse_options,
     remove_empty,
     validate_location,
@@ -107,6 +114,9 @@ class Layer(Evented):
     It will be used to define whether an object will be included in
     LayerControls.
 
+    If you add a colormap to a layer, its legend is only shown while the
+    layer is on the map.
+
     Parameters
     ----------
     name : string, default None
@@ -147,7 +157,29 @@ class Layer(Evented):
                 ),
                 name=self.get_name() + "_add",
             )
+        self._show_colormaps_with_layer()
         super().render(**kwargs)
+
+    def _show_colormaps_with_layer(self) -> None:
+        """Tie the legends of colormaps in this layer to the layer's visibility."""
+        colormaps = [c for c in self._children.values() if isinstance(c, ColorMap)]
+        if not colormaps:
+            return
+
+        from folium.folium import Map  # avoid a circular import
+
+        parent_map = get_obj_in_upper_tree(self, Map)
+        for colormap in colormaps:
+            # In Leaflet a legend is a control, which can only be added to a map.
+            colormap._parent = parent_map
+            self.add_child(
+                ShowColorMapWithLayer(
+                    map_name=parent_map.get_name(),
+                    layer_name=self.get_name(),
+                    colormap_name=colormap.get_name(),
+                ),
+                name=colormap.get_name() + "_show",
+            )
 
 
 class FeatureGroup(Layer):

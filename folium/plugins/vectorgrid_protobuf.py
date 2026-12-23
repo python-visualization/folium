@@ -1,6 +1,9 @@
+from typing import Any
+
 from folium.elements import JSCSSMixin
 from folium.map import Layer
-from folium.template import Template
+from folium.template import Template, _to_escaped_json
+from folium.utilities import JsCode, camelize
 
 
 class VectorGridProtobuf(JSCSSMixin, Layer):
@@ -106,7 +109,7 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
             var {{ this.get_name() }} = L.vectorGrid.protobuf(
                 {{ this.url|tojson }},
                 {%- if this.options is defined %}
-                    {{ this.options if this.options is string else this.options|tojavascript }}
+                    {{ this.options if this.options is string else this._js_options|tojavascript }}
                 {%- endif %}
             );
             {%- endmacro %}
@@ -119,11 +122,14 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
         )
     ]
 
+    url: str
+    options: str | dict[str, Any]
+
     def __init__(
         self,
         url: str,
         name: str | None = None,
-        options: str | dict | None = None,
+        options: str | dict[str, Any] | None = None,
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
@@ -133,3 +139,28 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
         self.url = url
         if options is not None:
             self.options = options
+
+    @property
+    def _js_options(self) -> Any:
+        """Return the options with the layer names protected from camelization.
+
+        Layer names have to match the names in the tiles. The `tojavascript`
+        filter only camelizes string keys, so pass them as Javascript code.
+        """
+        if not isinstance(self.options, dict):
+            return self.options
+
+        options = self.options.copy()
+        for key, styles in options.items():
+            if camelize(str(key)) == "vectorTileLayerStyles" and isinstance(
+                styles, dict
+            ):
+                options[key] = {
+                    (
+                        JsCode(_to_escaped_json(name))
+                        if isinstance(name, str)
+                        else name
+                    ): style
+                    for name, style in styles.items()
+                }
+        return options

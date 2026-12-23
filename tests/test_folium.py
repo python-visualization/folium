@@ -456,6 +456,21 @@ class TestFolium:
         # The missing value does not affect the range of the color scale.
         assert choropleth.color_scale.vmin == values[0]
         assert choropleth.color_scale.vmax == values[2]
+    def test_choropleth_legend_in_feature_group(self):
+        """The legend is added to the map, also if the Choropleth is in a group."""
+        with open(os.path.join(rootpath, "geo_grid.json")) as f:
+            geo_data = json.load(f)
+        group = folium.FeatureGroup().add_to(self.m)
+        choropleth = Choropleth(
+            geo_data, data={"0": 1, "1": 2}, key_on="feature.id"
+        ).add_to(group)
+
+        out = self.m._parent.render()
+
+        legend = choropleth.color_scale.get_name()
+        assert f"{legend}.legend.addTo({self.m.get_name()});" in out
+        assert f"const layer = {choropleth.get_name()};" in out
+        assert f"const colormap = {legend};" in out
 
     def test_tile_attr_unicode(self):
         """Test tile attribution unicode"""
