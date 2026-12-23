@@ -280,6 +280,11 @@ linkcheck_ignore = [
     r"https://web.archive.org/.*",
 ]
 
+# Try links again before failing the build. Sphinx only retries broken links, so
+# timeouts have to be reported as broken to be retried as well.
+linkcheck_retries = 3
+linkcheck_report_timeouts_as_broken = True
+
 intersphinx_mapping = {
     "xyzservices": (
         "https://xyzservices.readthedocs.io/en/latest/",
