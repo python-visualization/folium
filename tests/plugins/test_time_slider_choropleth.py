@@ -185,8 +185,12 @@ def highlight_script():
     plugin.add_to(folium.Map())
     script = plugin._template.module.script(plugin)
     # Isolate the rendered data and event handlers from the slider UI and Leaflet.
-    variables = script[script.index("let timestamps") : script.index("function formatDate")]
-    handlers = script[script.index("let onEachFeature") : script.index(f"var {plugin.get_name()} =")]
+    variables = script[
+        script.index("let timestamps") : script.index("function formatDate")
+    ]
+    handlers = script[
+        script.index("let onEachFeature") : script.index(f"var {plugin.get_name()} =")
+    ]
     return variables + handlers
 
 
