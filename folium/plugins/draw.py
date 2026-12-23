@@ -1,11 +1,15 @@
+from typing import Any, Final
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
+from folium.map import FeatureGroup
 from folium.template import Template
+from folium.utilities import JsCode, TypePosition
 
 # Each corner maps to the pair of CSS edge offsets that pins the export button
 # there. "topright" reproduces the historical hard-coded placement exactly.
-_EXPORT_POSITION_CSS = {
+_EXPORT_POSITION_CSS: Final[dict[TypePosition, str]] = {
     "topright": "top: 90px;\n                    right: 10px;",
     "topleft": "top: 90px;\n                    left: 10px;",
     "bottomright": "bottom: 20px;\n                    right: 10px;",
@@ -13,7 +17,7 @@ _EXPORT_POSITION_CSS = {
 }
 
 
-def _export_position_to_css(export_position):
+def _export_position_to_css(export_position: TypePosition) -> str:
     try:
         return _EXPORT_POSITION_CSS[export_position]
     except KeyError:
@@ -174,17 +178,27 @@ class Draw(JSCSSMixin, MacroElement):
         )
     ]
 
+    export: bool
+    feature_group: FeatureGroup | None
+    filename: str
+    position: TypePosition
+    export_position_css: str
+    show_geometry_on_click: bool
+    draw_options: dict[str, Any]
+    edit_options: dict[str, Any]
+    on: dict[str, JsCode]
+
     def __init__(
         self,
-        export=False,
-        feature_group=None,
-        filename="data.geojson",
-        position="topleft",
-        export_position="topright",
-        show_geometry_on_click=True,
-        draw_options=None,
-        edit_options=None,
-        on=None,
+        export: bool = False,
+        feature_group: FeatureGroup | None = None,
+        filename: str = "data.geojson",
+        position: TypePosition = "topleft",
+        export_position: TypePosition = "topright",
+        show_geometry_on_click: bool = True,
+        draw_options: dict[str, Any] | None = None,
+        edit_options: dict[str, Any] | None = None,
+        on: dict[str, JsCode] | None = None,
     ):
         super().__init__()
         self._name = "DrawControl"
