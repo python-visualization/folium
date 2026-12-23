@@ -108,15 +108,16 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
             let onEachFeature;
             {% if this.highlight %}
                  onEachFeature = function(feature, layer) {
+                    const styles = styledict[feature.id];
                     layer.on({
                         mouseout: function(e) {
-                        if (current_timestamp in styledict[e.target.feature.id]){
-                            var opacity = styledict[e.target.feature.id][current_timestamp]['opacity'];
+                        if (styles && styles[current_timestamp]) {
+                            var opacity = styles[current_timestamp].opacity;
                             d3.selectAll('#{{ this.get_name() }}-feature-'+e.target.feature.id).style('fill-opacity', opacity);
                         }
                     },
                         mouseover: function(e) {
-                        if (current_timestamp in styledict[e.target.feature.id]){
+                        if (styles && styles[current_timestamp]) {
                             d3.selectAll('#{{ this.get_name() }}-feature-'+e.target.feature.id).style('fill-opacity', 1);
                         }
                     },
