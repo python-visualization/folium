@@ -224,6 +224,8 @@ def test_highlight_sparse_data(highlight_script):
         }
     """
     subprocess.run(["node"], input=highlight_script + check, text=True, check=True)
+
+
 @pytest.mark.parametrize(
     "kwargs, expected",
     [
