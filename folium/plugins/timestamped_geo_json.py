@@ -1,4 +1,5 @@
 import json
+from typing import IO, Any, cast
 
 from branca.element import MacroElement
 
@@ -6,7 +7,7 @@ from folium.elements import JSCSSMixin
 from folium.folium import Map
 from folium.plugins.polyline_text_path import PolyLineTextPath
 from folium.template import Template, _to_escaped_json
-from folium.utilities import get_bounds, remove_empty
+from folium.utilities import TypePosition, get_bounds, remove_empty
 
 
 class TimestampedGeoJson(JSCSSMixin, MacroElement):
@@ -95,7 +96,6 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
             L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
                 _getDisplayDateFormat: function(date){
                     var newdate = new moment(date);
-                    console.log(newdate)
                     return newdate.format({{ this.date_options|tojson }});
                 }
             });
@@ -232,32 +232,44 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
         ),
     ]
 
+    embed: bool
+    data: str
+    add_last_point: bool
+    period: str
+    date_options: str
+    date_display_format: str | None
+    date_display_position: TypePosition
+    duration: str
+    line_text: str | None
+    line_text_options: dict[str, Any]
+    options: dict[str, Any]
+
     def __init__(
         self,
-        data,
-        transition_time=200,
-        loop=True,
-        auto_play=True,
-        add_last_point=True,
-        period="P1D",
-        min_speed=0.1,
-        max_speed=10,
-        loop_button=False,
-        date_options="YYYY-MM-DD HH:mm:ss",
-        time_slider_drag_update=False,
-        duration=None,
-        speed_slider=True,
-        date_display_format=None,
-        date_display_position="topright",
-        line_text=None,
-        line_text_options=None,
+        data: IO[Any] | str | dict[str, Any],
+        transition_time: int = 200,
+        loop: bool = True,
+        auto_play: bool = True,
+        add_last_point: bool = True,
+        period: str = "P1D",
+        min_speed: float = 0.1,
+        max_speed: float = 10,
+        loop_button: bool = False,
+        date_options: str = "YYYY-MM-DD HH:mm:ss",
+        time_slider_drag_update: bool = False,
+        duration: str | None = None,
+        speed_slider: bool = True,
+        date_display_format: str | None = None,
+        date_display_position: TypePosition = "topright",
+        line_text: str | None = None,
+        line_text_options: dict[str, Any] | None = None,
     ):
         super().__init__()
         self._name = "TimestampedGeoJson"
 
         if "read" in dir(data):
             self.embed = True
-            content = data.read()
+            content = cast(IO[Any], data).read()
             if isinstance(content, str):
                 content = content.lstrip("﻿")
             self.data = _to_escaped_json(json.loads(content))
@@ -266,7 +278,7 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
             self.data = _to_escaped_json(data)
         else:
             self.embed = False
-            self.data = data
+            self.data = cast(str, data)
         self.add_last_point = bool(add_last_point)
         self.period = period
         self.date_options = date_options
@@ -305,13 +317,13 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
             },
         )
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         assert isinstance(
             self._parent, Map
         ), "TimestampedGeoJson can only be added to a Map object."
         super().render(**kwargs)
 
-    def _get_self_bounds(self):
+    def _get_self_bounds(self) -> list[list[float | None]]:
         """
         Computes the bounds of the object itself (not including it's children)
         in the form [[lat_min, lon_min], [lat_max, lon_max]].

@@ -414,6 +414,22 @@ class TestFolium:
         assert '"fillColor":"a_random_color","fillOpacity":0.123454321' not in out_str
         assert '"fillOpacity":0.543212345' in out_str
 
+    def test_choropleth_legend_in_feature_group(self):
+        """The legend is added to the map, also if the Choropleth is in a group."""
+        with open(os.path.join(rootpath, "geo_grid.json")) as f:
+            geo_data = json.load(f)
+        group = folium.FeatureGroup().add_to(self.m)
+        choropleth = Choropleth(
+            geo_data, data={"0": 1, "1": 2}, key_on="feature.id"
+        ).add_to(group)
+
+        out = self.m._parent.render()
+
+        legend = choropleth.color_scale.get_name()
+        assert f"{legend}.legend.addTo({self.m.get_name()});" in out
+        assert f"const layer = {choropleth.get_name()};" in out
+        assert f"const colormap = {legend};" in out
+
     def test_tile_attr_unicode(self):
         """Test tile attribution unicode"""
         m = folium.Map(location=[45.5236, -122.6750], tiles="test", attr="юникод")

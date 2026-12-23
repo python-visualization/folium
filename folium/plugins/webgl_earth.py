@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
@@ -14,7 +17,7 @@ class WebGLEarth(JSCSSMixin, MacroElement):
 
     Parameters
     ----------
-    center : list, default [20, 0]
+    center : list or tuple, default [20, 0]
         Initial center of the globe as [lat, lng].
     zoom : float, default 2.5
         Initial zoom level of the globe.
@@ -126,9 +129,17 @@ class WebGLEarth(JSCSSMixin, MacroElement):
         ),
     ]
 
+    center: list[float]
+    zoom: float
+    height: int
+    tile_url: str
+    tile_subdomains: list[str]
+    container_id: str
+    options: dict[str, Any]
+
     def __init__(
         self,
-        center: list[float] | None = None,
+        center: Sequence[float] | None = None,
         zoom: float = 2.5,
         tile_url: str | None = None,
         tile_subdomains: str = "abc",
@@ -164,7 +175,7 @@ class WebGLEarthMarker(MacroElement):
 
     Parameters
     ----------
-    location : list
+    location : list or tuple
         Marker location as [lat, lng].
     popup : str, optional
         Text to show in a popup when the marker is clicked.
@@ -190,9 +201,12 @@ class WebGLEarthMarker(MacroElement):
         {% endmacro %}
     """)
 
+    location: list[float]
+    popup: str | None
+
     def __init__(
         self,
-        location: list[float],
+        location: Sequence[float],
         popup: str | None = None,
     ):
         super().__init__()
@@ -239,6 +253,9 @@ class WebGLEarthTileLayer(MacroElement):
             ).addTo({{ this._parent.get_name() }});
         {% endmacro %}
     """)
+
+    url: str
+    options: dict[str, Any]
 
     def __init__(
         self,
@@ -311,6 +328,10 @@ class WebGLEarthRealtime(JSCSSMixin, MacroElement):
             })();
         {% endmacro %}
     """)
+
+    source_url: str
+    interval: int
+    on_update: JsCode
 
     def __init__(
         self,

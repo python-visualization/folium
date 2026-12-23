@@ -1,3 +1,5 @@
+from typing import Any
+
 from folium.elements import JSCSSMixin
 from folium.features import GeoJson
 from folium.map import Layer
@@ -13,8 +15,8 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
     Parameters
     ----------
-    data: str
-        geojson string
+    data: str or dict
+        geojson string or dict
     styledict: dict
         A dictionary where the keys are the geojson feature ids and the values are
         dicts of `{time: style_options_dict}`
@@ -176,20 +178,33 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         ),
     ]
 
+    data: dict[str, Any]
+    date_format: str
+    highlight: bool
+
+    stroke_opacity: float
+    stroke_width: float
+    stroke_color: str
+    stroke_dash_array: str | None
+
+    timestamps: list[Any]
+    styledict: dict[str, dict[Any, Any]]
+    init_timestamp: int
+
     def __init__(
         self,
-        data,
-        styledict,
+        data: str | dict[str, Any],
+        styledict: dict[str, dict[Any, Any]],
         date_options: str = "ddd MMM DD YYYY",
         highlight: bool = False,
-        name=None,
-        overlay=True,
-        control=True,
-        show=True,
-        init_timestamp=0,
-        stroke_opacity=1,
-        stroke_width=0.8,
-        stroke_color="#FFFFFF",
+        name: str | None = None,
+        overlay: bool = True,
+        control: bool = True,
+        show: bool = True,
+        init_timestamp: int = 0,
+        stroke_opacity: float = 1,
+        stroke_width: float = 0.8,
+        stroke_color: str = "#FFFFFF",
         stroke_dash_array: str | None = "5,5",
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)

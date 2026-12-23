@@ -191,3 +191,46 @@ m.add_child(colormap)
 
 m
 ```
+
+### Show a colormap together with a layer
+
+To show a colormap only when a certain layer is visible, add it to that layer instead of to the map. The legend then appears and disappears together with the layer. You can add the same colormap to multiple layers. In that case the legend is visible as long as at least one of those layers is.
+
+```{code-cell} ipython3
+m = folium.Map([43, -100], tiles="cartodbpositron", zoom_start=4)
+
+unemployment_colormap = cm.linear.YlOrRd_09.scale(3, 11)
+unemployment_colormap.caption = "Unemployment rate (%)"
+unemployment_layer = folium.GeoJson(
+    geo_json_data,
+    name="Unemployment",
+    style_function=lambda feature: {
+        "fillColor": unemployment_colormap(unemployment_dict[feature["id"]]),
+        "fillOpacity": 0.7,
+        "color": "black",
+        "weight": 1,
+    },
+).add_to(m)
+unemployment_colormap.add_to(unemployment_layer)
+
+name_colormap = cm.linear.PuBu_09.scale(4, 14)
+name_colormap.caption = "Number of letters in the name of the state"
+name_layer = folium.GeoJson(
+    geo_json_data,
+    name="Length of name",
+    show=False,
+    style_function=lambda feature: {
+        "fillColor": name_colormap(len(feature["properties"]["name"])),
+        "fillOpacity": 0.7,
+        "color": "black",
+        "weight": 1,
+    },
+).add_to(m)
+name_colormap.add_to(name_layer)
+
+folium.LayerControl(collapsed=False).add_to(m)
+
+m
+```
+
+The legend of a `Choropleth` works like this by default.

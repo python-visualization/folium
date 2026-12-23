@@ -43,7 +43,14 @@ class FloatImage(MacroElement):
             {% endmacro %}
             """)
 
-    def __init__(self, image, bottom=75, left=75, **kwargs):
+    image: str
+    bottom: int
+    left: int
+    css: dict[str, str | float]
+
+    def __init__(
+        self, image: str, bottom: int = 75, left: int = 75, **kwargs: str | float
+    ):
         super().__init__()
         self._name = "FloatImage"
         self.image = image

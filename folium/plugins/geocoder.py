@@ -1,8 +1,10 @@
+from typing import Any
+
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
 
 class Geocoder(JSCSSMixin, MacroElement):
@@ -66,15 +68,17 @@ class Geocoder(JSCSSMixin, MacroElement):
         )
     ]
 
+    options: dict[str, Any]
+
     def __init__(
         self,
         collapsed: bool = False,
-        position: str = "topright",
+        position: TypePosition = "topright",
         add_marker: bool = True,
         zoom: int | None = 11,
         provider: str = "nominatim",
-        provider_options: dict = {},
-        **kwargs,
+        provider_options: dict[str, Any] = {},
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "Geocoder"

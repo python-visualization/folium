@@ -1,8 +1,11 @@
-from branca.element import Figure, MacroElement
+from collections.abc import Sequence
+from typing import Any, Literal, Self
+
+from branca.element import Element, Figure, MacroElement
 
 from folium.elements import EventHandler, JSCSSMixin
 from folium.folium import Map
-from folium.map import LayerControl
+from folium.map import Layer, LayerControl
 from folium.template import Template
 from folium.utilities import JsCode, deep_copy
 
@@ -52,7 +55,17 @@ class DualMap(JSCSSMixin, MacroElement):
         )
     ]
 
-    def __init__(self, location=None, layout="horizontal", **kwargs):
+    m1: Map
+    m2: Map
+    children_for_m2: list[tuple[Element, str | None, int]]
+    children_for_m2_copied: list[str]
+
+    def __init__(
+        self,
+        location: Sequence[float] | None = None,
+        layout: Literal["horizontal", "vertical"] = "horizontal",
+        **kwargs: Any,
+    ):
         super().__init__()
         for key in ("width", "height", "left", "top", "position"):
             assert key not in kwargs, f"Argument {key} cannot be used with  DualMap."
@@ -89,17 +102,23 @@ class DualMap(JSCSSMixin, MacroElement):
         self.children_for_m2 = []
         self.children_for_m2_copied = []  # list with ids
 
-    def _repr_html_(self, **kwargs):
+    def _repr_html_(self, **kwargs: Any) -> str:
         """Displays the HTML Map in a Jupyter notebook."""
         if self._parent is None:
             self.add_to(Figure())
+            self._parent: Figure
             out = self._parent._repr_html_(**kwargs)
             self._parent = None
         else:
             out = self._parent._repr_html_(**kwargs)
         return out
 
-    def add_child(self, child, name=None, index=None):
+    def add_child(
+        self,
+        child: Element,
+        name: str | None = None,
+        index: int | None = None,
+    ) -> Self:
         """Add object `child` to the first map and store it for the second."""
         self.m1.add_child(child, name, index)
         if index is None:
@@ -109,20 +128,20 @@ class DualMap(JSCSSMixin, MacroElement):
         self.children_for_m2.append((child, name, index))
         return self
 
-    def on(self, **event_map: JsCode):
+    def on(self, **event_map: JsCode) -> None:
         """Add event handlers to both maps at once"""
         self._add(once=False, **event_map)
 
-    def once(self, **event_map: JsCode):
+    def once(self, **event_map: JsCode) -> None:
         """Add event handlers to both maps at once"""
         self._add(once=True, **event_map)
 
-    def _add(self, once: bool, **event_map: JsCode):
+    def _add(self, once: bool, **event_map: JsCode) -> None:
         for event_type, handler in event_map.items():
             self.m1.add_child(EventHandler(event_type, handler, once))
             self.m2.add_child(EventHandler(event_type, handler, once))
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         super().render(**kwargs)
 
         for child, name, index in self.children_for_m2:
@@ -137,10 +156,10 @@ class DualMap(JSCSSMixin, MacroElement):
             child_copy.render()
             self.children_for_m2_copied.append(child._id)
 
-    def fit_bounds(self, *args, **kwargs):
+    def fit_bounds(self, *args: Any, **kwargs: Any) -> None:
         for m in (self.m1, self.m2):
             m.fit_bounds(*args, **kwargs)
 
-    def keep_in_front(self, *args):
+    def keep_in_front(self, *args: Layer) -> None:
         for m in (self.m1, self.m2):
             m.keep_in_front(*args)

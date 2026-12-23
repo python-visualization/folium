@@ -129,3 +129,19 @@ def test_grouped_layer_control_group_checkboxes_camel_case():
     ).add_to(m)
 
     assert '"groupCheckboxes": true' in m._parent.render()
+
+
+def test_grouped_layer_control_exclusive_group_respects_show():
+    m = folium.Map()
+    hidden = folium.FeatureGroup(name="g1", show=False).add_to(m)
+    shown = folium.FeatureGroup(name="g2").add_to(m)
+    other = folium.FeatureGroup(name="g3").add_to(m)
+    groupedlayercontrol.GroupedLayerControl(
+        groups={"groups1": [hidden, shown, other]}
+    ).add_to(m)
+    out = normalize(m._parent.render())
+
+    # Only the first layer with `show=True` is enabled.
+    assert f"{hidden.get_name()}.remove();" in out
+    assert f"{shown.get_name()}.remove();" not in out
+    assert f"{other.get_name()}.remove();" in out

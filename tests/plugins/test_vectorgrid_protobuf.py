@@ -7,7 +7,7 @@ import json
 
 import folium
 from folium.plugins import VectorGridProtobuf
-from folium.utilities import normalize
+from folium.utilities import JsCode, normalize
 
 
 def test_vectorgrid():
@@ -107,6 +107,29 @@ def test_vectorgrid_dict_options():
             continue
 
         assert f'"{k}": {v}' in out
+
+
+def test_vectorgrid_dict_options_keep_layer_names():
+    """Layer names have to match the names in the tiles, so don't camelize them."""
+    m = folium.Map()
+    options = {
+        "max_native_zoom": 14,
+        "vectorTileLayerStyles": {
+            "water_name": [],
+            "mountain_peak": {"fill_color": "green"},
+            "place": JsCode("function(properties, zoom) { return []; }"),
+            JsCode('["land_" + "use"]'): [],
+        },
+    }
+    VectorGridProtobuf("https://example.com/{z}/{x}/{y}.pbf", "test", options).add_to(m)
+    out = normalize(m.get_root().render())
+
+    assert '"water_name": []' in out
+    assert '"mountain_peak": {"fillColor": "green",}' in out
+    assert '"place": function(properties,zoom) { return []; }' in out
+    assert '["land_" + "use"]: []' in out
+    # Option names are still camelized.
+    assert '"maxNativeZoom": 14' in out
 
 
 def test_vectorgrid_url_with_quote():
