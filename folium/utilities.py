@@ -144,6 +144,13 @@ def validate_multi_locations(
         return [validate_locations(lst) for lst in locations]  # type: ignore
 
 
+def missing_to_nan(value: Any) -> Any:
+    """Replace `None` and `pandas.NA` with NaN, so numpy can handle the value."""
+    if value is None or (pd is not None and value is pd.NA):
+        return math.nan
+    return value
+
+
 def if_pandas_df_convert_to_numpy(obj: Any) -> Any:
     """Return a Numpy array from a Pandas dataframe.
 
