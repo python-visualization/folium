@@ -125,4 +125,4 @@ class Realtime(JSCSSMixin, FeatureGroup):
             kwargs["update_feature"] = JsCode(update_feature)
         kwargs["remove_missing"] = remove_missing
 
-        self.options = remove_empty(**kwargs, container=container)  # type: ignore[arg-type]
+        self.options = remove_empty(**kwargs, container=container)
