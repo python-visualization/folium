@@ -1,3 +1,6 @@
+from collections.abc import Container
+from typing import Any, Literal
+
 from branca.element import MacroElement
 
 from folium import FeatureGroup, GeoJson, TopoJson
@@ -8,7 +11,7 @@ from folium.elements import JSCSSMixin
 from folium.folium import Map
 from folium.plugins import MarkerCluster
 from folium.template import Template
-from folium.utilities import remove_empty
+from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
 
 class Search(JSCSSMixin, MacroElement):
@@ -112,16 +115,25 @@ class Search(JSCSSMixin, MacroElement):
         )
     ]
 
+    layer: GeoJson | TopoJson | FeatureGroup | MarkerCluster
+    search_label: str | None
+    search_zoom: int | None
+    geom_type: Literal["Point", "Line", "Polygon"]
+    position: TypePosition
+    placeholder: str
+    collapsed: bool
+    options: dict[str, Any]
+
     def __init__(
         self,
-        layer,
-        search_label=None,
-        search_zoom=None,
-        geom_type="Point",
-        position="topleft",
-        placeholder="Search",
-        collapsed=False,
-        **kwargs,
+        layer: GeoJson | TopoJson | FeatureGroup | MarkerCluster,
+        search_label: str | None = None,
+        search_zoom: int | None = None,
+        geom_type: Literal["Point", "Line", "Polygon"] = "Point",
+        position: TypePosition = "topleft",
+        placeholder: str = "Search",
+        collapsed: bool = False,
+        **kwargs: TypeJsonValue,
     ):
         super().__init__()
         assert isinstance(layer, (GeoJson, MarkerCluster, FeatureGroup, TopoJson)), (
@@ -138,7 +150,7 @@ class Search(JSCSSMixin, MacroElement):
         self.collapsed = collapsed
         self.options = remove_empty(**kwargs)
 
-    def test_params(self, keys):
+    def test_params(self, keys: Container[str] | None) -> None:
         if keys is not None and self.search_label is not None:
             assert self.search_label in keys, (
                 f"The label '{self.search_label}' was not " f"available in {keys}" ""
@@ -147,11 +159,11 @@ class Search(JSCSSMixin, MacroElement):
             self._parent, Map
         ), "Search can only be added to folium Map objects."
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         if isinstance(self.layer, GeoJson):
             features = self.layer.data.get("features", [self.layer.data])
             # GeoJSON allows null properties, so skip features without them.
-            properties = next(
+            properties: dict[str, Any] = next(
                 (
                     feature["properties"]
                     for feature in features
