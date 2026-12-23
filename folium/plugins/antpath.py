@@ -1,5 +1,9 @@
+from typing import Any
+
 from folium.elements import JSCSSMixin
+from folium.map import Popup, Tooltip
 from folium.template import Template
+from folium.utilities import TypeMultiLine
 from folium.vector_layers import BaseMultiLocation, path_options
 
 
@@ -41,7 +45,15 @@ class AntPath(JSCSSMixin, BaseMultiLocation):
         )
     ]
 
-    def __init__(self, locations, popup=None, tooltip=None, **kwargs):
+    options: dict[str, Any]
+
+    def __init__(
+        self,
+        locations: TypeMultiLine,
+        popup: Popup | str | None = None,
+        tooltip: Tooltip | str | None = None,
+        **kwargs: Any,
+    ):
         super().__init__(
             locations,
             popup=popup,
