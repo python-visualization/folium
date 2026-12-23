@@ -60,3 +60,16 @@ def test_dual_map_layer_control_order():
 
     assert overlays(m.m1) == ["first", "second", "third"]
     assert overlays(m.m2) == ["first", "second", "right only", "third"]
+
+
+def test_dual_map_colormap_in_layer():
+    """The copy for the second map gets its own legend, on the second map."""
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    group = folium.FeatureGroup().add_to(m)
+    folium.LinearColormap(["red", "blue"]).add_to(group)
+    out = normalize(m.get_root().render())
+
+    assert out.count(f".legend.addTo({m.m1.get_name()});") == 1
+    assert out.count(f".legend.addTo({m.m2.get_name()});") == 1
+    assert out.count(f"const map = {m.m1.get_name()};") == 1
+    assert out.count(f"const map = {m.m2.get_name()};") == 1
