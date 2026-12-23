@@ -87,7 +87,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                     let style = styledict[feature_id][current_timestamp] || {
                         color: 'white', opacity: 0
                     };
-                    d3.selectAll('#{{ this.get_name() }}-feature-'+feature_id)
+                    d3.selectAll('#{{ this.get_name() }}-feature-' + CSS.escape(feature_id))
                         .attr('fill', style.color)
                         .style('fill-opacity', style.opacity);
                 }
@@ -102,22 +102,22 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
             let onEachFeature;
             {% if this.highlight %}
-                 onEachFeature = function(feature, layer) {
+                onEachFeature = function(feature, layer) {
                     layer.on({
                         mouseout: function(e) {
-                        if (current_timestamp in styledict[e.target.feature.id]){
-                            var opacity = styledict[e.target.feature.id][current_timestamp]['opacity'];
-                            d3.selectAll('#{{ this.get_name() }}-feature-'+e.target.feature.id).style('fill-opacity', opacity);
-                        }
-                    },
+                            const style = styledict[feature.id]?.[current_timestamp];
+                            if (style) {
+                                d3.select(e.target.getElement()).style('fill-opacity', style.opacity);
+                            }
+                        },
                         mouseover: function(e) {
-                        if (current_timestamp in styledict[e.target.feature.id]){
-                            d3.selectAll('#{{ this.get_name() }}-feature-'+e.target.feature.id).style('fill-opacity', 1);
-                        }
-                    },
+                            if (styledict[feature.id]?.[current_timestamp]) {
+                                d3.select(e.target.getElement()).style('fill-opacity', 1);
+                            }
+                        },
                         click: function(e) {
                             {{this._parent.get_name()}}.fitBounds(e.target.getBounds());
-                    }
+                        }
                     });
                 };
             {% endif %}
