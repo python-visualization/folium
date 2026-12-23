@@ -201,6 +201,12 @@ def test_geojson_detail_escapes_html(detail_type):
     assert "<b>Name</b>" not in rendered
 
 
+def test_geojson_detail_numeric_aliases():
+    """Numeric aliases, as passed by geopandas explore, are kept as-is."""
+    detail = folium.GeoJsonTooltip(fields=["name"], aliases=[0])
+    assert detail.aliases == [0]
+
+
 @pytest.fixture
 def tmpl():
     yield ("""

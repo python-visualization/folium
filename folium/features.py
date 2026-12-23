@@ -1214,7 +1214,8 @@ class GeoJsonDetail(MacroElement):
         self._name = "GeoJsonDetail"
         self.fields = fields
         self.aliases = [
-            html.escape(alias) for alias in (aliases if aliases is not None else fields)
+            html.escape(alias) if isinstance(alias, str) else alias
+            for alias in (aliases if aliases is not None else fields)
         ]
         self.labels = labels
         self.localize = localize
