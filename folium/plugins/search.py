@@ -187,7 +187,14 @@ class Search(JSCSSMixin, MacroElement):
             )
             keys = tuple(properties.keys())
         elif isinstance(self.layer, TopoJson):
-            keys = tuple(self.layer._get_geometries()[0]["properties"].keys())
+            # A TopoJSON collection can have different properties on each geometry.
+            keys = tuple(
+                dict.fromkeys(
+                    key
+                    for geometry in self.layer._get_geometries()
+                    for key in (geometry.get("properties") or {})
+                )
+            )
         else:
             keys = None
         self.test_params(keys=keys)

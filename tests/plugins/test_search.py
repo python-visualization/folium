@@ -200,6 +200,27 @@ def test_search_topojson_non_collection_geometry_bad_label():
         m.get_root().render()
 
 
+def test_search_topojson_label_present_only_on_later_geometry():
+    topology = _non_collection_topology()
+    labeled_geometry = topology["objects"]["shape"]
+    topology["objects"]["shape"] = {
+        "type": "GeometryCollection",
+        "geometries": [
+            {"type": "Polygon", "arcs": [[1]]},
+            labeled_geometry,
+        ],
+    }
+    topology["arcs"].append([[2, 0], [1, 0], [0, 1], [-1, -1]])
+    m = folium.Map([0, 0], tiles=None)
+    layer = folium.TopoJson(topology, "objects.shape").add_to(m)
+    Search(layer, search_label="name", geom_type="Polygon").add_to(m)
+
+    rendered = m.get_root().render()
+
+    assert f"{layer.get_name()}searchControl" in rendered
+    assert 'propertyName: "name"' in rendered
+
+
 def test_search_geojson_first_feature_null_properties():
     m = folium.Map([0, 0], tiles=None)
     layer = folium.GeoJson(
