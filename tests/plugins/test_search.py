@@ -5,6 +5,28 @@ from folium.plugins import MarkerCluster, Search
 from folium.utilities import normalize
 
 
+@pytest.mark.parametrize("geom_type", ["Point", "Line", "Polygon"])
+@pytest.mark.parametrize("zoom", [None, 0, 7])
+def test_search_zoom(geom_type, zoom):
+    m = folium.Map([0, 0], tiles=None)
+    layer = folium.FeatureGroup().add_to(m)
+    search = Search(layer, geom_type=geom_type, search_zoom=zoom).add_to(m)
+    script = search._template.module.script(search)
+
+    if geom_type == "Point":
+        if zoom is None:
+            assert "zoom:" not in script
+            assert "moveToLocation:" not in script
+        elif zoom == 0:
+            assert "map.setView(latlng, 0);" in script
+        else:
+            assert f"zoom: {zoom}," in script
+    elif zoom is None:
+        assert "var zoom = map.getBoundsZoom(latlng.layer.getBounds());" in script
+    else:
+        assert f"var zoom = {zoom};" in script
+
+
 def test_search_opens_popup_bound_to_geojson_group():
     m = folium.Map([0, 0], tiles=None)
     layer = folium.GeoJson(
