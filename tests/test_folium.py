@@ -456,6 +456,7 @@ class TestFolium:
         # The missing value does not affect the range of the color scale.
         assert choropleth.color_scale.vmin == values[0]
         assert choropleth.color_scale.vmax == values[2]
+
     def test_choropleth_legend_in_feature_group(self):
         """The legend is added to the map, also if the Choropleth is in a group."""
         with open(os.path.join(rootpath, "geo_grid.json")) as f:
