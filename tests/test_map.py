@@ -254,6 +254,17 @@ def test_popup_backticks():
     assert normalize(rendered) == normalize(expected)
 
 
+@pytest.mark.parametrize("element", [folium.Html, folium.Element])
+def test_popup_escapes_elements(element):
+    text = r"Hawai`i ${5} C:\users"
+    html = element(text, script=True) if element is folium.Html else element(text)
+    popup = Popup(html).add_to(Map())
+    rendered = popup._template.render(this=popup, kwargs={})
+    assert r"Hawai\`i \${5} C:\\users" in rendered
+    # Only the script of the popup is escaped, not the element.
+    assert text in html.render()
+
+
 def test_popup_backslashes():
     m = Map()
     # A backslash followed by a digit would become an illegal octal escape

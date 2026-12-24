@@ -6,7 +6,7 @@ import jinja2
 import numpy as np
 from branca.element import Element
 
-from folium.utilities import JsCode, TypeJsonValue, camelize
+from folium.utilities import JsCode, TypeJsonValue, camelize, escape_backticks
 
 
 def tojavascript(obj: str | JsCode | dict | list | Element) -> str:
@@ -64,6 +64,7 @@ class Environment(jinja2.Environment):
     def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.filters["tojavascript"] = tojavascript
+        self.filters["escape_backticks"] = escape_backticks
         self.policies["json.dumps_kwargs"] = {
             **self.policies["json.dumps_kwargs"],
             "default": _json_default,
