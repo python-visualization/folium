@@ -99,6 +99,36 @@ def test_wms():
     assert bounds == [[None, None], [None, None]], bounds
 
 
+def test_wms_option_names():
+    """Leaflet options are camelized, parameters of the request are not."""
+    layer = folium.WmsTileLayer(
+        "https://example.com/wms",
+        layers="states",
+        tile_size=512,
+        update_when_idle=True,
+        maxZoom=9,
+        sld_body="<sld/>",
+        FORMAT_OPTIONS="dpi:180",
+        time="2024",
+        elevation=None,
+        cql_filter="",
+    )
+    assert layer.options == {
+        "layers": "states",
+        "styles": "",
+        "format": "image/jpeg",
+        "transparent": False,
+        "version": "1.1.1",
+        "attribution": "",
+        "tileSize": 512,
+        "updateWhenIdle": True,
+        "maxZoom": 9,
+        "sld_body": "<sld/>",
+        "FORMAT_OPTIONS": "dpi:180",
+        "time": "2024",
+    }
+
+
 def test_image_overlay():
     """Test image overlay."""
     data = [
