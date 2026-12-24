@@ -91,11 +91,11 @@ def path_options(
 
     color = kwargs.pop("color", "#3388ff")
     fill_color = kwargs.pop("fillColor", False)
+    fill = kwargs.pop("fill", False)
     if fill_color:
         fill = True
-    elif not fill_color:
+    else:
         fill_color = color
-        fill = kwargs.pop("fill", False)  # type: ignore
 
     gradient = kwargs.pop("gradient", None)
     if gradient is not None:

@@ -335,6 +335,12 @@ def test_path_options_passes_through_extra_leaflet_options():
     assert options["customOption"] == "x"
 
 
+def test_path_options_fill_color_overrides_fill():
+    options = path_options(fill_color="red", fill=False)
+    assert options["fill"] is True
+    assert options["fillColor"] == "red"
+
+
 def test_circle_marker_forwards_interactive():
     m = Map()
     marker = CircleMarker(location=[0, 0], radius=5, interactive=False)
