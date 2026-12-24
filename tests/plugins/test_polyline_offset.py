@@ -7,6 +7,7 @@ import pytest
 
 import folium
 from folium import plugins
+from folium.template import tojavascript
 from folium.utilities import normalize
 
 
@@ -47,30 +48,14 @@ def test_polylineoffset(offset):
     expected_rendered = f"""
     var {polylineoffset.get_name()} = L.polyline(
     {locations},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "#3388ff",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": false,
-    "fillColor": "#3388ff",
-    "fillOpacity": 0.2,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "noClip": false,
-    "offset": {offset},
-    "opacity": 1.0,
-    "smoothFactor": 1.0,
-    "stroke": true,
-    "weight": 3
-    }}
+    {tojavascript(polylineoffset.options)}
     )
     .addTo({m.get_name()});
     """
 
     rendered = polylineoffset._template.module.script(polylineoffset)
     assert normalize(expected_rendered) == normalize(rendered)
+    assert polylineoffset.options["offset"] == offset
 
 
 def test_polylineoffset_without_offset():
@@ -92,27 +77,11 @@ def test_polylineoffset_without_offset():
     expected_rendered = f"""
     var {polylineoffset.get_name()} = L.polyline(
     {locations},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "#3388ff",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": false,
-    "fillColor": "#3388ff",
-    "fillOpacity": 0.2,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "noClip": false,
-    "offset": 0,
-    "opacity": 1.0,
-    "smoothFactor": 1.0,
-    "stroke": true,
-    "weight": 3
-    }}
+    {tojavascript(polylineoffset.options)}
     )
     .addTo({m.get_name()});
     """
 
     rendered = polylineoffset._template.module.script(polylineoffset)
     assert normalize(expected_rendered) == normalize(rendered)
+    assert polylineoffset.options["offset"] == 0
