@@ -1842,7 +1842,7 @@ class Choropleth(FeatureGroup):
     def _get_by_key(cls, obj: dict | list, key: str) -> float | str | None:
         key_parts = key.split(".")
         first_key_part = key_parts[0]
-        if first_key_part.isdigit():
+        if isinstance(obj, (list, tuple)) and first_key_part.isdigit():
             value = obj[int(first_key_part)]
         else:
             value = obj.get(first_key_part, None)  # type: ignore
