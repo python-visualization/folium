@@ -168,6 +168,17 @@ class TileLayer(Layer):
             if max_zoom is None:
                 max_zoom = tiles.get("max_zoom")
             subdomains = tiles.get("subdomains", subdomains)
+            given = {camelize(key) for key in kwargs}
+            if "tileSize" in tiles and not given & {"tileSize", "zoomOffset"}:
+                # The size and the offset only place tiles correctly together.
+                zoom_offset = tiles.get("zoomOffset", 0)
+                kwargs = {
+                    "tileSize": tiles["tileSize"],
+                    "zoomOffset": zoom_offset,
+                    # There are no tiles below zoom 0.
+                    "minNativeZoom": -zoom_offset,
+                    **kwargs,
+                }
             if name is None:
                 name = tiles.name.replace(".", "").lower()
             tiles = tiles.build_url(fill_subdomain=False, scale_factor="{r}")  # type: ignore
