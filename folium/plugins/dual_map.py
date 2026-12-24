@@ -59,6 +59,7 @@ class DualMap(JSCSSMixin, MacroElement):
     m2: Map
     children_for_m2: list[tuple[Element, str | None, int]]
     children_for_m2_copied: list[str]
+    _copies_for_m2: dict[Element, Element]
 
     def __init__(
         self,
@@ -101,6 +102,7 @@ class DualMap(JSCSSMixin, MacroElement):
         figure.add_child(self)
         self.children_for_m2 = []
         self.children_for_m2_copied = []  # list with ids
+        self._copies_for_m2 = {}
 
     def _repr_html_(self, **kwargs: Any) -> str:
         """Displays the HTML Map in a Jupyter notebook."""
@@ -148,7 +150,7 @@ class DualMap(JSCSSMixin, MacroElement):
             if child._id in self.children_for_m2_copied:
                 # This map has been rendered before, child was copied already.
                 continue
-            child_copy = deep_copy(child)
+            child_copy = deep_copy(child, self._copies_for_m2)
             if isinstance(child_copy, LayerControl):
                 child_copy.reset()
             self.m2.add_child(child_copy, name, index)
