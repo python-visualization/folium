@@ -4,7 +4,7 @@ Wraps leaflet TileLayer, WmsTileLayer (TileLayer.WMS), ImageOverlay, and VideoOv
 """
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Final
 
 import xyzservices
 
@@ -14,10 +14,10 @@ from folium.utilities import (
     TypeBounds,
     TypeBoundsReturn,
     TypeJsonValue,
+    camelize,
     image_to_url,
     mercator_transform,
     normalize_bounds_type,
-    parse_options,
     remove_empty,
 )
 
@@ -200,6 +200,36 @@ class TileLayer(Layer):
         )
 
 
+# The options of L.tileLayer.wms that have more than one word in their name.
+_LEAFLET_WMS_OPTIONS: Final = {
+    "bubblingMouseEvents",
+    "className",
+    "crossOrigin",
+    "detectRetina",
+    "errorTileUrl",
+    "keepBuffer",
+    "maxNativeZoom",
+    "maxZoom",
+    "minNativeZoom",
+    "minZoom",
+    "noWrap",
+    "referrerPolicy",
+    "tileSize",
+    "updateInterval",
+    "updateWhenIdle",
+    "updateWhenZooming",
+    "zIndex",
+    "zoomOffset",
+    "zoomReverse",
+}
+
+
+def _wms_option_name(key: str) -> str:
+    """Camelize the options of Leaflet, but not the parameters of the request."""
+    option = camelize(key)
+    return option if option in _LEAFLET_WMS_OPTIONS else key
+
+
 class WmsTileLayer(Layer):
     """
     Creates a Web Map Service (WMS) layer.
@@ -232,7 +262,8 @@ class WmsTileLayer(Layer):
     **kwargs : additional keyword arguments
         Passed through to the underlying tileLayer.wms object and can be used
         for setting extra tileLayer.wms parameters or as extra parameters in
-        the WMS request.
+        the WMS request. The request uses the names of extra parameters, like
+        `cql_filter` or `sld_body`, as you write them.
 
     See https://leafletjs.com/reference-1.9.4.html#tilelayer-wms
     """
@@ -267,18 +298,17 @@ class WmsTileLayer(Layer):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self.url = url
         kwargs["format"] = fmt
-        cql_filter = kwargs.pop("cql_filter", None)
-        self.options = parse_options(
+        # leave out an empty filter
+        if not kwargs.get("cql_filter"):
+            kwargs.pop("cql_filter", None)
+        self.options = remove_empty(
             layers=layers,
             styles=styles,
             transparent=transparent,
             version=version,
             attribution=attr,
-            **kwargs,
+            **{_wms_option_name(key): value for key, value in kwargs.items()},
         )
-        # special parameter that shouldn't be camelized
-        if cql_filter:
-            self.options["cql_filter"] = cql_filter
 
 
 class ImageOverlay(Layer):
