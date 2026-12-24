@@ -241,3 +241,20 @@ def test_tile_layer_api_key_rejects_custom_url():
 def test_tile_layer_api_key_rejects_provider_without_placeholder():
     with pytest.raises(ValueError, match="no API key placeholder"):
         folium.TileLayer("OpenStreetMap", api_key="my-key")
+
+
+def test_tile_layer_provider_tile_size():
+    # MapBox serves 512 pixel tiles. Leaflet must request them one zoom level lower.
+    layer = folium.TileLayer("MapBox", api_key="my-token")
+    assert layer.options["tileSize"] == 512
+    assert layer.options["zoomOffset"] == -1
+    # At map zoom 0 Leaflet must not request tiles of zoom -1.
+    assert layer.options["minNativeZoom"] == 1
+
+
+@pytest.mark.parametrize("option", [{"tile_size": 256}, {"zoomOffset": 0}])
+def test_tile_layer_tile_size_overrides_provider(option):
+    # One option of the user with the other of the provider would misplace the tiles.
+    layer = folium.TileLayer("MapBox", api_key="my-token", **option)
+    grid = {"tileSize", "tile_size", "zoomOffset", "zoom_offset", "minNativeZoom"}
+    assert grid & set(layer.options) == set(option)
