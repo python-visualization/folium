@@ -48,6 +48,16 @@ def test_tile_layer_zero_zoom_overrides_provider_defaults():
     assert layer.options["max_native_zoom"] == 0
 
 
+def test_tile_layer_max_zoom_above_provider():
+    # OpenStreetMap has no tiles above zoom 19, so Leaflet must scale those up.
+    layer = folium.TileLayer("OpenStreetMap", max_zoom=22)
+    assert layer.options["max_zoom"] == 22
+    assert layer.options["max_native_zoom"] == 19
+
+    layer = folium.TileLayer("OpenStreetMap", max_zoom=22, max_native_zoom=21)
+    assert layer.options["max_native_zoom"] == 21
+
+
 def test_tile_layer_zero_native_zoom():
     layer = folium.TileLayer(
         tiles="https://example.com/{z}/{x}/{y}.png", attr="Example", max_native_zoom=0

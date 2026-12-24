@@ -165,8 +165,11 @@ class TileLayer(Layer):
             attr = attr if attr else tiles.html_attribution  # type: ignore
             if min_zoom is None:
                 min_zoom = tiles.get("min_zoom")
+            provider_max_zoom = tiles.get("max_zoom")
             if max_zoom is None:
-                max_zoom = tiles.get("max_zoom")
+                max_zoom = provider_max_zoom
+            elif max_native_zoom is None and provider_max_zoom is not None:
+                max_native_zoom = min(max_zoom, provider_max_zoom)
             subdomains = tiles.get("subdomains", subdomains)
             given = {camelize(key) for key in kwargs}
             if "tileSize" in tiles and not given & {"tileSize", "zoomOffset"}:
