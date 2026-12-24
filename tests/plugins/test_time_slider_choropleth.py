@@ -242,3 +242,16 @@ def test_stroke_dash_array(kwargs, expected):
     rendered = plugin._template.module.script(plugin)
 
     assert f".attr('stroke-dasharray', {expected})" in rendered
+
+
+def test_bounds():
+    data = {
+        "type": "Feature",
+        "id": "a",
+        "properties": {},
+        "geometry": {"type": "LineString", "coordinates": [[10, 50], [12, 52]]},
+    }
+    m = folium.Map()
+    TimeSliderChoropleth(data, {"a": {"100": {}}}).add_to(m)
+
+    assert m.get_bounds() == [[50, 10], [52, 12]]
