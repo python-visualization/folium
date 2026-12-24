@@ -962,3 +962,20 @@ def test_geojson_from_geodataframe_with_dates():
     m = Map()
     geojson.add_to(m)
     assert "2020-01-02T03:04:05" in m.get_root().render()
+
+
+def test_vegalite_step_size():
+    spec = {
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "width": {"step": 20},
+        "height": {"step": 30, "for": "position"},
+        "mark": "bar",
+    }
+    chart = folium.VegaLite(spec)
+
+    # The same as for a chart without a size.
+    assert chart.width == (100.0, "%")
+    assert chart.height == (100.0, "%")
+    assert chart.data["width"] == {"step": 20}
+
+    assert folium.VegaLite(spec, width=300).width == (300.0, "px")
