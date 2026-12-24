@@ -50,24 +50,34 @@ class JSCSSMixin(MacroElement):
 
     def add_css_link(self, name: str, url: str) -> None:
         """Add or update css resource link."""
-        self._add_link(name, url, self.default_css)
+        self._add_link(name, url, "default_css")
 
     def add_js_link(self, name: str, url: str) -> None:
         """Add or update JS resource link."""
-        self._add_link(name, url, self.default_js)
+        self._add_link(name, url, "default_js")
 
-    def _add_link(self, name: str, url: str, default_list: list[tuple[str, str]]):
-        """Modify a css or js link.
+    def _add_link(
+        self,
+        name: str,
+        url: str,
+        attr: Literal["default_js", "default_css"],
+    ) -> None:
+        """Modify a css or js link on this instance only.
+
+        ``default_js`` and ``default_css`` are class-level lists shared by every
+        instance, so the list is copied and set on the instance instead of being
+        changed in place.
 
         If `name` does not exist, the link will be appended
         """
-
-        for i, pair in enumerate(default_list):
+        links = list(getattr(self, attr))
+        for i, pair in enumerate(links):
             if pair[0] == name:
-                default_list[i] = (name, url)
+                links[i] = (name, url)
                 break
         else:
-            default_list.append((name, url))
+            links.append((name, url))
+        setattr(self, attr, links)
 
 
 class EventHandler(MacroElement):
