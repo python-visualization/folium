@@ -98,6 +98,8 @@ def test_dual_map_event_handlers(element):
     assert len(set(handlers)) == 2
     for handler in handlers:
         assert out.count(f"function {handler}(") == 1
+
+
 def test_dual_map_plugin_uses_layer_on_same_map():
     """A plugin for another element uses the copy of it on the second map."""
     m = folium.plugins.DualMap((0, 0), tiles=None)
