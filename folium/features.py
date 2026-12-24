@@ -663,6 +663,8 @@ class GeoJson(Layer):
                 onEachFeature: {{ this.get_name() }}_onEachFeature,
             {% if this.style %}
                 style: {{ this.get_name() }}_styler,
+            {%- else %}
+                style: function(feature) {return (feature.properties || {}).style;},
             {%- endif %}
             {%- if this.marker %}
                 pointToLayer: {{ this.get_name() }}_pointToLayer,

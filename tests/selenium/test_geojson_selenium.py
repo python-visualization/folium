@@ -103,6 +103,38 @@ def test_geojson_null_properties(driver):
     assert driver.find_elements(By.CSS_SELECTOR, ".leaflet-marker-icon")
 
 
+def test_geojson_highlight_restores_feature_style(driver):
+    """A style in the feature properties comes back after hovering."""
+    data = {
+        "type": "Feature",
+        "properties": {"style": {"color": "red", "weight": 2}},
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]],
+        },
+    }
+    m = folium.Map((5, 5), zoom_start=4, tiles=None)
+    folium.GeoJson(
+        data, highlight_function=lambda f: {"color": "yellow", "weight": 6}
+    ).add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        path = driver.wait_until("path.leaflet-interactive")
+        styles = [(path.get_attribute("stroke"), path.get_attribute("stroke-width"))]
+        for event in ["mouseover", "mouseout"]:
+            driver.execute_script(
+                "arguments[0].dispatchEvent(new MouseEvent(arguments[1], {bubbles: true}))",
+                path,
+                event,
+            )
+            styles.append(
+                (path.get_attribute("stroke"), path.get_attribute("stroke-width"))
+            )
+        driver.verify_js_logs()
+    assert styles == [("red", "2"), ("yellow", "6"), ("red", "2")]
+
+
 def test_geojson_on_each_feature(driver):
     """The on_each_feature callback must run without Javascript errors.
 
