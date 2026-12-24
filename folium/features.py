@@ -15,6 +15,7 @@ import numpy as np
 import requests
 from branca.colormap import ColorMap, LinearColormap, StepColormap
 from branca.element import (
+    CssLink,
     Div,
     Element,
     Figure,
@@ -39,6 +40,7 @@ from folium.utilities import (
     TypePosition,
     _parse_size,
     escape_backticks,
+    get_and_assert_figure_root,
     get_bounds,
     get_obj_in_upper_tree,
     image_to_url,
@@ -587,8 +589,12 @@ class GeoJson(Layer):
             var opts = {{ this.marker.options | tojavascript }};
             {% if this.marker._name == 'Marker' and this.marker.icon %}
             const iconOptions = {{ this.marker.icon.options | tojavascript }}
+            {%- if this.marker.icon._name == "BeautifyIcon" %}
+            opts.icon = new L.BeautifyIcon.Icon(iconOptions)
+            {%- else %}
             const iconRootAlias = L{%- if this.marker.icon._name == "Icon" %}.AwesomeMarkers{%- endif %}
             opts.icon = new iconRootAlias.{{ this.marker.icon._name }}(iconOptions)
+            {%- endif %}
             {% endif %}
             {%- if this.style_function %}
             let style = {{ this.get_name()}}_styler(feature)
@@ -897,7 +903,25 @@ class GeoJson(Layer):
                 self.style_map = mapper.get_style_map(self.style_function)
             if self.highlight:
                 self.highlight_map = mapper.get_highlight_map(self.highlight_function)
+        if self.marker and self.marker.icon:
+            self._add_icon_resources(self.marker.icon)
         super().render()
+
+    def _add_icon_resources(self, icon: "Icon | DivIcon") -> None:
+        """Add the links and styles that the icon of the marker needs.
+
+        The icon is created in Javascript for each feature, so unlike the icon
+        of a regular marker it is not rendered as an element.
+        """
+        figure = get_and_assert_figure_root(self)
+        if isinstance(icon, JSCSSMixin):
+            for name, url in icon.default_js:
+                figure.header.add_child(JavascriptLink(url), name=name)
+            for name, url in icon.default_css:
+                figure.header.add_child(CssLink(url), name=name)
+        header = getattr(icon._template.module, "header", None)
+        if header is not None:
+            figure.header.add_child(Element(header(icon, {})), name=icon.get_name())
 
 
 TypeStyleMapping: TypeAlias = dict[str, str | list[str | int | float]]
