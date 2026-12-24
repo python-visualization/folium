@@ -293,15 +293,19 @@ class VegaLite(MacroElement):
         self.json = _to_escaped_json(self.data)
 
         # Size Parameters.
-        self.width = _parse_size(
-            self.data.get("width", "100%") if width is None else width
-        )
+        self.width = _parse_size(self._spec_size("width") if width is None else width)
         self.height = _parse_size(
-            self.data.get("height", "100%") if height is None else height
+            self._spec_size("height") if height is None else height
         )
         self.left = _parse_size(left)
         self.top = _parse_size(top)
         self.position = position
+
+    def _spec_size(self, key: str) -> Any:
+        """Return the `width` or `height` of the chart as a size for the div."""
+        size = self.data.get(key, "100%")
+        # With a step size, such as {"step": 20}, Vega-Lite computes the total.
+        return "100%" if isinstance(size, dict) else size
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         """Renders the HTML representation of the element."""
