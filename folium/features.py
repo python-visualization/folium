@@ -1002,7 +1002,7 @@ class GeoJsonStyleMapper:
     @staticmethod
     def _to_key(d: dict) -> str:
         """Convert dict to str and enable Jinja2 template syntax."""
-        as_str = json.dumps(d, sort_keys=True)
+        as_str = json.dumps(d, sort_keys=True, default=_json_default)
         return as_str.replace('"{{', "{{").replace('}}"', "}}")
 
     @staticmethod

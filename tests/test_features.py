@@ -10,6 +10,7 @@ import json
 import os
 import warnings
 
+import numpy as np
 import pytest
 from branca.element import Element
 
@@ -779,6 +780,31 @@ def test_geojson_style_float_feature_ids():
     assert "case 1.5:" in rendered
     # The original ids are kept.
     assert [f["id"] for f in geojson.data["features"]] == [1.5, 2.5, 3.5]
+
+
+def test_geojson_style_numpy_values():
+    """Style values taken from a dataframe or array are often numpy scalars."""
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": feature_id,
+                "properties": {},
+                "geometry": {"type": "Point", "coordinates": [0, 0]},
+            }
+            for feature_id in ("a", "b", "c")
+        ],
+    }
+    m = Map()
+    geojson = GeoJson(
+        data,
+        style_function=lambda f: {"weight": np.int64(5 if f["id"] == "a" else 2)},
+        highlight_function=lambda f: {"fillOpacity": np.float32(0.5)},
+    ).add_to(m)
+    m.get_root().render()
+    assert geojson.style_map == {'{"weight": 5}': ["a"], "default": '{"weight": 2}'}
+    assert geojson.highlight_map == {"default": '{"fillOpacity": 0.5}'}
 
 
 def test_geojson_event_handler():
