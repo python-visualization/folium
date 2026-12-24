@@ -15,6 +15,7 @@ import numpy as np
 import requests
 from branca.colormap import ColorMap, LinearColormap, StepColormap
 from branca.element import (
+    CssLink,
     Div,
     Element,
     Figure,
@@ -39,6 +40,7 @@ from folium.utilities import (
     TypePosition,
     _parse_size,
     escape_backticks,
+    get_and_assert_figure_root,
     get_bounds,
     get_obj_in_upper_tree,
     image_to_url,
@@ -587,8 +589,12 @@ class GeoJson(Layer):
             var opts = {{ this.marker.options | tojavascript }};
             {% if this.marker._name == 'Marker' and this.marker.icon %}
             const iconOptions = {{ this.marker.icon.options | tojavascript }}
+            {%- if this.marker.icon._name == "BeautifyIcon" %}
+            opts.icon = new L.BeautifyIcon.Icon(iconOptions)
+            {%- else %}
             const iconRootAlias = L{%- if this.marker.icon._name == "Icon" %}.AwesomeMarkers{%- endif %}
             opts.icon = new iconRootAlias.{{ this.marker.icon._name }}(iconOptions)
+            {%- endif %}
             {% endif %}
             {%- if this.style_function %}
             let style = {{ this.get_name()}}_styler(feature)
@@ -897,7 +903,25 @@ class GeoJson(Layer):
                 self.style_map = mapper.get_style_map(self.style_function)
             if self.highlight:
                 self.highlight_map = mapper.get_highlight_map(self.highlight_function)
+        if self.marker and self.marker.icon:
+            self._add_icon_resources(self.marker.icon)
         super().render()
+
+    def _add_icon_resources(self, icon: "Icon | DivIcon") -> None:
+        """Add the links and styles that the icon of the marker needs.
+
+        The icon is created in Javascript for each feature, so unlike the icon
+        of a regular marker it is not rendered as an element.
+        """
+        figure = get_and_assert_figure_root(self)
+        if isinstance(icon, JSCSSMixin):
+            for name, url in icon.default_js:
+                figure.header.add_child(JavascriptLink(url), name=name)
+            for name, url in icon.default_css:
+                figure.header.add_child(CssLink(url), name=name)
+        header = getattr(icon._template.module, "header", None)
+        if header is not None:
+            figure.header.add_child(Element(header(icon, {})), name=icon.get_name())
 
 
 TypeStyleMapping: TypeAlias = dict[str, str | list[str | int | float]]
@@ -1183,30 +1207,28 @@ class TopoJson(JSCSSMixin, Layer):
         if not self.embed:
             raise ValueError("Cannot compute bounds of non-embedded TopoJSON.")
 
+        # The transform is optional. Only with a transform are the positions in
+        # an arc relative to the previous one, otherwise they are coordinates.
+        is_quantized = "transform" in self.data
+        transform: dict[str, Any] = self.data.get(
+            "transform", {"scale": [1, 1], "translate": [0, 0]}
+        )
+        scale, translate = transform["scale"], transform["translate"]
+
         xmin, xmax, ymin, ymax = None, None, None, None
 
         for arc in self.data["arcs"]:
             x, y = 0, 0
             for dx, dy in arc:
-                x += dx
-                y += dy
+                x = x + dx if is_quantized else dx
+                y = y + dy if is_quantized else dy
                 xmin = none_min(x, xmin)
                 xmax = none_max(x, xmax)
                 ymin = none_min(y, ymin)
                 ymax = none_max(y, ymax)
         return [
-            [
-                self.data["transform"]["translate"][1]
-                + self.data["transform"]["scale"][1] * ymin,  # noqa
-                self.data["transform"]["translate"][0]
-                + self.data["transform"]["scale"][0] * xmin,  # noqa
-            ],
-            [
-                self.data["transform"]["translate"][1]
-                + self.data["transform"]["scale"][1] * ymax,  # noqa
-                self.data["transform"]["translate"][0]
-                + self.data["transform"]["scale"][0] * xmax,  # noqa
-            ],
+            [translate[1] + scale[1] * ymin, translate[0] + scale[0] * xmin],
+            [translate[1] + scale[1] * ymax, translate[0] + scale[0] * xmax],
         ]
 
 
@@ -1303,7 +1325,7 @@ class GeoJsonDetail(MacroElement):
             # A single Feature.
             return [data]
         # A bare geometry has no properties.
-        return []
+        return [{"type": "Feature", "properties": None, "geometry": data}]
 
     def warn_for_geometry_collections(self) -> None:
         """Checks for GeoJson GeometryCollection features to warn user about incompatibility."""
@@ -1327,19 +1349,25 @@ class GeoJsonDetail(MacroElement):
         figure = self.get_root()
         if isinstance(self._parent, GeoJson):
             features = self._geojson_features()
-            keys = tuple(
-                (features[0].get("properties") or {}).keys() if features else []
-            )
             self.warn_for_geometry_collections()
         elif isinstance(self._parent, TopoJson):
-            keys = tuple(self._parent._get_geometries()[0]["properties"].keys())
+            features = self._parent._get_geometries()
         else:
             raise TypeError(
                 f"You cannot add a {self._name} to anything other than a "
                 "GeoJson or TopoJson object."
             )
-        keys = tuple(x for x in keys if x not in ("style", "highlight"))
-        for value in self.fields:
+        # Each feature can have different properties.
+        keys = tuple(
+            dict.fromkeys(
+                key
+                for feature in features
+                for key in (feature.get("properties") or {})
+                if key not in ("style", "highlight")
+            )
+        )
+        # Without features, e.g. in an empty API response, no field is wrong.
+        for value in self.fields if features else ():
             assert (
                 value in keys
             ), f"The field {value} is not available in the data. Choose from: {keys}."

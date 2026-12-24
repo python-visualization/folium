@@ -16,6 +16,7 @@ from branca.element import Element
 import folium
 from folium import Choropleth, ClickForMarker, GeoJson, Map, Popup
 from folium.elements import EventHandler
+from folium.plugins import BeautifyIcon
 from folium.utilities import JsCode
 
 
@@ -169,6 +170,35 @@ def test_topojson_from_str(as_filename):
     assert topojson.get_bounds() is not None
 
 
+def test_topojson_get_bounds_without_transform():
+    """The arcs hold coordinates, not offsets, if there is no transform."""
+    square = [[4.0, 50.0], [4.0, 51.0], [5.0, 51.0], [5.0, 50.0], [4.0, 50.0]]
+    topology = {
+        "type": "Topology",
+        "objects": {"shape": {"type": "Polygon", "arcs": [[0]]}},
+        "arcs": [square],
+    }
+    map_ = folium.Map()
+    topojson = folium.TopoJson(topology, "objects.shape").add_to(map_)
+
+    assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+    assert map_.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+
+
+def test_topojson_get_bounds_with_transform():
+    """The arcs hold scaled offsets if there is a transform."""
+    topology = {
+        "type": "Topology",
+        "objects": {"shape": {"type": "Polygon", "arcs": [[0]]}},
+        "arcs": [[[0, 0], [0, 10], [10, 0], [0, -10], [-10, 0]]],
+        "transform": {"scale": [0.1, 0.1], "translate": [4, 50]},
+    }
+
+    topojson = folium.TopoJson(topology, "objects.shape")
+
+    assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+
+
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
 @pytest.mark.parametrize(
     "properties, fields",
@@ -200,6 +230,44 @@ def test_geojson_geometry_detail_unknown_field(detail_type):
 
     with pytest.raises(AssertionError, match="The field name is not available"):
         map_.get_root().render()
+
+
+def _layer_with_points(layer_type, properties):
+    if layer_type is folium.TopoJson:
+        points = [{"type": "Point", "coordinates": [0, 0]} for _ in properties]
+        geometries = [{**p, "properties": q} for p, q in zip(points, properties)]
+        collection = {"type": "GeometryCollection", "geometries": geometries}
+        topology = {"type": "Topology", "objects": {"points": collection}, "arcs": []}
+        return folium.TopoJson(topology, "objects.points")
+    point = {"type": "Point", "coordinates": [0, 0]}
+    features = [
+        {"type": "Feature", "geometry": point, "properties": p} for p in properties
+    ]
+    return folium.GeoJson({"type": "FeatureCollection", "features": features})
+
+
+@pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
+@pytest.mark.parametrize("layer_type", [folium.GeoJson, folium.TopoJson])
+def test_detail_fields_of_later_features(layer_type, detail_type):
+    """A field can be missing in the first feature."""
+    map_ = folium.Map()
+    layer = _layer_with_points(layer_type, [{"id": 1}, {"id": 2, "name": "B"}])
+    detail_type(fields=["name"]).add_to(layer.add_to(map_))
+    assert 'let fields = ["name"];' in map_.get_root().render()
+
+    detail_type(fields=["nme"]).add_to(layer)
+    with pytest.raises(AssertionError, match=r"Choose from: \('id', 'name'\)"):
+        map_.get_root().render()
+
+
+@pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
+@pytest.mark.parametrize("layer_type", [folium.GeoJson, folium.TopoJson])
+def test_detail_fields_without_features(layer_type, detail_type):
+    """An empty collection, e.g. an empty API response, is a valid layer."""
+    map_ = folium.Map()
+    layer = _layer_with_points(layer_type, []).add_to(map_)
+    detail_type(fields=["name"]).add_to(layer)
+    assert 'let fields = ["name"];' in map_.get_root().render()
 
 
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
@@ -447,6 +515,28 @@ def test_geojson_marker():
         folium.GeoJson(
             os.path.join(rootpath, "subwaystations.geojson"), marker=ClickForMarker()
         ).add_to(m)
+
+
+def _render_geojson_with_icon(icon):
+    data = {"type": "Point", "coordinates": [0, 0]}
+    m = folium.Map()
+    folium.GeoJson(data, marker=folium.Marker(icon=icon)).add_to(m)
+    return m.get_root().render()
+
+
+def test_geojson_marker_with_hex_color_icon():
+    """The style that colors the pin is added, like for a regular marker."""
+    html = _render_geojson_with_icon(folium.Icon(color="#00A6A6"))
+    assert '"markerColor": "00A6A6"' in html
+    assert ".awesome-marker-icon-00A6A6::before {" in html
+
+
+def test_geojson_marker_with_beautify_icon():
+    """The plugin is loaded and its icon class is used."""
+    html = _render_geojson_with_icon(BeautifyIcon(icon="plane"))
+    assert "new L.BeautifyIcon.Icon(iconOptions)" in html
+    for _, url in BeautifyIcon.default_js + BeautifyIcon.default_css:
+        assert url in html
 
 
 def test_geojson_find_identifier():

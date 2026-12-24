@@ -3,6 +3,8 @@ Test HeatMapWithTime
 ------------
 """
 
+from collections import defaultdict
+
 import numpy as np
 import pytest
 
@@ -153,3 +155,19 @@ def test_heat_map_with_time_pane(pane):
     assert hm.pane == pane
     assert f'{{pane: "{pane}",heatmapOptions:' in out
     assert "new PanedHeatmapOverlay(heatmapCfg,options.pane)" in out
+
+
+@pytest.mark.parametrize(
+    "gradient",
+    [
+        {0.4: "blue", 1.0: "red"},
+        defaultdict(dict, {0.4: "blue", 1.0: "red"}),
+        dict(zip(np.array([0.4, 1.0]), ["blue", "red"])),
+    ],
+    ids=["dict", "defaultdict", "numpy keys"],
+)
+def test_heat_map_with_time_gradient(gradient):
+    m = folium.Map()
+    plugins.HeatMapWithTime([[[48.0, 5.0]]], gradient=gradient).add_to(m)
+    out = normalize(m._parent.render())
+    assert 'gradient: {0.4: "blue",1.0: "red",}' in out

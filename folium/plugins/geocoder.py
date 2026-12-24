@@ -48,7 +48,9 @@ class Geocoder(JSCSSMixin, MacroElement):
             L.Control.geocoder(
                 geocoderOpts_{{ this.get_name() }}
             ).on('markgeocode', function(e) {
-                var zoom = geocoderOpts_{{ this.get_name() }}['zoom'] || {{ this._parent.get_name() }}.getZoom();
+                var zoom = geocoderOpts_{{ this.get_name() }}['zoom'] != null
+                    ? geocoderOpts_{{ this.get_name() }}['zoom']
+                    : {{ this._parent.get_name() }}.getZoom();
                 {{ this._parent.get_name() }}.setView(e.geocode.center, zoom);
             }).addTo({{ this._parent.get_name() }});
 

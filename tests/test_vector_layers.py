@@ -6,8 +6,11 @@ Test Vector Layers
 
 import json
 
+import pytest
+
 from folium import Map
-from folium.utilities import get_bounds, normalize
+from folium.template import tojavascript
+from folium.utilities import JsCode, get_bounds, normalize
 from folium.vector_layers import (
     Circle,
     CircleMarker,
@@ -57,22 +60,7 @@ def test_circle():
     expected_rendered = f"""
     var {circle.get_name()} = L.circle(
     {location},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "black",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": true,
-    "fillColor": "black",
-    "fillOpacity": 0.6,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "opacity": 1,
-    "radius": {radius},
-    "stroke": true,
-    "weight": 2
-    }}
+    {tojavascript(circle.options)}
     )
     .addTo({m.get_name()});
     """  # noqa
@@ -125,22 +113,7 @@ def test_circle_marker():
     expected_rendered = f"""
     var {circle_marker.get_name()} = L.circleMarker(
     {location},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "black",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": true,
-    "fillColor": "black",
-    "fillOpacity": 0.6,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "opacity": 1,
-    "radius": {radius},
-    "stroke": true,
-    "weight": 2
-    }}
+    {tojavascript(circle_marker.options)}
     )
     .addTo({m.get_name()});
     """  # noqa
@@ -190,23 +163,7 @@ def test_rectangle():
     expected_rendered = f"""
     var {rectangle.get_name()} = L.rectangle(
     {location},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "black",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": true,
-    "fillColor": "black",
-    "fillOpacity": 0.6,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "noClip": false,
-    "opacity": 1,
-    "smoothFactor": 1.0,
-    "stroke": true,
-    "weight": 2
-    }}
+    {tojavascript(rectangle.options)}
     )
     .addTo({m.get_name()});
     """
@@ -255,23 +212,7 @@ def test_polygon_marker():
     expected_rendered = f"""
     var {polygon.get_name()} = L.polygon(
     {locations},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "#3388ff",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": false,
-    "fillColor": "#3388ff",
-    "fillOpacity": 0.2,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "noClip": false,
-    "opacity": 1.0,
-    "smoothFactor": 1.0,
-    "stroke": true,
-    "weight": 3
-    }}
+    {tojavascript(polygon.options)}
     )
     .addTo({m.get_name()});
     """
@@ -311,23 +252,7 @@ def test_polyline():
     expected_rendered = f"""
     var {polyline.get_name()} = L.polyline(
     {locations},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "#3388ff",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": false,
-    "fillColor": "#3388ff",
-    "fillOpacity": 0.2,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "noClip": false,
-    "opacity": 1.0,
-    "smoothFactor": 1.0,
-    "stroke": true,
-    "weight": 3
-    }}
+    {tojavascript(polyline.options)}
     )
     .addTo({m.get_name()});
     """
@@ -372,23 +297,7 @@ def test_mulyipolyline():
     expected_rendered = f"""
     var {multipolyline.get_name()} = L.polyline(
     {locations},
-    {{
-    "bubblingMouseEvents": true,
-    "color": "#3388ff",
-    "dashArray": null,
-    "dashOffset": null,
-    "fill": false,
-    "fillColor": "#3388ff",
-    "fillOpacity": 0.2,
-    "fillRule": "evenodd",
-    "lineCap": "round",
-    "lineJoin": "round",
-    "noClip": false,
-    "opacity": 1.0,
-    "smoothFactor": 1.0,
-    "stroke": true,
-    "weight": 3
-    }}
+    {tojavascript(multipolyline.options)}
     )
     .addTo({m.get_name()});
     """
@@ -432,6 +341,24 @@ def test_circle_marker_forwards_interactive():
     marker.add_to(m)
     rendered = normalize(m._parent.render())
     assert '"interactive": false' in rendered
+
+
+@pytest.mark.parametrize(
+    "layer_class, location",
+    [
+        (PolyLine, [[0, 0], [1, 1]]),
+        (Polygon, [[0, 0], [1, 1], [0, 1]]),
+        (Rectangle, [[0, 0], [1, 1]]),
+        (Circle, [0, 0]),
+        (CircleMarker, [0, 0]),
+    ],
+)
+def test_jscode_options(layer_class, location):
+    m = Map()
+    renderer = JsCode("L.canvas({padding: 1})")
+    layer_class(location, renderer=renderer).add_to(m)
+    rendered = normalize(m.get_root().render())
+    assert '"renderer": L.canvas({padding: 1}),' in rendered
 
 
 def test_zero_radius_is_kept():
