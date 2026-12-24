@@ -390,8 +390,10 @@ def deep_copy(
     """Return a recursive deep-copy of item where each copy has a new ID.
 
     Attributes that refer to an element in `copies`, which maps originals to
-    their copies, are changed to refer to the copy. Pass the same dictionary
-    when copying items that refer to each other, such as a plugin and its layer.
+    their copies, are changed to refer to the copy. This includes elements in
+    lists and dictionaries, and in the parameters of a JsCode object. Pass the
+    same dictionary when copying items that refer to each other, such as a
+    plugin and its layer.
     """
     if copies is None:
         copies = {}
@@ -406,9 +408,29 @@ def deep_copy(
             children_new[subitem.get_name()] = subitem
         item._children = children_new
     for key, value in vars(item).items():
-        if isinstance(value, Element) and value in copies:
-            setattr(item, key, copies[value])
+        setattr(item, key, _refer_to_copies(value, copies))
     return item
+
+
+def _refer_to_copies(value: Any, copies: dict[Element, Element]) -> Any:
+    """Return value with the elements in it replaced by their copies.
+
+    A value that has no copied elements in it is returned as is.
+    """
+    if isinstance(value, Element):
+        return copies.get(value, value)
+    if isinstance(value, JsCode):
+        params = _refer_to_copies(value.params, copies)
+        return value if params is value.params else JsCode(value._template, **params)
+    if type(value) is dict:
+        new_dict = {k: _refer_to_copies(v, copies) for k, v in value.items()}
+        changed = any(new_dict[k] is not v for k, v in value.items())
+        return new_dict if changed else value
+    if type(value) in (list, tuple):
+        new_list = [_refer_to_copies(v, copies) for v in value]
+        changed = any(new is not v for new, v in zip(new_list, value))
+        return type(value)(new_list) if changed else value
+    return value
 
 
 def get_obj_in_upper_tree(element: Element, cls: type) -> Element:

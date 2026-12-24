@@ -9,8 +9,9 @@ import pytest
 
 import folium
 import folium.plugins
+from folium.elements import EventHandler
 from folium.template import Template
-from folium.utilities import normalize
+from folium.utilities import JsCode, normalize
 
 
 def test_dual_map():
@@ -116,3 +117,87 @@ def test_dual_map_plugin_uses_layer_on_same_map():
             is children[folium.plugins.MarkerCluster]
         )
         assert children[folium.plugins.Search].layer is children[folium.FeatureGroup]
+
+
+def get_scripts(m):
+    """Render a dual map and return the script of each of the two maps."""
+    m.get_root().render()
+    scripts = []
+    for side in (m.m1, m.m2):
+        script = "".join(
+            child._template.module.script(child, {})
+            for child in side._children.values()
+        )
+        scripts.append(normalize(script))
+    return scripts
+
+
+def test_dual_map_grouped_layer_control():
+    """Each control uses the layers of its own map."""
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    folium.TileLayer("OpenStreetMap", name="base").add_to(m)
+    folium.FeatureGroup(name="shown").add_to(m)
+    folium.FeatureGroup(name="hidden", show=False).add_to(m)
+    base, shown, hidden = m.m1._children.values()
+    folium.plugins.GroupedLayerControl(
+        {"group": [shown, hidden]}, base_layers=[base]
+    ).add_to(m)
+
+    scripts = get_scripts(m)
+    for side, script in zip((m.m1, m.m2), scripts):
+        base, shown, hidden, _ = side._children.values()
+        expected = f"""
+            L.control.groupedLayers(
+                {{
+                    "base" : {base.get_name()},
+                }},
+                {{
+                    "group" : {{
+                        "shown" : {shown.get_name()},
+                        "hidden" : {hidden.get_name()},
+                    }},
+                }},
+                {{"exclusiveGroups": ["group",],}},
+            ).addTo({side.get_name()});
+            {hidden.get_name()}.remove();
+        """
+        assert normalize(expected) in script
+
+
+def test_dual_map_tree_layer_control():
+    """Each control uses the layers of its own map, also deep in the tree."""
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    group = folium.FeatureGroup().add_to(m)
+    marker = folium.Marker((0, 0)).add_to(group)
+    tree = {
+        "label": "all",
+        "children": [
+            {"label": "group", "layer": group},
+            {"label": "more", "children": [{"label": "marker", "layer": marker}]},
+        ],
+    }
+    folium.plugins.TreeLayerControl(overlay_tree=tree).add_to(m)
+
+    scripts = get_scripts(m)
+    for side, script in zip((m.m1, m.m2), scripts):
+        group_copy = next(iter(side._children.values()))
+        marker_copy = next(iter(group_copy._children.values()))
+        assert f'"label": "group","layer": {group_copy.get_name()}' in script
+        assert f'"label": "marker","layer": {marker_copy.get_name()}' in script
+    # The tree that was passed in is left alone.
+    assert tree["children"][0]["layer"] is group
+
+
+def test_dual_map_js_code_parameters():
+    """An element in the parameters of a JsCode object is on the same map."""
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    group = folium.FeatureGroup().add_to(m)
+    marker = folium.Marker((0, 0)).add_to(m)
+    handler = JsCode("() => %(group)s.remove()", group=group)
+    marker.add_child(EventHandler("click", handler))
+    m.get_root().render()
+
+    for side in (m.m1, m.m2):
+        group_copy, marker_copy = side._children.values()
+        handler_copy = next(iter(marker_copy._children.values())).handler
+        assert handler_copy.js_code == f"() => {group_copy.get_name()}.remove()"

@@ -59,7 +59,7 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
                 {%- if this.base_layers %}
                 {
                     {%- for key, val in this.base_layers.items() %}
-                    {{ key|tojson }} : {{val}},
+                    {{ key|tojson }} : {{ val.get_name() }},
                     {%- endfor %}
                 },
                 {%- else %}
@@ -69,7 +69,7 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
                     {%- for group_name, overlays in this.grouped_overlays.items() %}
                     {{ group_name|tojson }} : {
                         {%- for overlaykey, val in overlays.items() %}
-                        {{ overlaykey|tojson }} : {{val}},
+                        {{ overlaykey|tojson }} : {{ val.get_name() }},
                         {%- endfor %}
                     },
                     {%- endfor %}
@@ -78,16 +78,16 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
             ).addTo({{this._parent.get_name()}});
 
             {%- for val in this.layers_untoggle %}
-            {{ val }}.remove();
+            {{ val.get_name() }}.remove();
             {%- endfor %}
 
         {% endmacro %}
         """)
 
     options: dict[str, Any]
-    base_layers: dict[str, str]
-    layers_untoggle: set[str]
-    grouped_overlays: dict[str, dict[str, str]]
+    base_layers: dict[str, Layer]
+    layers_untoggle: list[Layer]
+    grouped_overlays: dict[str, dict[str, Layer]]
 
     def __init__(
         self,
@@ -106,18 +106,16 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
             self.options["groupCheckboxes"] = group_checkboxes
         self.base_layers = {}
         for element in base_layers or []:
-            self.base_layers[element.layer_name] = element.get_name()
+            self.base_layers[element.layer_name] = element
             element.control = False
-        self.layers_untoggle = set()
+        self.layers_untoggle = []
         self.grouped_overlays = {}
         for group_name, sublist in groups.items():
             self.grouped_overlays[group_name] = {}
             for element in sublist:
-                self.grouped_overlays[group_name][
-                    element.layer_name
-                ] = element.get_name()
+                self.grouped_overlays[group_name][element.layer_name] = element
                 if not element.show:
-                    self.layers_untoggle.add(element.get_name())
+                    self.layers_untoggle.append(element)
                 # make sure the elements used in GroupedLayerControl
                 # don't show up in the regular LayerControl.
                 element.control = False
@@ -125,4 +123,4 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
                 # only enable the radio button of the first layer that should be shown
                 shown = [element for element in sublist if element.show]
                 for element in shown[1:]:
-                    self.layers_untoggle.add(element.get_name())
+                    self.layers_untoggle.append(element)
