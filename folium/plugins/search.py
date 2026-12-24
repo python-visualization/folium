@@ -176,27 +176,17 @@ class Search(JSCSSMixin, MacroElement):
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         if isinstance(self.layer, GeoJson):
             features = self.layer.data.get("features", [self.layer.data])
-            # GeoJSON allows null properties, so skip features without them.
-            properties: dict[str, Any] = next(
-                (
-                    feature["properties"]
-                    for feature in features
-                    if feature.get("properties") is not None
-                ),
-                {},
-            )
-            keys = tuple(properties.keys())
         elif isinstance(self.layer, TopoJson):
-            # A TopoJSON collection can have different properties on each geometry.
-            keys = tuple(
-                dict.fromkeys(
-                    key
-                    for geometry in self.layer._get_geometries()
-                    for key in (geometry.get("properties") or {})
-                )
-            )
+            features = self.layer._get_geometries()
         else:
-            keys = None
-        self.test_params(keys=keys)
+            features = []
+        # Each feature can have different properties, or null instead of them.
+        keys = tuple(
+            dict.fromkeys(
+                key for feature in features for key in (feature.get("properties") or {})
+            )
+        )
+        # Without features, e.g. in an empty API response, no label is wrong.
+        self.test_params(keys=keys if features else None)
 
         super().render(**kwargs)

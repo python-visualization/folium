@@ -269,3 +269,14 @@ def test_feature_ids_with_css_metacharacters():
         assert.deepStrictEqual(selectors, ["New\\ York", "US\\.CA"]);
     """
     subprocess.run(["node"], input=variables + fill + check, text=True, check=True)
+def test_bounds():
+    data = {
+        "type": "Feature",
+        "id": "a",
+        "properties": {},
+        "geometry": {"type": "LineString", "coordinates": [[10, 50], [12, 52]]},
+    }
+    m = folium.Map()
+    TimeSliderChoropleth(data, {"a": {"100": {}}}).add_to(m)
+
+    assert m.get_bounds() == [[50, 10], [52, 12]]
