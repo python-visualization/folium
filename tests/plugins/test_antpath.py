@@ -52,3 +52,15 @@ def test_antpath():
     expected_rendered = tmpl.render(this=antpath)
     rendered = antpath._template.module.script(antpath)
     assert normalize(expected_rendered) == normalize(rendered)
+
+
+def test_antpath_camel_case_options():
+    # The names that the leaflet-ant-path documentation uses.
+    options = {
+        "pulseColor": "#000000",
+        "dashArray": [1, 2],
+        "hardwareAcceleration": True,
+    }
+    antpath = plugins.AntPath([[0, 0], [1, 1]], **options)
+
+    assert {key: antpath.options[key] for key in options} == options
