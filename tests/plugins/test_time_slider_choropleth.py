@@ -255,3 +255,30 @@ def test_bounds():
     TimeSliderChoropleth(data, {"a": {"100": {}}}).add_to(m)
 
     assert m.get_bounds() == [[50, 10], [52, 12]]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+@pytest.mark.parametrize("properties", [None, {}, {"style": {"color": "red"}}])
+def test_style_with_optional_properties(properties):
+    data = {
+        "type": "Feature",
+        "id": "a",
+        "properties": properties,
+        "geometry": {"type": "Point", "coordinates": [0, 0]},
+    }
+    plugin = TimeSliderChoropleth(data, {"a": {"100": {}}})
+    plugin.add_to(folium.Map())
+    script = plugin._template.module.script(plugin)
+    start = script.index(f"{plugin.get_name()}.setStyle(")
+    set_style = script[start : script.index("let onOverlayAdd")]
+
+    expected = (properties or {}).get("style")
+    check = f"""
+        const assert = require("assert");
+        const feature = {json.dumps(data)};
+        let style;
+        const {plugin.get_name()} = {{setStyle: (func) => {{ style = func(feature); }}}};
+        {set_style}
+        assert.deepStrictEqual(style || null, {json.dumps(expected)});
+    """
+    subprocess.run(["node"], input=check, text=True, check=True)

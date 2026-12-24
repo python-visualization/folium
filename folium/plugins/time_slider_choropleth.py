@@ -135,12 +135,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
             );
 
             {{ this.get_name() }}.setStyle(function(feature) {
-                if (feature.properties.style !== undefined){
-                    return feature.properties.style;
-                }
-                else{
-                    return "";
-                }
+                return (feature.properties || {}).style;
             });
 
             let onOverlayAdd = function(e) {
