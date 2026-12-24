@@ -1183,30 +1183,28 @@ class TopoJson(JSCSSMixin, Layer):
         if not self.embed:
             raise ValueError("Cannot compute bounds of non-embedded TopoJSON.")
 
+        # The transform is optional. Only with a transform are the positions in
+        # an arc relative to the previous one, otherwise they are coordinates.
+        is_quantized = "transform" in self.data
+        transform: dict[str, Any] = self.data.get(
+            "transform", {"scale": [1, 1], "translate": [0, 0]}
+        )
+        scale, translate = transform["scale"], transform["translate"]
+
         xmin, xmax, ymin, ymax = None, None, None, None
 
         for arc in self.data["arcs"]:
             x, y = 0, 0
             for dx, dy in arc:
-                x += dx
-                y += dy
+                x = x + dx if is_quantized else dx
+                y = y + dy if is_quantized else dy
                 xmin = none_min(x, xmin)
                 xmax = none_max(x, xmax)
                 ymin = none_min(y, ymin)
                 ymax = none_max(y, ymax)
         return [
-            [
-                self.data["transform"]["translate"][1]
-                + self.data["transform"]["scale"][1] * ymin,  # noqa
-                self.data["transform"]["translate"][0]
-                + self.data["transform"]["scale"][0] * xmin,  # noqa
-            ],
-            [
-                self.data["transform"]["translate"][1]
-                + self.data["transform"]["scale"][1] * ymax,  # noqa
-                self.data["transform"]["translate"][0]
-                + self.data["transform"]["scale"][0] * xmax,  # noqa
-            ],
+            [translate[1] + scale[1] * ymin, translate[0] + scale[0] * xmin],
+            [translate[1] + scale[1] * ymax, translate[0] + scale[0] * xmax],
         ]
 
 
