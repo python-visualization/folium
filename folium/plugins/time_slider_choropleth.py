@@ -4,6 +4,7 @@ from folium.elements import JSCSSMixin
 from folium.features import GeoJson
 from folium.map import Layer
 from folium.template import Template
+from folium.utilities import get_bounds
 
 
 class TimeSliderChoropleth(JSCSSMixin, Layer):
@@ -244,3 +245,11 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         if init_timestamp < 0:
             init_timestamp = len(timestamps) + init_timestamp
         self.init_timestamp = init_timestamp
+
+    def _get_self_bounds(self) -> list[list[float | None]]:
+        """
+        Computes the bounds of the object itself (not including its children)
+        in the form [[lat_min, lon_min], [lat_max, lon_max]].
+
+        """
+        return get_bounds(self.data, lonlat=True)
