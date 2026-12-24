@@ -269,6 +269,8 @@ def test_feature_ids_with_css_metacharacters():
         assert.deepStrictEqual(selectors, ["New\\ York", "US\\.CA"]);
     """
     subprocess.run(["node"], input=variables + fill + check, text=True, check=True)
+
+
 def test_bounds():
     data = {
         "type": "Feature",
