@@ -902,6 +902,27 @@ def test_choropleth_get_by_key():
     assert Choropleth._get_by_key(geojson_data, "geometry.coordinates.0.0") == [1, 2]
 
 
+def test_choropleth_key_on_numeric_property_name():
+    """Property names such as a year are keys of a dict, not list indices."""
+    geojson_data = {
+        "type": "Feature",
+        "properties": {"2020": "a", "codes": {"0": ["b", "c"]}},
+        "geometry": {"type": "Point", "coordinates": [1, 2]},
+    }
+    assert Choropleth._get_by_key(geojson_data, "properties.2020") == "a"
+    assert Choropleth._get_by_key(geojson_data, "properties.codes.0.1") == "c"
+
+    choropleth = Choropleth(
+        geojson_data,
+        data={"a": 1, "z": 2},
+        key_on="feature.properties.2020",
+        fill_color="YlGn",
+        nan_fill_color="black",
+    )
+    style = choropleth.geojson.style_function(geojson_data)
+    assert style["fillColor"] != "black"
+
+
 VEGA_SCRIPT_PAYLOAD = "</script><script>alert(1)</script>"
 
 
