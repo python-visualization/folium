@@ -1325,7 +1325,7 @@ class GeoJsonDetail(MacroElement):
             # A single Feature.
             return [data]
         # A bare geometry has no properties.
-        return []
+        return [{"type": "Feature", "properties": None, "geometry": data}]
 
     def warn_for_geometry_collections(self) -> None:
         """Checks for GeoJson GeometryCollection features to warn user about incompatibility."""
@@ -1349,19 +1349,25 @@ class GeoJsonDetail(MacroElement):
         figure = self.get_root()
         if isinstance(self._parent, GeoJson):
             features = self._geojson_features()
-            keys = tuple(
-                (features[0].get("properties") or {}).keys() if features else []
-            )
             self.warn_for_geometry_collections()
         elif isinstance(self._parent, TopoJson):
-            keys = tuple(self._parent._get_geometries()[0]["properties"].keys())
+            features = self._parent._get_geometries()
         else:
             raise TypeError(
                 f"You cannot add a {self._name} to anything other than a "
                 "GeoJson or TopoJson object."
             )
-        keys = tuple(x for x in keys if x not in ("style", "highlight"))
-        for value in self.fields:
+        # Each feature can have different properties.
+        keys = tuple(
+            dict.fromkeys(
+                key
+                for feature in features
+                for key in (feature.get("properties") or {})
+                if key not in ("style", "highlight")
+            )
+        )
+        # Without features, e.g. in an empty API response, no field is wrong.
+        for value in self.fields if features else ():
             assert (
                 value in keys
             ), f"The field {value} is not available in the data. Choose from: {keys}."

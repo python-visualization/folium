@@ -232,6 +232,44 @@ def test_geojson_geometry_detail_unknown_field(detail_type):
         map_.get_root().render()
 
 
+def _layer_with_points(layer_type, properties):
+    if layer_type is folium.TopoJson:
+        points = [{"type": "Point", "coordinates": [0, 0]} for _ in properties]
+        geometries = [{**p, "properties": q} for p, q in zip(points, properties)]
+        collection = {"type": "GeometryCollection", "geometries": geometries}
+        topology = {"type": "Topology", "objects": {"points": collection}, "arcs": []}
+        return folium.TopoJson(topology, "objects.points")
+    point = {"type": "Point", "coordinates": [0, 0]}
+    features = [
+        {"type": "Feature", "geometry": point, "properties": p} for p in properties
+    ]
+    return folium.GeoJson({"type": "FeatureCollection", "features": features})
+
+
+@pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
+@pytest.mark.parametrize("layer_type", [folium.GeoJson, folium.TopoJson])
+def test_detail_fields_of_later_features(layer_type, detail_type):
+    """A field can be missing in the first feature."""
+    map_ = folium.Map()
+    layer = _layer_with_points(layer_type, [{"id": 1}, {"id": 2, "name": "B"}])
+    detail_type(fields=["name"]).add_to(layer.add_to(map_))
+    assert 'let fields = ["name"];' in map_.get_root().render()
+
+    detail_type(fields=["nme"]).add_to(layer)
+    with pytest.raises(AssertionError, match=r"Choose from: \('id', 'name'\)"):
+        map_.get_root().render()
+
+
+@pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
+@pytest.mark.parametrize("layer_type", [folium.GeoJson, folium.TopoJson])
+def test_detail_fields_without_features(layer_type, detail_type):
+    """An empty collection, e.g. an empty API response, is a valid layer."""
+    map_ = folium.Map()
+    layer = _layer_with_points(layer_type, []).add_to(map_)
+    detail_type(fields=["name"]).add_to(layer)
+    assert 'let fields = ["name"];' in map_.get_root().render()
+
+
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
 def test_geojson_detail_escapes_html(detail_type):
     """Property values and aliases are escaped before innerHTML."""

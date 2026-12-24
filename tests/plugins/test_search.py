@@ -221,6 +221,20 @@ def test_search_topojson_label_present_only_on_later_geometry():
     assert 'propertyName: "name"' in rendered
 
 
+@pytest.mark.parametrize("properties", [[], [{"id": 1}, {"id": 2, "name": "B"}]])
+def test_search_label_geojson_not_in_first_feature(properties):
+    """The label can be missing in the first feature, or there are no features."""
+    point = {"type": "Point", "coordinates": [0, 0]}
+    features = [
+        {"type": "Feature", "geometry": point, "properties": p} for p in properties
+    ]
+    m = folium.Map()
+    data = {"type": "FeatureCollection", "features": features}
+    layer = folium.GeoJson(data).add_to(m)
+    Search(layer, search_label="name").add_to(m)
+    assert 'propertyName: "name"' in m.get_root().render()
+
+
 def test_search_geojson_first_feature_null_properties():
     m = folium.Map([0, 0], tiles=None)
     layer = folium.GeoJson(
