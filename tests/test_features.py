@@ -169,6 +169,35 @@ def test_topojson_from_str(as_filename):
     assert topojson.get_bounds() is not None
 
 
+def test_topojson_get_bounds_without_transform():
+    """The arcs hold coordinates, not offsets, if there is no transform."""
+    square = [[4.0, 50.0], [4.0, 51.0], [5.0, 51.0], [5.0, 50.0], [4.0, 50.0]]
+    topology = {
+        "type": "Topology",
+        "objects": {"shape": {"type": "Polygon", "arcs": [[0]]}},
+        "arcs": [square],
+    }
+    map_ = folium.Map()
+    topojson = folium.TopoJson(topology, "objects.shape").add_to(map_)
+
+    assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+    assert map_.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+
+
+def test_topojson_get_bounds_with_transform():
+    """The arcs hold scaled offsets if there is a transform."""
+    topology = {
+        "type": "Topology",
+        "objects": {"shape": {"type": "Polygon", "arcs": [[0]]}},
+        "arcs": [[[0, 0], [0, 10], [10, 0], [0, -10], [-10, 0]]],
+        "transform": {"scale": [0.1, 0.1], "translate": [4, 50]},
+    }
+
+    topojson = folium.TopoJson(topology, "objects.shape")
+
+    assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+
+
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
 @pytest.mark.parametrize(
     "properties, fields",
