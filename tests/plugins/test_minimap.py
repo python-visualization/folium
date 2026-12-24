@@ -51,3 +51,15 @@ def test_minimap_tile_layer_options_are_camelized():
     assert '"maxNativeZoom": 14' in out
     assert "tile_size" not in out
     assert "max_native_zoom" not in out
+
+
+def test_minimap_keeps_tile_layer_of_map():
+    """A tile layer shared with the map must not be declared a second time."""
+    m = folium.Map(tiles=None)
+    tile_layer = folium.TileLayer().add_to(m)
+    minimap = plugins.MiniMap(tile_layer=tile_layer).add_to(m)
+
+    out = normalize(m._parent.render())
+
+    assert out.count(f"var {tile_layer.get_name()} = ") == 1
+    assert f"new L.Control.MiniMap({minimap.get_name()}_tile_layer," in out
