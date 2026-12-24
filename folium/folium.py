@@ -261,13 +261,13 @@ class Map(JSCSSMixin, Evented):
             {%- endif %}
 
             {% if this.objects_to_stay_in_front %}
-            function objects_in_front() {
+            function {{ this.get_name() }}_objects_in_front() {
                 {%- for obj in this.objects_to_stay_in_front %}
                     {{ obj.get_name() }}.bringToFront();
                 {%- endfor %}
             };
-            {{ this.get_name() }}.on("overlayadd", objects_in_front);
-            $(document).ready(objects_in_front);
+            {{ this.get_name() }}.on("overlayadd", {{ this.get_name() }}_objects_in_front);
+            $(document).ready({{ this.get_name() }}_objects_in_front);
             {%- endif %}
 
         {% endmacro %}

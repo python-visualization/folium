@@ -3,6 +3,10 @@ Test DualMap
 ------------
 """
 
+import re
+
+import pytest
+
 import folium
 import folium.plugins
 from folium.template import Template
@@ -73,6 +77,27 @@ def test_dual_map_colormap_in_layer():
     assert out.count(f".legend.addTo({m.m2.get_name()});") == 1
     assert out.count(f"const map = {m.m1.get_name()};") == 1
     assert out.count(f"const map = {m.m2.get_name()};") == 1
+
+
+@pytest.mark.parametrize(
+    "element",
+    [
+        folium.ClickForLatLng,
+        folium.ClickForMarker,
+        folium.FitOverlays,
+        folium.LatLngPopup,
+    ],
+)
+def test_dual_map_event_handlers(element):
+    """Both maps are in one script, so each needs a handler with its own name."""
+    m = folium.plugins.DualMap((0, 0))
+    element().add_to(m)
+    out = m.get_root().render()
+
+    handlers = re.findall(r"\.on\('(?:click|overlayadd)', (\w+)\);", out)
+    assert len(set(handlers)) == 2
+    for handler in handlers:
+        assert out.count(f"function {handler}(") == 1
 
 
 def test_dual_map_plugin_uses_layer_on_same_map():
