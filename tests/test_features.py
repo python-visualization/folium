@@ -16,6 +16,7 @@ from branca.element import Element
 import folium
 from folium import Choropleth, ClickForMarker, GeoJson, Map, Popup
 from folium.elements import EventHandler
+from folium.plugins import BeautifyIcon
 from folium.utilities import JsCode
 
 
@@ -447,6 +448,28 @@ def test_geojson_marker():
         folium.GeoJson(
             os.path.join(rootpath, "subwaystations.geojson"), marker=ClickForMarker()
         ).add_to(m)
+
+
+def _render_geojson_with_icon(icon):
+    data = {"type": "Point", "coordinates": [0, 0]}
+    m = folium.Map()
+    folium.GeoJson(data, marker=folium.Marker(icon=icon)).add_to(m)
+    return m.get_root().render()
+
+
+def test_geojson_marker_with_hex_color_icon():
+    """The style that colors the pin is added, like for a regular marker."""
+    html = _render_geojson_with_icon(folium.Icon(color="#00A6A6"))
+    assert '"markerColor": "00A6A6"' in html
+    assert ".awesome-marker-icon-00A6A6::before {" in html
+
+
+def test_geojson_marker_with_beautify_icon():
+    """The plugin is loaded and its icon class is used."""
+    html = _render_geojson_with_icon(BeautifyIcon(icon="plane"))
+    assert "new L.BeautifyIcon.Icon(iconOptions)" in html
+    for _, url in BeautifyIcon.default_js + BeautifyIcon.default_css:
+        assert url in html
 
 
 def test_geojson_find_identifier():
