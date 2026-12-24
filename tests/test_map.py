@@ -4,11 +4,13 @@ Folium map Tests
 
 """
 
+import re
 import warnings
 
 import numpy as np
 import pytest
 from branca.colormap import LinearColormap
+from branca.element import Figure
 
 import folium
 from folium import GeoJson, Map, TileLayer
@@ -491,3 +493,18 @@ def test_colormap_in_layer_without_map():
     LinearColormap(["red", "blue"]).add_to(layer)
     with pytest.raises(ValueError, match="without finding"):
         layer.render()
+
+
+def test_keep_in_front_with_two_maps_in_a_figure():
+    figure = Figure()
+    for _ in range(2):
+        m = Map().add_to(figure)
+        layer = folium.FeatureGroup().add_to(m)
+        m.keep_in_front(layer)
+    out = figure.render()
+
+    handlers = re.findall(r'\.on\("overlayadd", (\w+)\);', out)
+    assert len(set(handlers)) == 2
+    for handler in handlers:
+        assert out.count(f"function {handler}(") == 1
+        assert f"$(document).ready({handler});" in out

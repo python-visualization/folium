@@ -1888,14 +1888,14 @@ class LatLngPopup(MacroElement):
     _template = Template("""
             {% macro script(this, kwargs) %}
                 var {{this.get_name()}} = L.popup();
-                function latLngPop(e) {
+                function {{ this.get_name() }}_latLngPop(e) {
                     {{this.get_name()}}
                         .setLatLng(e.latlng)
                         .setContent("Latitude: " + e.latlng.lat.toFixed(4) +
                                     "<br>Longitude: " + e.latlng.lng.toFixed(4))
                         .openOn({{this._parent.get_name()}});
                     }
-                {{this._parent.get_name()}}.on('click', latLngPop);
+                {{this._parent.get_name()}}.on('click', {{ this.get_name() }}_latLngPop);
             {% endmacro %}
             """)  # noqa
 
@@ -1926,7 +1926,7 @@ class ClickForMarker(MacroElement):
 
     _template = Template("""
             {% macro script(this, kwargs) %}
-                function newMarker(e){
+                function {{ this.get_name() }}_newMarker(e){
                     var new_mark = L.marker().setLatLng(e.latlng).addTo({{this._parent.get_name()}});
                     new_mark.dragging.enable();
                     new_mark.on('dblclick', function(e){ {{this._parent.get_name()}}.removeLayer(e.target)})
@@ -1934,7 +1934,7 @@ class ClickForMarker(MacroElement):
                        lng = e.latlng.lng.toFixed(4);
                     new_mark.bindPopup({{ this.popup }});
                     };
-                {{this._parent.get_name()}}.on('click', newMarker);
+                {{this._parent.get_name()}}.on('click', {{ this.get_name() }}_newMarker);
             {% endmacro %}
             """)  # noqa
 
@@ -1971,14 +1971,14 @@ class ClickForLatLng(MacroElement):
 
     _template = Template("""
             {% macro script(this, kwargs) %}
-                function getLatLng(e){
+                function {{ this.get_name() }}_getLatLng(e){
                     var lat = e.latlng.lat.toFixed(6),
                         lng = e.latlng.lng.toFixed(6);
                     var txt = {{this.format_str}};
                     navigator.clipboard.writeText(txt);
                     {% if this.alert %}alert("Copied to clipboard : \\n    " + txt);{% endif %}
                     };
-                {{this._parent.get_name()}}.on('click', getLatLng);
+                {{this._parent.get_name()}}.on('click', {{ this.get_name() }}_getLatLng);
             {% endmacro %}
             """)  # noqa
 

@@ -938,7 +938,7 @@ class FitOverlays(MacroElement):
 
     _template = Template("""
         {% macro script(this, kwargs) %}
-        function customFlyToBounds() {
+        function {{ this.get_name() }}_customFlyToBounds() {
             let bounds = L.latLngBounds([]);
             {{ this._parent.get_name() }}.eachLayer(function(layer) {
                 if (typeof layer.getBounds === 'function') {
@@ -949,9 +949,9 @@ class FitOverlays(MacroElement):
                 {{ this._parent.get_name() }}.{{ this.method }}(bounds, {{ this.options|tojavascript }});
             }
         }
-        {{ this._parent.get_name() }}.on('overlayadd', customFlyToBounds);
+        {{ this._parent.get_name() }}.on('overlayadd', {{ this.get_name() }}_customFlyToBounds);
         {%- if this.fit_on_map_load %}
-        customFlyToBounds();
+        {{ this.get_name() }}_customFlyToBounds();
         {%- endif %}
         {% endmacro %}
     """)
