@@ -212,7 +212,7 @@ class HeatMapWithTime(JSCSSMixin, Layer):
                         scaleRadius: {{this.scale_radius}},
                         useLocalExtrema: {{this.use_local_extrema}},
                         defaultWeight: 1,
-                        {% if this.gradient %}gradient: {{ this.gradient }}{% endif %}
+                        {% if this.gradient %}gradient: {{ this.gradient|tojavascript }}{% endif %}
                     }
                 });
 
