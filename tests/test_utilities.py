@@ -412,6 +412,26 @@ def test_parse_font_size_invalid(value, error_message):
         parse_font_size(value)
 
 
+@pytest.mark.parametrize("origin", ["upper", "lower"])
+@pytest.mark.parametrize("dtype", ["float64", "int16"])
+def test_mercator_transform_keeps_mask(origin, dtype):
+    # A raster with a nodata value, e.g. from `rasterio` with `masked=True`.
+    raw = np.full((8, 3), 10, dtype=dtype)
+    raw[3, 1] = -9999
+    raw[:, 2] = -9999
+    data = np.ma.masked_equal(raw, -9999)
+
+    out = mercator_transform(data, (40, 60), origin=origin)
+
+    assert out.dtype == dtype
+    mask = np.ma.getmaskarray(out)[:, :, 0]
+    assert not mask[:, 0].any()
+    assert 1 <= mask[:, 1].sum() <= 2
+    assert mask[:, 2].all()
+    # The nodata value must not leak into the other pixels.
+    np.testing.assert_array_equal(out.compressed(), 10)
+
+
 def test_mercator_transform_clips_bounds_beyond_mercator_limit():
     # Each row holds the latitude of its centre, from -89.5 (bottom) to 89.5.
     height = 180
