@@ -73,3 +73,21 @@ def test_dual_map_colormap_in_layer():
     assert out.count(f".legend.addTo({m.m2.get_name()});") == 1
     assert out.count(f"const map = {m.m1.get_name()};") == 1
     assert out.count(f"const map = {m.m2.get_name()};") == 1
+
+
+def test_dual_map_plugin_uses_layer_on_same_map():
+    """A plugin for another element uses the copy of it on the second map."""
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    cluster = folium.plugins.MarkerCluster().add_to(m)
+    folium.plugins.FeatureGroupSubGroup(cluster).add_to(m)
+    layer = folium.FeatureGroup().add_to(m)
+    folium.plugins.Search(layer).add_to(m)
+    m.get_root().render()
+
+    for side in (m.m1, m.m2):
+        children = {type(child): child for child in side._children.values()}
+        assert (
+            children[folium.plugins.FeatureGroupSubGroup]._group
+            is children[folium.plugins.MarkerCluster]
+        )
+        assert children[folium.plugins.Search].layer is children[folium.FeatureGroup]

@@ -384,17 +384,30 @@ def temp_html_filepath(data: str) -> Iterator[str]:
             os.remove(filepath)
 
 
-def deep_copy(item_original: Element) -> Element:
-    """Return a recursive deep-copy of item where each copy has a new ID."""
+def deep_copy(
+    item_original: Element, copies: dict[Element, Element] | None = None
+) -> Element:
+    """Return a recursive deep-copy of item where each copy has a new ID.
+
+    Attributes that refer to an element in `copies`, which maps originals to
+    their copies, are changed to refer to the copy. Pass the same dictionary
+    when copying items that refer to each other, such as a plugin and its layer.
+    """
+    if copies is None:
+        copies = {}
     item = copy.copy(item_original)
     item._id = uuid.uuid4().hex
+    copies[item_original] = item
     if hasattr(item, "_children") and len(item._children) > 0:
         children_new = collections.OrderedDict()
         for subitem_original in item._children.values():
-            subitem = deep_copy(subitem_original)
+            subitem = deep_copy(subitem_original, copies)
             subitem._parent = item
             children_new[subitem.get_name()] = subitem
         item._children = children_new
+    for key, value in vars(item).items():
+        if isinstance(value, Element) and value in copies:
+            setattr(item, key, copies[value])
     return item
 
 
