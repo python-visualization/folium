@@ -273,9 +273,10 @@ def mercator_transform(
     ) * (mercator(lat_max) - mercator(lat_min))
 
     out: np.ndarray = np.zeros((height_out, width, nblayers))
+    projected_lats = mercator(lats)
     for i in range(width):
         for j in range(nblayers):
-            out[:, i, j] = np.interp(latslats, mercator(lats), array[:, i, j])
+            out[:, i, j] = np.interp(latslats, projected_lats, array[:, i, j])
 
     # Keep integer images (e.g. uint8 RGBA) in their original dtype, otherwise
     # write_png treats them as float data and rescales each channel.
