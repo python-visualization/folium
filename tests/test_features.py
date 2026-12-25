@@ -540,6 +540,129 @@ def test_geojson_marker_with_beautify_icon():
         assert url in html
 
 
+def test_geojson_generated_ids_are_local_to_the_layer():
+    feature = {
+        "type": "Feature",
+        "properties": None,
+        "geometry": {"type": "Point", "coordinates": [0, 0]},
+    }
+    data = {
+        "type": "FeatureCollection",
+        "features": [feature, feature, dict(feature, id="original")],
+        "name": "stations",
+    }
+    original = copy.deepcopy(data)
+    unstyled = GeoJson(data)
+    layer = GeoJson(data, style_function=lambda f: {"color": "blue"})
+
+    assert data == unstyled.data == original
+    assert layer.data["name"] == "stations"
+    assert [f["id"] for f in layer.data["features"]] == ["0", "1", "2"]
+    assert layer.data["features"][0]["geometry"] is feature["geometry"]
+    assert layer.find_identifier() == "feature.id"
+
+
+def test_geojson_external_float_properties_for_style_and_highlight(tmp_path):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"tag": ["shared"], "mile post": mile},
+                "geometry": {"type": "Point", "coordinates": [mile, 0]},
+            }
+            for mile in (0.25, 0.75)
+        ],
+    }
+    path = tmp_path / "stations.geojson"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    m = Map()
+    layer = GeoJson(
+        str(path),
+        embed=False,
+        style_function=lambda f: {"weight": f["properties"]["mile post"]},
+        highlight_function=lambda f: {"radius": f["properties"]["mile post"]},
+    ).add_to(m)
+
+    rendered = m.get_root().render()
+    assert layer.data == data
+    assert rendered.count('switch(feature.properties["mile post"])') == 2
+    assert rendered.count("case 0.25:") == 2
+    assert layer.style_map['{"weight": 0.25}'] == [0.25]
+    assert layer.highlight_map['{"radius": 0.25}'] == [0.25]
+
+
+@pytest.mark.parametrize(
+    "first", [None, [], {}, 1.0, float("nan"), float("inf"), 10**400]
+)
+def test_geojson_skips_unusable_identifier_candidates(first):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "id": first, "properties": {"x": first, "label": "a"}},
+            {"type": "Feature", "id": 1, "properties": {"x": 1, "label": "b"}},
+        ],
+    }
+    assert GeoJson(data).find_identifier() == "feature.properties.label"
+
+
+def test_geojson_distinguishes_large_ids_without_changing_callback_input():
+    # Adjacent Python ints can be the same Number in a JavaScript switch.
+    first = 2**53
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": first + i,
+                "_folium_id": "existing",
+                "properties": None,
+                "geometry": {"type": "Point", "coordinates": [i, 0]},
+            }
+            for i in range(2)
+        ],
+    }
+    m = Map()
+    layer = GeoJson(
+        data,
+        style_function=lambda f: {"weight": f["id"] - first},
+        highlight_function=lambda f: {"radius": f["id"] - first},
+    ).add_to(m)
+
+    rendered = m.get_root().render()
+    assert rendered.count("switch(feature._folium_id_)") == 2
+    assert layer.style_map['{"weight": 0}'] == ["0"]
+    assert layer.highlight_map['{"radius": 0}'] == ["0"]
+    assert layer.find_identifier() == layer.feature_identifier
+    assert [f["id"] for f in layer.data["features"]] == [first, first + 1]
+    assert all(f["_folium_id"] == "existing" for f in layer.data["features"])
+    assert all("_folium_id_" not in f for f in data["features"])
+
+
+def test_geojson_skips_keys_that_collide_in_javascript(tmp_path):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": 2**53 + i,
+                "properties": {"n": 2**53 + i, "label": str(i)},
+                "geometry": None,
+            }
+            for i in range(2)
+        ],
+    }
+    layer = GeoJson(data)
+    assert layer.find_identifier() == "feature.properties.label"
+
+    for feature in data["features"]:
+        del feature["properties"]["label"]
+    path = tmp_path / "large.geojson"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="no unique identifier"):
+        GeoJson(str(path), embed=False, style_function=lambda f: {"weight": 1})
+
+
 def test_geojson_find_identifier():
     def _create(*properties):
         return {
