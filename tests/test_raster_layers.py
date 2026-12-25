@@ -86,6 +86,19 @@ def test_custom_tile_subdomains():
     assert "mytilesubdomain" in out
 
 
+def test_tile_layer_subdomains_override_provider_defaults():
+    provider = xyzservices.TileProvider(
+        name="example",
+        url="https://{s}.example.com/{z}/{x}/{y}.png",
+        attribution="Example",
+        subdomains=["origin1", "origin2"],
+    )
+    assert folium.TileLayer(provider).options["subdomains"] == provider.subdomains
+
+    custom = ["cache1", "cache2"]
+    assert folium.TileLayer(provider, subdomains=custom).options["subdomains"] == custom
+
+
 def test_wms():
     m = folium.Map([40, -100], zoom_start=4)
     url = "http://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0r.cgi"
