@@ -540,6 +540,28 @@ def test_geojson_marker_with_beautify_icon():
         assert url in html
 
 
+def test_geojson_generated_ids_are_local_to_the_layer():
+    feature = {
+        "type": "Feature",
+        "properties": None,
+        "geometry": {"type": "Point", "coordinates": [0, 0]},
+    }
+    data = {
+        "type": "FeatureCollection",
+        "features": [feature, feature, dict(feature, id="original")],
+        "name": "stations",
+    }
+    original = copy.deepcopy(data)
+    unstyled = GeoJson(data)
+    layer = GeoJson(data, style_function=lambda f: {"color": "blue"})
+
+    assert data == unstyled.data == original
+    assert layer.data["name"] == "stations"
+    assert [f["id"] for f in layer.data["features"]] == ["0", "1", "2"]
+    assert layer.data["features"][0]["geometry"] is feature["geometry"]
+    assert layer.find_identifier() == "feature.id"
+
+
 def test_geojson_find_identifier():
     def _create(*properties):
         return {

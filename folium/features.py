@@ -883,8 +883,14 @@ class GeoJson(Layer):
                     return f"feature.properties[{_to_escaped_json(key)}]"
         # We add an 'id' field with a unique value to the data.
         if self.embed:
-            for i, feature in enumerate(feats):
-                feature["id"] = str(i)
+            # A caller may reuse the collection across layers or include the
+            # same feature twice. Keep the generated IDs local to each entry.
+            self.data = {
+                **self.data,
+                "features": [
+                    dict(feature, id=str(i)) for i, feature in enumerate(feats)
+                ],
+            }
             return "feature.id"
         raise ValueError(
             "There is no unique identifier for each feature and because "
