@@ -974,14 +974,12 @@ class GeoJsonStyleMapper:
         """Internal function to create the mapping."""
         mapping: TypeStyleMapping = {}
         for feature in self.data["features"]:
-            content = func(feature)
+            # Copy, so the dict of the user keeps its objects.
+            content = dict(func(feature))
             if switch == "style":
                 for key, value in content.items():
                     if isinstance(value, MacroElement):
-                        # Make sure objects are rendered:
-                        if value._parent is None:
-                            value._parent = self.geojson_obj
-                            value.render()
+                        self._render_in_figure(value)
                         # Replace objects with their Javascript var names:
                         content[key] = "{{'" + value.get_name() + "'}}"
             key = self._to_key(content)
@@ -989,6 +987,21 @@ class GeoJsonStyleMapper:
             mapping.setdefault(key, []).append(feature_id)  # type: ignore
         self._set_default_key(mapping)
         return mapping
+
+    def _render_in_figure(self, element: MacroElement) -> None:
+        """Declare an element of a style in the figure of the GeoJson object.
+
+        The element can be used by several maps, or be a child of another one.
+        """
+        figure = get_and_assert_figure_root(self.geojson_obj)
+        if (
+            element.get_root() is figure
+            or element.get_name() in figure.script._children
+        ):
+            return
+        parent, element._parent = element._parent, self.geojson_obj
+        element.render()
+        element._parent = parent
 
     def get_feature_id(self, feature: dict) -> str | int | float:
         """Return a value identifying the feature.
