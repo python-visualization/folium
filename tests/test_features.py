@@ -1000,3 +1000,17 @@ def test_vegalite_step_size():
     assert chart.data["width"] == {"step": 20}
 
     assert folium.VegaLite(spec, width=300).width == (300.0, "px")
+
+
+@pytest.mark.parametrize("dimension", ["width", "height"])
+def test_vegalite_container_size(dimension):
+    spec = {
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        dimension: "container",
+        "mark": "bar",
+    }
+    chart = folium.VegaLite(spec)
+
+    # The chart fills its div, so the div gets the same size as without one.
+    assert getattr(chart, dimension) == (100.0, "%")
+    assert chart.data[dimension] == "container"
