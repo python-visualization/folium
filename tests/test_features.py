@@ -502,6 +502,20 @@ def test_geojson_from_utf8_file(tmp_path, encoding):
     assert GeoJson(str(path)).data == data
 
 
+@pytest.mark.parametrize("mode", ["r", "rb"])
+def test_geojson_from_open_file(tmp_path, mode):
+    data = {"type": "Point", "coordinates": [139.69, 35.69]}
+    path = tmp_path / "data.geojson"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    with open(path, mode) as f:
+        geojson = GeoJson(f, embed=False)
+
+    # the data is embedded, because there is no link to load it from
+    assert geojson.embed
+    assert geojson.data == data
+
+
 def test_click_for_marker_keeps_lat_lng_placeholders():
     m = Map()
     click = ClickForMarker("<b>Lat:</b> ${lat}<br /><b>Lon:</b> ${lng}").add_to(m)

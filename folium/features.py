@@ -811,6 +811,9 @@ class GeoJson(Layer):
             if hasattr(data, "to_crs"):
                 data = data.to_crs("EPSG:4326")
             return json.loads(json.dumps(data.__geo_interface__, default=_json_default))
+        elif hasattr(data, "read"):
+            self.embed = True
+            return json.load(data)
         else:
             raise ValueError(
                 "Cannot render objects with any missing geometries" f": {data!r}"
