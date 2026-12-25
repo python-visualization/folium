@@ -6,6 +6,7 @@ Leaflet GeoJson and miscellaneous features.
 import functools
 import html
 import json
+import math
 import operator
 import warnings
 from collections.abc import Callable, Iterable, Sequence
@@ -853,6 +854,20 @@ class GeoJson(Layer):
                 "data['features'] and returns a dictionary."
             )
 
+    @staticmethod
+    def _has_unique_identifiers(values: Iterable[Any]) -> bool:
+        """Check candidate style keys without collecting a whole invalid column."""
+        seen: set[str | int | float] = set()
+        for value in values:
+            if not isinstance(value, (str, int, float)):
+                return False
+            if isinstance(value, float) and not math.isfinite(value):
+                return False
+            if value in seen:
+                return False
+            seen.add(value)
+        return True
+
     def find_identifier(self) -> str:
         """Find a unique identifier for each feature, create it if needed.
 
@@ -863,19 +878,14 @@ class GeoJson(Layer):
 
         """
         feats = self.data["features"]
-        # Each feature has an 'id' field with a unique value.
-        unique_ids = {feat.get("id", None) for feat in feats}
-        if None not in unique_ids and len(unique_ids) == len(feats):
+        if self._has_unique_identifiers(feat.get("id") for feat in feats):
             return "feature.id"
-        # Each feature has a unique string or int property.
-        if all(isinstance(feat.get("properties", None), dict) for feat in feats):
+        # Properties can be used as switch keys under the same rules as IDs.
+        if all(isinstance(feat.get("properties"), dict) for feat in feats):
             for key in feats[0]["properties"]:
-                unique_values = {
-                    feat["properties"].get(key, None)
-                    for feat in feats
-                    if isinstance(feat["properties"].get(key, None), (str, int))
-                }
-                if len(unique_values) == len(feats):
+                if self._has_unique_identifiers(
+                    feat["properties"].get(key) for feat in feats
+                ):
                     if key.isidentifier():
                         return f"feature.properties.{key}"
                     # Keys like "Time (UTC)" or "@id" need bracket notation

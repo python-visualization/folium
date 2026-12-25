@@ -562,6 +562,48 @@ def test_geojson_generated_ids_are_local_to_the_layer():
     assert layer.find_identifier() == "feature.id"
 
 
+def test_geojson_external_float_properties_for_style_and_highlight(tmp_path):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"tag": ["shared"], "mile post": mile},
+                "geometry": {"type": "Point", "coordinates": [mile, 0]},
+            }
+            for mile in (0.25, 0.75)
+        ],
+    }
+    path = tmp_path / "stations.geojson"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    m = Map()
+    layer = GeoJson(
+        str(path),
+        embed=False,
+        style_function=lambda f: {"weight": f["properties"]["mile post"]},
+        highlight_function=lambda f: {"radius": f["properties"]["mile post"]},
+    ).add_to(m)
+
+    rendered = m.get_root().render()
+    assert layer.data == data
+    assert rendered.count('switch(feature.properties["mile post"])') == 2
+    assert rendered.count("case 0.25:") == 2
+    assert layer.style_map['{"weight": 0.25}'] == [0.25]
+    assert layer.highlight_map['{"radius": 0.25}'] == [0.25]
+
+
+@pytest.mark.parametrize("first", [None, [], {}, 1.0, float("nan"), float("inf")])
+def test_geojson_skips_unusable_identifier_candidates(first):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "id": first, "properties": {"x": first, "label": "a"}},
+            {"type": "Feature", "id": 1, "properties": {"x": 1, "label": "b"}},
+        ],
+    }
+    assert GeoJson(data).find_identifier() == "feature.properties.label"
+
+
 def test_geojson_find_identifier():
     def _create(*properties):
         return {
