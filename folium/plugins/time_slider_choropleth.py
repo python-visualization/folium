@@ -46,7 +46,8 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
     _template = Template("""
         {% macro script(this, kwargs) %}
         {
-            let timestamps = {{ this.timestamps|tojson }};
+            {# strings, to match the keys of styledict: 1.0 would become 1 as a number #}
+            let timestamps = {{ this.timestamps|map("string")|list|tojson }};
             let styledict = {{ this.styledict|tojson }};
             let current_timestamp = timestamps[{{ this.init_timestamp }}];
 
