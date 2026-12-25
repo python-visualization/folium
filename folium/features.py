@@ -1731,14 +1731,19 @@ class Choropleth(FeatureGroup):
         elif hasattr(data, "to_dict"):
             # This is a pd.Series
             color_data = data.to_dict()  # type: ignore
-        elif data:
+        elif data is not None:
             color_data = dict(data)
         else:
             color_data = None
 
         self.color_scale = None
 
-        if color_data is not None and key_on is not None:
+        if color_data == {}:
+            # Every feature is missing. There are no values to classify or show in a legend.
+            def color_scale_fun(x):
+                return nan_fill_color, nan_fill_opacity
+
+        elif color_data is not None and key_on is not None:
             color_data = {k: missing_to_nan(v) for k, v in color_data.items()}
             real_values = np.array(list(color_data.values()))
             real_values = real_values[~np.isnan(real_values)]
