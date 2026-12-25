@@ -855,12 +855,20 @@ class GeoJson(Layer):
             )
 
     @staticmethod
-    def _has_unique_identifiers(values: Iterable[Any]) -> bool:
+    def _has_unique_identifiers(
+        values: Iterable[Any], *, javascript: bool = True
+    ) -> bool:
         """Check candidate style keys without collecting a whole invalid column."""
         seen: set[str | int | float] = set()
         for value in values:
             if not isinstance(value, (str, int, float)):
                 return False
+            # JavaScript compares numeric switch cases as binary64 numbers.
+            if javascript and isinstance(value, int):
+                try:
+                    value = float(value)
+                except OverflowError:
+                    return False
             if isinstance(value, float) and not math.isfinite(value):
                 return False
             if value in seen:
@@ -891,17 +899,29 @@ class GeoJson(Layer):
                     # Keys like "Time (UTC)" or "@id" need bracket notation
                     # to be valid Javascript.
                     return f"feature.properties[{_to_escaped_json(key)}]"
-        # We add an 'id' field with a unique value to the data.
         if self.embed:
+            member = "id"
+            if self._has_unique_identifiers(
+                (feat.get("id") for feat in feats), javascript=False
+            ):
+                # Preserve distinct Python IDs for callbacks even when they
+                # collide in JavaScript. Avoid overwriting foreign members.
+                member = "_folium_id"
+                while any(
+                    member in feat and feat[member] != str(i)
+                    for i, feat in enumerate(feats)
+                ):
+                    member += "_"
+
             # A caller may reuse the collection across layers or include the
             # same feature twice. Keep the generated IDs local to each entry.
             self.data = {
                 **self.data,
                 "features": [
-                    dict(feature, id=str(i)) for i, feature in enumerate(feats)
+                    {**feature, member: str(i)} for i, feature in enumerate(feats)
                 ],
             }
-            return "feature.id"
+            return f"feature.{member}"
         raise ValueError(
             "There is no unique identifier for each feature and because "
             "`embed=False` it cannot be added. Consider adding an `id` "
