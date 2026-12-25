@@ -105,3 +105,23 @@ def test_timeline_layer_options():
     assert f"{hidden.get_name()}.addTo(" not in out
     assert out.count(f"{shown.get_name()}.addTo(") == 1
     assert list(layer_control.overlays) == ["Hidden", "Shown"]
+
+
+def test_timeline_slider_with_date_strings():
+    m = folium.Map()
+    plugins.TimelineSlider(start="2020-03-15", end="2020-04-01").add_to(m)
+
+    out = normalize(m.get_root().render())
+
+    assert '"start": new Date("2020-03-15").getTime(),' in out
+    assert '"end": new Date("2020-04-01").getTime(),' in out
+
+
+def test_timeline_slider_with_numeric_strings():
+    m = folium.Map()
+    plugins.TimelineSlider(start="1950", end="2000").add_to(m)
+
+    out = normalize(m.get_root().render())
+
+    assert '"start": 1950.0,' in out
+    assert '"end": 2000.0,' in out
