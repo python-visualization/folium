@@ -62,7 +62,7 @@ def validate_location(location: Sequence[float]) -> list[float]:
     * with size 2
     * allows indexing (i.e. has an ordering)
     * where both values are floats (or convertible to float)
-    * and both values are not NaN
+    * and both values are finite
     """
     if isinstance(location, np.ndarray) or (
         pd is not None and isinstance(location, pd.DataFrame)
@@ -96,8 +96,8 @@ def validate_location(location: Sequence[float]) -> list[float]:
                 "Location should consist of two numerical values, "
                 f"but {coord!r} of type {type(coord)} is not convertible to float."
             )
-        if math.isnan(float(coord)):
-            raise ValueError("Location values cannot contain NaNs.")
+        if not math.isfinite(float(coord)):
+            raise ValueError("Location values must be finite.")
     return [float(x) for x in coords]
 
 
