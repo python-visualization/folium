@@ -227,6 +227,8 @@ class ShowColorMapWithLayer(MacroElement):
             Element(self._template.module.__dict__["script"](self, kwargs)),
             # make sure each combination gets rendered only once
             name=f"show_{self.colormap_name}_with_{self.layer_name}",
+            # if it was rendered before, move it after everything rendered since
+            index=len(figure.script._children),
         )
 
 

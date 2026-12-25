@@ -3,7 +3,7 @@ from typing import Any, Literal
 
 from branca.element import MacroElement
 
-from folium.elements import JSCSSMixin
+from folium.elements import JSCSSMixin, ShowColorMapWithLayer
 from folium.raster_layers import WmsTileLayer
 from folium.template import Template
 from folium.utilities import remove_empty
@@ -82,15 +82,37 @@ class TimestampedWmsTileLayers(JSCSSMixin, MacroElement):
             );
 
             {% for layer in this.layers %}
-            var {{ layer.get_name() }} = L.timeDimension.layer.wms(
-                {{ layer.get_name() }},
+            {%- set name = layer.get_name() %}
+            {%- set parent = layer._parent.get_name() %}
+            {
+                // The time layer takes the place of the original layer. It only
+                // shows the original for the default time of the server.
+                const original = {{ name }};
+                {{ parent }}.removeLayer(original);
+                original.on({
+                    add: function() {
+                        // Hide it if it is loaded ahead of its time.
+                        const dimension = {{ this._parent.get_name() }}.timeDimension;
+                        const time = dimension.getCurrentTime();
+                        if ({{ name }}._getLayerForTime(time) !== original) {
+                            original.hide();
+                        }
+                    },
+                    remove: function() {
+                        original.show();
+                        original.setLoaded(false);
+                    },
+                });
+            }
+            var {{ name }} = L.timeDimension.layer.wms(
+                {{ name }},
                 {
                     updateTimeDimension: false,
                     wmsVersion: {{ layer.options['version']|tojson }},
                 }
             );
             {%- if layer.show %}
-            {{ layer.get_name() }}.addTo({{ this._parent.get_name() }});
+            {{ name }}.addTo({{ parent }});
             {%- endif %}
             {% endfor %}
         {% endmacro %}
@@ -156,3 +178,11 @@ class TimestampedWmsTileLayers(JSCSSMixin, MacroElement):
             self.layers = [data]
         else:
             self.layers = data  # Assume iterable
+
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        super().render(**kwargs)
+        # Render the legends of the layers again, so they follow the time layers.
+        for layer in self.layers:
+            for child in layer._children.values():
+                if isinstance(child, ShowColorMapWithLayer):
+                    child.render()
