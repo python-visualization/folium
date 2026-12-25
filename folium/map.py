@@ -689,15 +689,17 @@ class Popup(MacroElement):
     sticky: bool, default False
         True prevents map and other popup clicks from closing.
     lazy: bool, default False
-        True only loads the Popup content when clicking on the Marker.
+        True only loads the Popup content when the popup is opened for the
+        first time.
     """
 
     _template = Template("""
         var {{this.get_name()}} = L.popup({{ this.options|tojavascript }});
 
         {% set multiple = this.html._children|length > 1 %}
-        {% if this.lazy and this.html._children %}
-            {{ this._parent.get_name() }}.once('click', function() {
+        {% set lazy = this.lazy and this.html._children %}
+        {% if lazy %}
+            {{ this._parent.get_name() }}.once('popupopen', function() {
         {% endif %}
         {% if multiple %}
             var {{ this.get_name() }}_content = document.createElement('div');
@@ -715,16 +717,22 @@ class Popup(MacroElement):
         {% if multiple %}
             {{ this.get_name() }}.setContent({{ this.get_name() }}_content);
         {% endif %}
-        {% if this.lazy and this.html._children %}
+        {% if lazy %}
+            {# These use the content above, so they can't run before it exists. #}
+            {% for name, element in this.script._children.items() %}
+                {{element.render()}}
+            {% endfor %}
             });
         {% endif %}
 
         {{ this._parent.get_name() }}.bindPopup({{ this.get_name() }})
         {% if this.show %}.openPopup(){% endif %};
 
+        {% if not lazy %}
         {% for name, element in this.script._children.items() %}
             {{element.render()}}
         {% endfor %}
+        {% endif %}
     """)  # noqa
 
     header: Element

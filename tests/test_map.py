@@ -13,7 +13,7 @@ from branca.colormap import LinearColormap
 from branca.element import Figure
 
 import folium
-from folium import GeoJson, Map, TileLayer
+from folium import GeoJson, Map, TileLayer, VegaLite
 from folium.map import Class, CustomPane, Icon, LayerControl, Marker, Popup, Tooltip
 from folium.utilities import JsCode, normalize
 
@@ -124,8 +124,31 @@ def test_popup_multiple_children(lazy):
     for name in popup.html._children:
         assert f"{popup.get_name()}_content.appendChild({name});" in rendered
     if lazy:
-        assert rendered.count(".once('click'") == 1
+        assert rendered.count(".once('popupopen'") == 1
     assert f"{marker.get_name()}.bindPopup({popup.get_name()})" in rendered
+
+
+@pytest.mark.parametrize("lazy", [False, True])
+def test_popup_chart(lazy):
+    """The script of a chart has to run where the div of the chart is defined."""
+    popup = Popup(lazy=lazy)
+    chart = VegaLite({"mark": "bar"}).add_to(popup)
+    marker = Marker([0, 0], popup=popup).add_to(Map(tiles=None))
+    marker.get_root().render()
+    rendered = normalize(popup._template.render(this=popup, kwargs={}))
+
+    if lazy:
+        start = f"{marker.get_name()}.once('popupopen',function() {{"
+        before, rest = rendered.split(start)
+        content, after = rest.split("});" + f"{marker.get_name()}.bindPopup(")
+        assert chart.get_name() not in before + after
+    else:
+        assert ".once(" not in rendered
+        content = rendered
+    div = content.index(f"var {chart.get_name()} = $(")
+    script = content.index(f"vegaEmbed({chart.get_name()},")
+    assert div < script
+    assert content.count("vegaEmbed(") == 1
 
 
 def test_popup_sticky():
