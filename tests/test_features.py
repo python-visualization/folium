@@ -1258,7 +1258,6 @@ def test_vegalite_container_size(dimension):
     assert getattr(chart, dimension) == (100.0, "%")
     assert chart.data[dimension] == "container"
 
-
 def _squares(*ids):
     """Return a FeatureCollection with a square for each id."""
     features = []
@@ -1309,3 +1308,30 @@ def test_choropleth_with_two_features_with_the_same_id():
     )
     assert first == second != third
     assert "black" not in (first, third)
+@pytest.mark.parametrize(
+    "bins, expected",
+    [
+        ([0, 10], ["#31a354", "#31a354"]),
+        ([0, 2, 10], ["#f7fcb9", "#31a354"]),
+    ],
+)
+def test_choropleth_fewer_than_three_bins(bins, expected):
+    geojson_data = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "id": key, "properties": {}, "geometry": None}
+            for key in ("a", "b")
+        ],
+    }
+    choropleth = Choropleth(
+        geojson_data,
+        data={"a": 1, "b": 3},
+        key_on="feature.id",
+        fill_color="YlGn",
+        bins=bins,
+    )
+    colors = [
+        choropleth.geojson.style_function(feature)["fillColor"]
+        for feature in geojson_data["features"]
+    ]
+    assert colors == expected
