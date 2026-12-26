@@ -892,6 +892,38 @@ def test_geometry_collection_bounds_all_members(container, collection):
     assert m.get_bounds() == expected
 
 
+@pytest.mark.parametrize(
+    "data, use_jenks, expected_color, expected_opacity",
+    [
+        (None, False, "blue", 0.6),
+        ({}, False, "purple", 0.1),
+        ({}, True, "purple", 0.1),
+        (np.array([[2, 10], [3, 20]]), False, "purple", 0.1),
+    ],
+)
+def test_choropleth_missing_key(data, use_jenks, expected_color, expected_opacity):
+    """Omitted data uses the plain fill. Empty data has no values to classify."""
+    feature = {
+        "type": "Feature",
+        "id": 1,
+        "properties": {},
+        "geometry": {"type": "Point", "coordinates": [1, 2]},
+    }
+    layer = Choropleth(
+        feature,
+        data=data,
+        key_on="feature.id",
+        use_jenks=use_jenks,
+        nan_fill_color="purple",
+        nan_fill_opacity=0.1,
+    )
+    style = layer.geojson.style_function(feature)
+    assert style["fillColor"] == expected_color
+    assert style["fillOpacity"] == expected_opacity
+    if data is None or len(data) == 0:
+        assert layer.color_scale is None
+
+
 def test_choropleth_get_by_key():
     geojson_data = {
         "id": "0",
