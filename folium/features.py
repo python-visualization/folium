@@ -1228,7 +1228,7 @@ class TopoJson(JSCSSMixin, Layer):
 
         for arc in self.data["arcs"]:
             x, y = 0, 0
-            for dx, dy in arc:
+            for dx, dy, *_ in arc:
                 x = x + dx if is_quantized else dx
                 y = y + dy if is_quantized else dy
                 xmin = none_min(x, xmin)
