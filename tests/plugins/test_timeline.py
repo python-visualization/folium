@@ -105,3 +105,18 @@ def test_timeline_layer_options():
     assert f"{hidden.get_name()}.addTo(" not in out
     assert out.count(f"{shown.get_name()}.addTo(") == 1
     assert list(layer_control.overlays) == ["Hidden", "Shown"]
+
+
+def test_timeline_without_slider_loads_scripts():
+    m = folium.Map()
+    data = {
+        "type": "Feature",
+        "properties": {"start": 1970, "end": 2020},
+        "geometry": {"type": "Point", "coordinates": [0, 0]},
+    }
+    plugins.Timeline(data).add_to(m)
+
+    out = normalize(m._parent.render())
+
+    for _, url in plugins.Timeline.default_js:
+        assert out.count(f'<script src="{url}"></script>') == 1

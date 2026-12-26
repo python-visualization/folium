@@ -9,7 +9,7 @@ from folium.template import Template
 from folium.utilities import JsCode, TypeJsonValue, get_bounds, remove_empty
 
 
-class Timeline(GeoJson):
+class Timeline(JSCSSMixin, GeoJson):
     """
     Create a layer from GeoJSON with time data to add to a map.
 
