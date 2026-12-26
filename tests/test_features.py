@@ -1014,3 +1014,32 @@ def test_vegalite_step_size():
     assert chart.data["width"] == {"step": 20}
 
     assert folium.VegaLite(spec, width=300).width == (300.0, "px")
+
+
+@pytest.mark.parametrize(
+    "bins, expected",
+    [
+        ([0, 10], ["#31a354", "#31a354"]),
+        ([0, 2, 10], ["#f7fcb9", "#31a354"]),
+    ],
+)
+def test_choropleth_fewer_than_three_bins(bins, expected):
+    geojson_data = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "id": key, "properties": {}, "geometry": None}
+            for key in ("a", "b")
+        ],
+    }
+    choropleth = Choropleth(
+        geojson_data,
+        data={"a": 1, "b": 3},
+        key_on="feature.id",
+        fill_color="YlGn",
+        bins=bins,
+    )
+    colors = [
+        choropleth.geojson.style_function(feature)["fillColor"]
+        for feature in geojson_data["features"]
+    ]
+    assert colors == expected
