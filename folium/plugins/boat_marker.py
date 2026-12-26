@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from folium.elements import JSCSSMixin
 from folium.features import DivIcon
-from folium.map import Icon, Marker, Popup
+from folium.map import Icon, Marker, Popup, Tooltip
 from folium.template import Template
 from folium.utilities import TypeJsonValue, remove_empty
 
@@ -22,6 +22,8 @@ class BoatMarker(JSCSSMixin, Marker):
         If None, then no wind is represented.
     wind_speed: int, default 0
         Speed of the wind in knots.
+    tooltip: str or folium.Tooltip, optional
+        Text to display when hovering over the boat.
 
     https://github.com/thomasbrueggemann/leaflet.boatmarker
 
@@ -64,9 +66,10 @@ class BoatMarker(JSCSSMixin, Marker):
         heading: int = 0,
         wind_heading: int | None = None,
         wind_speed: int = 0,
+        tooltip: Tooltip | str | None = None,
         **kwargs: TypeJsonValue,
     ):
-        super().__init__(location, popup=popup, icon=icon)
+        super().__init__(location, popup=popup, icon=icon, tooltip=tooltip)
         self._name = "BoatMarker"
         self.heading = heading
         self.wind_heading = wind_heading
