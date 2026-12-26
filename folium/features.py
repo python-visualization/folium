@@ -1185,8 +1185,8 @@ class TopoJson(JSCSSMixin, Layer):
                 dict(geometry) for geometry in parent[last_key]["geometries"]
             ]
         for feature in self._get_geometries():
-            properties = dict(feature.get("properties", {}))
-            properties["style"] = dict(properties.get("style", {}))
+            properties = dict(feature.get("properties") or {})
+            properties["style"] = dict(properties.get("style") or {})
             feature["properties"] = properties
             properties["style"].update(self.style_function(feature))
 

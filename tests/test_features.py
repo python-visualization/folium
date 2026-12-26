@@ -67,7 +67,10 @@ def test_topojson_non_collection_geometry_without_type():
     assert topojson.data["objects"]["shape"]["properties"]["style"] == {"color": "red"}
 
 
-def test_topojson_style_does_not_change_input_data():
+@pytest.mark.parametrize(
+    "properties", [{"name": "A"}, None, {"name": "A", "style": None}]
+)
+def test_topojson_style_does_not_change_input_data(properties):
     """Layers made from the same dict keep their own style."""
     topology = {
         "type": "Topology",
@@ -75,7 +78,7 @@ def test_topojson_style_does_not_change_input_data():
             "shapes": {
                 "type": "GeometryCollection",
                 "geometries": [
-                    {"type": "Polygon", "arcs": [[0]], "properties": {"name": "A"}}
+                    {"type": "Polygon", "arcs": [[0]], "properties": properties}
                 ],
             }
         },
