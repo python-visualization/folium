@@ -24,6 +24,19 @@ tmpl = """
 """.format
 
 
+@pytest.mark.parametrize(
+    "group_type, factory",
+    [(folium.LayerGroup, "layerGroup"), (folium.FeatureGroup, "featureGroup")],
+)
+def test_group_options(group_type, factory):
+    m = Map(tiles=None)
+    group_type(custom_option="roads").add_to(m)
+
+    # Leaflet takes an array of layers first and the options second.
+    out = normalize(m.get_root().render())
+    assert f'L.{factory}([],{{"customOption": "roads",}})' in out
+
+
 def test_layer_control_initialization():
     layer_control = LayerControl()
     assert layer_control._name == "LayerControl"

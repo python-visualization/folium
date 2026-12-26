@@ -210,6 +210,7 @@ class FeatureGroup(Layer):
     _template = Template("""
         {% macro script(this, kwargs) %}
             var {{ this.get_name() }} = L.featureGroup(
+                [],
                 {{ this.options|tojavascript }}
             );
         {% endmacro %}
@@ -239,8 +240,7 @@ class LayerGroup(Layer):
     tick/untick the whole group.
 
     LayerGroup is the base class of FeatureGroup in Leaflet.
-    Unlike FeatureGroup, LayerGroup accepts custom options
-    that can be used in custom JavaScript code.
+    Both groups accept custom options for use in JavaScript code.
 
     Parameters
     ----------
@@ -264,6 +264,7 @@ class LayerGroup(Layer):
     _template = Template("""
         {% macro script(this, kwargs) %}
             var {{ this.get_name() }} = L.layerGroup(
+                [],
                 {{ this.options|tojavascript }}
             );
         {% endmacro %}
