@@ -113,6 +113,28 @@ def test_tile_layer_subdomains_override_provider_defaults():
     assert folium.TileLayer(provider, subdomains=custom).options["subdomains"] == custom
 
 
+def test_tile_layer_headers():
+    m = folium.Map(tiles=None)
+    for headers in ({"X-Requested-With": "my-app", "x_token": "1"}, {"a": "b"}):
+        folium.TileLayer(headers=headers).add_to(m)
+
+    out = m.get_root().render()
+    # The names are not camelized.
+    for pair in ('["X-Requested-With", "my-app"]', '["x_token", "1"]', '["a", "b"]'):
+        assert pair in out
+    assert out.count("L.TileLayer.include(") == 1
+    assert out.index("L.TileLayer.include(") < out.index("L.tileLayer(")
+
+
+@pytest.mark.parametrize("headers", [None, {}])
+def test_tile_layer_without_headers(headers):
+    m = folium.Map(tiles=folium.TileLayer(headers=headers))
+    folium.WmsTileLayer("https://a.com", layers="a", headers=headers).add_to(m)
+    out = m.get_root().render()
+    assert "headers" not in out
+    assert "L.TileLayer.include(" not in out
+
+
 def test_wms():
     m = folium.Map([40, -100], zoom_start=4)
     url = "http://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0r.cgi"
@@ -164,6 +186,17 @@ def test_wms_option_names():
         "FORMAT_OPTIONS": "dpi:180",
         "time": "2024",
     }
+
+
+def test_wms_headers():
+    m = folium.Map(tiles=None)
+    folium.WmsTileLayer(
+        "https://example.com/wms", layers="states", headers={"X-Requested-With": "a"}
+    ).add_to(m)
+    out = m.get_root().render()
+    assert '"headers": {"X-Requested-With": "a"}' in out
+    # Leaflet has to know the option before it creates the layer, or it goes in the URL.
+    assert out.index("L.TileLayer.include(") < out.index("L.tileLayer.wms(")
 
 
 def test_image_overlay():

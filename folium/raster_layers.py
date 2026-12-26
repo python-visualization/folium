@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import Any, Final, Literal
 
 import xyzservices
-from branca.element import Element, Figure
+from branca.element import Element, Figure, MacroElement
 
 from folium.map import Layer
 from folium.template import Template
@@ -46,6 +46,58 @@ def _with_api_key(
             "it either does not need a key or already has one."
         )
     return provider(**{key: api_key for key in token_fields})
+
+
+# Leaflet loads tiles as images. Browsers can't send custom headers for images,
+# so layers with the `headers` option fetch their tiles instead.
+_FETCH_TILES_WITH_HEADERS: Final = """
+    L.TileLayer.include({
+        // WMS layers add options that aren't listed here to the URL of the tiles.
+        options: {headers: null},
+        createTile: (function(createTile) {
+            return function(coords, done) {
+                if (!this.options.headers) {
+                    return createTile.call(this, coords, done);
+                }
+                const tile = document.createElement("img");
+                const onError = (error) => this._tileOnError(done, tile, error);
+                tile.alt = "";
+                tile.addEventListener("error", onError);
+                tile.addEventListener("load", () => {
+                    URL.revokeObjectURL(tile.src);
+                    done(null, tile);
+                });
+                fetch(this.getTileUrl(coords), {
+                    headers: this.options.headers,
+                    referrerPolicy: this.options.referrerPolicy || "",
+                })
+                    .then((response) => response.blob())
+                    .then((blob) => {
+                        // Leaflet has set the source of tiles that it removed.
+                        if (!tile.src) tile.src = URL.createObjectURL(blob);
+                    })
+                    .catch(onError);
+                return tile;
+            };
+        })(L.TileLayer.prototype.createTile),
+    });
+"""
+
+
+def include_tile_headers(element: MacroElement, options: dict[str, Any]) -> None:
+    """Make Leaflet send the headers in the `options` of a tile layer, if any.
+
+    Call this before `element` renders the tile layer.
+    """
+    if not options.get("headers"):
+        return
+    figure = element.get_root()
+    assert isinstance(
+        figure, Figure
+    ), "You cannot render this Element if it is not in a Figure."
+    figure.script.add_child(
+        Element(_FETCH_TILES_WITH_HEADERS), name="tile_layer_headers"
+    )
 
 
 class TileLayer(Layer):
@@ -108,6 +160,11 @@ class TileLayer(Layer):
         services).
     opacity: float, default 1
         Sets the opacity for the layer.
+    headers: dict, optional
+        HTTP headers to send with the requests for the tiles, for example
+        ``{"Authorization": "Bearer <token>"}``. The tile server has to allow
+        them in its response to a CORS preflight request.
+        They are part of the HTML of the map, so anyone who has it can read them.
     **kwargs : additional keyword arguments
         Other keyword arguments are passed as options to the Leaflet tileLayer
         object.
@@ -144,6 +201,7 @@ class TileLayer(Layer):
         tms: bool = False,
         opacity: float = 1,
         api_key: str | None = None,
+        headers: dict[str, str] | None = None,
         **kwargs: TypeJsonValue,
     ):
         if isinstance(tiles, str):
@@ -215,8 +273,14 @@ class TileLayer(Layer):
             detect_retina=detect_retina,
             tms=tms,
             opacity=opacity,
+            # Pairs, because the keys of a dict get camelized.
+            headers=list(headers.items()) if headers else None,
             **kwargs,
         )
+
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        include_tile_headers(self, self.options)
+        super().render(**kwargs)
 
 
 # The options of L.tileLayer.wms that have more than one word in their name.
@@ -278,6 +342,9 @@ class WmsTileLayer(Layer):
         Whether the Layer will be included in LayerControls.
     show: bool, default True
         Whether the layer will be shown on opening.
+    headers: dict, optional
+        HTTP headers to send with the requests for the tiles. See
+        :class:`TileLayer`.
     **kwargs : additional keyword arguments
         Passed through to the underlying tileLayer.wms object and can be used
         for setting extra tileLayer.wms parameters or as extra parameters in
@@ -312,6 +379,7 @@ class WmsTileLayer(Layer):
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
+        headers: dict[str, str] | None = None,
         **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
@@ -327,8 +395,13 @@ class WmsTileLayer(Layer):
             transparent=transparent,
             version=version,
             attribution=attr,
+            headers=headers or None,
             **{_wms_option_name(key): value for key, value in kwargs.items()},
         )
+
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        include_tile_headers(self, self.options)
+        super().render(**kwargs)
 
 
 def _validate_image_corners(corners: TypeBounds) -> list[list[float]]:

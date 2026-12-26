@@ -49,6 +49,24 @@ tiles = "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png?key=YO
 folium.Map(location=[lat, lon], tiles=tiles, attr=attr, zoom_start=zoom_start)
 ```
 
+### Request headers
+
+Use `headers` if a tile server needs a header in the requests, for example for authentication.
+
+OpenStreetMap [blocks requests](https://wiki.openstreetmap.org/wiki/Referer) that don't tell where they come from.
+Browsers don't send a `Referer` header if you open a map as a local file, like one that you saved with `m.save("map.html")`.
+In that case, put the name of your application in the `X-Requested-With` header:
+
+```python
+folium.Map(
+    location=[lat, lon],
+    tiles=folium.TileLayer(
+        "OpenStreetMap", headers={"X-Requested-With": "<name of your application>"}
+    ),
+    zoom_start=zoom_start,
+)
+```
+
 ### Other tilesets
 
 For a list of many more tile providers go to https://leaflet-extras.github.io/leaflet-providers/preview/.
