@@ -121,6 +121,8 @@ class Timeline(JSCSSMixin, GeoJson):
     ):
         super().__init__(data, name=name, overlay=overlay, control=control, show=show)
         self._name = "Timeline"
+        # L.timeline only accepts a FeatureCollection
+        self.convert_to_feature_collection()
 
         if get_interval is not None:
             kwargs["get_interval"] = get_interval
