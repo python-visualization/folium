@@ -36,7 +36,7 @@ from folium.features import Control
 m = folium.Map(location=[45, 0], zoom_start=4)
 
 control = Control(
-    "fullscreen",
+    "FullScreen",
     position="topright",
     # Any plugin options become JS options.
     title="View Fullscreen",
@@ -46,11 +46,11 @@ control = Control(
 # Add the plugin's JS/CSS assets.
 control.add_js_link(
     "leaflet-fullscreen",
-    "https://unpkg.com/leaflet-fullscreen@1.6.0/dist/leaflet.fullscreen.umd.js",
+    "https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.0/Control.FullScreen.min.js",
 )
 control.add_css_link(
     "leaflet-fullscreen",
-    "https://unpkg.com/leaflet.fullscreen@1.6.0/Control.FullScreen.css",
+    "https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.0/Control.FullScreen.css",
 )
 
 control.add_to(m)

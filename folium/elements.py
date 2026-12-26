@@ -40,13 +40,25 @@ class JSCSSMixin(MacroElement):
             figure, Figure
         ), "You cannot render this Element if it is not in a Figure."
 
+        self._add_links_to_header(figure)
+
+        super().render(**kwargs)
+
+    def _add_links_to_header(self, figure: Figure) -> None:
+        """Add the JS and CSS links of this element to the header of the figure.
+
+        A link replaces an earlier one with the same name, so that each resource
+        is loaded once. A script and a stylesheet never replace each other.
+        """
         for name, url in self.default_js:
+            if isinstance(figure.header._children.get(name), CssLink):
+                name = f"{name}_js"
             figure.header.add_child(JavascriptLink(url), name=name)
 
         for name, url in self.default_css:
+            if isinstance(figure.header._children.get(name), JavascriptLink):
+                name = f"{name}_css"
             figure.header.add_child(CssLink(url), name=name)
-
-        super().render(**kwargs)
 
     def add_css_link(self, name: str, url: str) -> None:
         """Add or update css resource link."""

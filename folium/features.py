@@ -15,7 +15,6 @@ import numpy as np
 import requests
 from branca.colormap import ColorMap, LinearColormap, StepColormap
 from branca.element import (
-    CssLink,
     Div,
     Element,
     Figure,
@@ -924,10 +923,7 @@ class GeoJson(Layer):
         """
         figure = get_and_assert_figure_root(self)
         if isinstance(icon, JSCSSMixin):
-            for name, url in icon.default_js:
-                figure.header.add_child(JavascriptLink(url), name=name)
-            for name, url in icon.default_css:
-                figure.header.add_child(CssLink(url), name=name)
+            icon._add_links_to_header(figure)
         header = getattr(icon._template.module, "header", None)
         if header is not None:
             figure.header.add_child(Element(header(icon, {})), name=icon.get_name())
