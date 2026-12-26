@@ -1764,7 +1764,11 @@ class Choropleth(FeatureGroup):
 
             # We add the colorscale
             nb_bins = len(bin_edges) - 1
-            color_range = color_brewer(fill_color, n=nb_bins)
+            # ColorBrewer schemes have at least 3 colors. With fewer bins,
+            # use the ends of the 3 color scheme.
+            color_range = color_brewer(fill_color, n=max(nb_bins, 3))
+            if nb_bins < 3:
+                color_range = [color_range[0], color_range[-1]][-nb_bins:]
             self.color_scale = StepColormap(
                 color_range,
                 index=list(bin_edges),
