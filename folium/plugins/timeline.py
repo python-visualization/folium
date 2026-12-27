@@ -1,3 +1,4 @@
+import json
 from typing import Any, Self, TextIO
 
 from branca.element import MacroElement
@@ -136,6 +137,17 @@ class Timeline(GeoJson):
         return get_bounds(self.data, lonlat=True)
 
 
+def _to_timeline_time(value: str | int | float | None) -> int | float | JsCode | None:
+    """Return the number that Leaflet.timeline needs for `start` and `end`."""
+    if not isinstance(value, str):
+        return value
+    try:
+        return float(value)
+    except ValueError:
+        # A date, parsed the same way as the dates of the features.
+        return JsCode(f"new Date({json.dumps(value)}).getTime()")
+
+
 class TimelineSlider(JSCSSMixin, MacroElement):
     """
     Creates a timeline slider for timeline layers.
@@ -232,8 +244,8 @@ class TimelineSlider(JSCSSMixin, MacroElement):
         self._name = "TimelineSlider"
 
         kwargs["auto_play"] = auto_play
-        kwargs["start"] = start
-        kwargs["end"] = end
+        kwargs["start"] = _to_timeline_time(start)
+        kwargs["end"] = _to_timeline_time(end)
         kwargs["enable_playback"] = enable_playback
         kwargs["enable_keyboard_controls"] = enable_keyboard_controls
         kwargs["show_ticks"] = show_ticks
