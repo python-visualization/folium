@@ -201,6 +201,34 @@ def test_topojson_get_bounds_with_transform():
     assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
 
 
+@pytest.mark.parametrize(
+    "arc, transform",
+    [
+        ([[4, 50, 100], [5, 51, 200]], None),
+        (
+            [[2, 8, 100, 1], [2, -4, 200, 2]],
+            {"scale": [0.5, 0.25], "translate": [3, 49]},
+        ),
+    ],
+)
+def test_topojson_get_bounds_extra_dimensions(arc, transform):
+    """Only the first two coordinates contribute to bounds."""
+    topology = {
+        "type": "Topology",
+        "objects": {"trail": {"type": "LineString", "arcs": [0]}},
+        "arcs": [arc],
+    }
+    if transform is not None:
+        topology["transform"] = transform
+    original = copy.deepcopy(topology)
+    map_ = folium.Map()
+    topojson = folium.TopoJson(topology, "objects.trail").add_to(map_)
+
+    assert topojson.get_bounds() == [[50, 4], [51, 5]]
+    assert map_.get_bounds() == [[50, 4], [51, 5]]
+    assert topology == original
+
+
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
 @pytest.mark.parametrize(
     "properties, fields",
