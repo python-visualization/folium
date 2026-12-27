@@ -2,7 +2,7 @@ from typing import Any
 
 from branca.element import MacroElement
 
-from folium.elements import JSCSSMixin, leaflet_method
+from folium.elements import JSCSSMixin, MethodCall, leaflet_method
 from folium.map import FeatureGroup
 from folium.template import Template
 from folium.utilities import JsCode, TypeJsonValue, TypePosition, remove_empty
@@ -117,11 +117,23 @@ class GeoMan(JSCSSMixin, MacroElement):
     def disable_draw(self) -> None:
         pass
 
-    @leaflet_method
     def set_path_options(
-        self, *, options_modifier: dict[str, Any], **options: Any
+        self, *, options_modifier: dict[str, Any] | None = None, **options: Any
     ) -> None:
-        pass
+        """Set the style of the shapes that will be drawn.
+
+        Parameters
+        ----------
+        options_modifier: dict, optional
+            How to apply the options. Use `ignore_shapes` for a list of shapes to
+            leave as they are, and `merge` to keep the current style and only
+            change the given options.
+        **options
+            Path options, for example `color="red"`.
+        """
+        self.add_child(
+            MethodCall(self, "set_path_options", options, **(options_modifier or {}))
+        )
 
     @leaflet_method
     def enable_global_edit_mode(self, **options: Any) -> None:
@@ -156,9 +168,13 @@ class GeoMan(JSCSSMixin, MacroElement):
         pass
 
     @leaflet_method
-    def enable_global_rotation_mode(self) -> None:
+    def enable_global_rotate_mode(self) -> None:
         pass
 
     @leaflet_method
-    def disable_global_rotation_mode(self) -> None:
+    def disable_global_rotate_mode(self) -> None:
         pass
+
+    # Keep the names these methods had before they matched Leaflet-Geoman.
+    enable_global_rotation_mode = enable_global_rotate_mode
+    disable_global_rotation_mode = disable_global_rotate_mode
