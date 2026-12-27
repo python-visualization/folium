@@ -305,7 +305,8 @@ class VegaLite(MacroElement):
         """Return the `width` or `height` of the chart as a size for the div."""
         size = self.data.get(key, "100%")
         # With a step size, such as {"step": 20}, Vega-Lite computes the total.
-        return "100%" if isinstance(size, dict) else size
+        # With "container", the chart takes the size of the div around it.
+        return "100%" if isinstance(size, dict) or size == "container" else size
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         """Renders the HTML representation of the element."""
