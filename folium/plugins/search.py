@@ -49,12 +49,12 @@ class Search(JSCSSMixin, MacroElement):
         {% macro reset_style(this) %}
             {% if this.is_geojson %}
             {{this.layer.get_name()}}.resetStyle();
-            {% endif %}
             {# TopoJson and GeoJson without a style_function apply styles after loading. #}
             {% if not this.layer.style %}
             {{this.layer.get_name()}}.setStyle(function(feature) {
                 return feature.properties && feature.properties.style;
             });
+            {% endif %}
             {% endif %}
         {% endmacro %}
 
@@ -100,9 +100,11 @@ class Search(JSCSSMixin, MacroElement):
                             .openPopup().unbindPopup();
                     }
                 })
+                {% if this.is_geojson %}
                 {{this.layer.get_name()}}searchControl.on('search:collapsed', function(e) {
                     {{ reset_style(this) }}
                 });
+                {% endif %}
             // L.Control.Search adds its layer to the map when the control is
             // added. Remove it again if it was not on the map before, e.g.
             // show=False or a child of a hidden FeatureGroup.
