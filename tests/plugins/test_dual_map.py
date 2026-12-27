@@ -188,6 +188,30 @@ def test_dual_map_tree_layer_control():
     assert tree["children"][0]["layer"] is group
 
 
+def test_dual_map_keep_in_front():
+    """Each map keeps its own layers in front, also when rendered again."""
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    group = folium.FeatureGroup().add_to(m)
+    nested = folium.FeatureGroup().add_to(group)
+    right_only = folium.FeatureGroup().add_to(m.m2)
+    m.keep_in_front(group, nested)
+    m.m2.keep_in_front(right_only)
+
+    for _ in range(2):
+        out = normalize(m.get_root().render())
+        group_copy = next(iter(m.m2._children.values()))
+        nested_copy = next(iter(group_copy._children.values()))
+        for side, layers in (
+            (m.m1, [group, nested]),
+            (m.m2, [group_copy, nested_copy, right_only]),
+        ):
+            name = f"{side.get_name()}_objects_in_front"
+            calls = "".join(f"{layer.get_name()}.bringToFront();" for layer in layers)
+            assert out.count(f"function {name}()") == 1
+            assert normalize(f"function {name}() {{{calls}}};") in out
+            assert out.count(f"var {side.get_name()} = L.map(") == 1
+
+
 def test_dual_map_js_code_parameters():
     """An element in the parameters of a JsCode object is on the same map."""
     m = folium.plugins.DualMap((0, 0), tiles=None)

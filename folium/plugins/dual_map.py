@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any, Literal, Self
+from typing import Any, Literal, Self, cast
 
 from branca.element import Element, Figure, MacroElement
 
@@ -157,6 +157,23 @@ class DualMap(JSCSSMixin, MacroElement):
             # m2 has already been rendered, so render the child here:
             child_copy.render()
             self.children_for_m2_copied.append(child._id)
+
+        self._keep_copies_in_front()
+
+    def _keep_copies_in_front(self) -> None:
+        """Let the second map keep its own copies of the shared layers in front."""
+        layers = self.m2.objects_to_stay_in_front
+        copies = [
+            cast(Layer, self._copies_for_m2.get(layer, layer)) for layer in layers
+        ]
+        if copies == layers:
+            return
+        self.m2.objects_to_stay_in_front = copies
+        # m2 has already been rendered, so replace its script:
+        figure = self.get_root()
+        assert isinstance(figure, Figure)
+        script = self.m2._template.module.script(self.m2, {})
+        figure.script.add_child(Element(script), name=self.m2.get_name())
 
     def fit_bounds(self, *args: Any, **kwargs: Any) -> None:
         for m in (self.m1, self.m2):
