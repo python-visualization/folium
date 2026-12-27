@@ -40,11 +40,13 @@ def test_heat_map_with_time():
     tmpl = Template("""
         var times = {{this.times}};
 
-        {{this._parent.get_name()}}.timeDimension = L.timeDimension(
+        var {{this.get_name()}}_timeDimension = L.timeDimension(
             {times : times, currentTime: new Date({{this.start_index + 1}})}
         );
+        {{this._parent.get_name()}}.timeDimension = {{this.get_name()}}_timeDimension;
 
         var {{this._control_name}} = new L.Control.TimeDimensionCustom({{ this.index|tojson }}, {
+            timeDimension: {{this.get_name()}}_timeDimension,
             autoPlay: {{this.auto_play}},
             backwardButton: {{this.backward_button}},
             displayDate: {{this.display_index}},
@@ -67,7 +69,8 @@ def test_heat_map_with_time():
             .addTo({{this._parent.get_name()}});
 
             var {{this.get_name()}} = new TDHeatmap({{ this.data|tojson }},
-            {pane: {{ this.pane|tojson }},
+            {timeDimension: {{this.get_name()}}_timeDimension,
+            pane: {{ this.pane|tojson }},
             heatmapOptions: {
                     radius: {{this.radius}},
                     blur: {{this.blur}},
@@ -97,6 +100,33 @@ def test_heat_map_with_time_bounds():
 
     assert hm.get_bounds() == [[48.0, 3.0], [52.0, 6.0]]
     assert m.get_bounds() == [[48.0, 3.0], [52.0, 7.0]]
+
+
+def test_heat_map_with_time_in_feature_group():
+    m = folium.Map()
+    group = folium.FeatureGroup().add_to(m)
+    hm = plugins.HeatMapWithTime([[[48.0, 5.0]]]).add_to(group)
+
+    out = normalize(m._parent.render())
+    dimension = f"{hm.get_name()}_timeDimension"
+    assert f"{m.get_name()}.timeDimension = {dimension};" in out
+    assert f"timeSteps: 1}}).addTo({m.get_name()});" in out
+    assert f"{hm.get_name()}.addTo({group.get_name()});" in out
+
+
+def test_heat_map_with_time_uses_its_own_time_dimension():
+    m = folium.Map()
+    layers = [
+        plugins.HeatMapWithTime([[[48.0, 5.0]]] * n, show=False).add_to(m)
+        for n in (2, 3)
+    ]
+
+    out = normalize(m._parent.render())
+    for hm in layers:
+        dimension = f"{hm.get_name()}_timeDimension"
+        assert f"var {dimension} = L.timeDimension(" in out
+        # once in the options of the control and once in those of the layer
+        assert out.count(f"{{timeDimension: {dimension},") == 2
 
 
 @pytest.mark.parametrize("start_index, expected", [(0, 1), (5, 6), (-1, 10)])
@@ -153,7 +183,7 @@ def test_heat_map_with_time_pane(pane):
 
     out = normalize(m._parent.render())
     assert hm.pane == pane
-    assert f'{{pane: "{pane}",heatmapOptions:' in out
+    assert f'pane: "{pane}",heatmapOptions:' in out
     assert "new PanedHeatmapOverlay(heatmapCfg,options.pane)" in out
 
 

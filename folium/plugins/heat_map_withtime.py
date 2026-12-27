@@ -1,11 +1,15 @@
 from collections.abc import Iterable
 from typing import Any, Literal, TypeAlias, TypeVar
 
+from branca.element import Element
+
 from folium.elements import JSCSSMixin
+from folium.folium import Map
 from folium.map import Layer
 from folium.template import Template
 from folium.utilities import (
     TypePosition,
+    get_obj_in_upper_tree,
     if_pandas_df_convert_to_numpy,
     none_max,
     none_min,
@@ -176,11 +180,13 @@ class HeatMapWithTime(JSCSSMixin, Layer):
 
             var times = {{this.times}};
 
-            {{this._parent.get_name()}}.timeDimension = L.timeDimension(
+            var {{this.get_name()}}_timeDimension = L.timeDimension(
                 {times : times, currentTime: new Date({{this.start_index + 1}})}
             );
+            {{this.parent_map.get_name()}}.timeDimension = {{this.get_name()}}_timeDimension;
 
             var {{this._control_name}} = new L.Control.TimeDimensionCustom({{ this.index|tojson }}, {
+                timeDimension: {{this.get_name()}}_timeDimension,
                 autoPlay: {{this.auto_play}},
                 backwardButton: {{this.backward_button}},
                 displayDate: {{this.display_index}},
@@ -200,10 +206,11 @@ class HeatMapWithTime(JSCSSMixin, Layer):
                 timeSliderDragUpdate: {{this.time_slider_drag_update}},
                 timeSteps: {{this.index_steps}}
                 })
-                .addTo({{this._parent.get_name()}});
+                .addTo({{this.parent_map.get_name()}});
 
                 var {{this.get_name()}} = new TDHeatmap({{ this.data|tojson }},
-                {pane: {{ this.pane|tojson }},
+                {timeDimension: {{this.get_name()}}_timeDimension,
+                pane: {{ this.pane|tojson }},
                 heatmapOptions: {
                         radius: {{this.radius}},
                         blur: {{this.blur}},
@@ -243,6 +250,8 @@ class HeatMapWithTime(JSCSSMixin, Layer):
             "https://cdn.jsdelivr.net/npm/leaflet-timedimension@1.1.1/dist/leaflet.timedimension.control.css",
         )
     ]
+
+    parent_map: Element
 
     data: list[list[list[float]]]
     index: list[str]
@@ -365,6 +374,11 @@ class HeatMapWithTime(JSCSSMixin, Layer):
         self.play_reverse_button = "true"
         self.time_slider_drag_update = "false"
         self.style_NS = "leaflet-control-timecontrol"
+
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        # The time control goes on the map, also if the layer is in a group.
+        self.parent_map = get_obj_in_upper_tree(self, Map)
+        super().render(**kwargs)
 
     def _get_self_bounds(self) -> list[list[float | None]]:
         """
