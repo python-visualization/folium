@@ -280,6 +280,16 @@ def test_popup_escapes_elements(element):
     assert text in html.render()
 
 
+@pytest.mark.parametrize("cls", [Popup, Tooltip])
+def test_popup_and_tooltip_with_script_element(cls):
+    # The browser would end the script of the map at the first `</script>`.
+    m = Map()
+    cls("<script>let a = 1;</script>").add_to(Marker([0, 0]).add_to(m))
+    rendered = m.get_root().render()
+    assert r"<script>let a = 1;<\/script>" in rendered
+    assert "let a = 1;</script>" not in rendered
+
+
 def test_popup_backslashes():
     m = Map()
     # A backslash followed by a digit would become an illegal octal escape

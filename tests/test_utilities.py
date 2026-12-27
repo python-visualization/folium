@@ -293,6 +293,8 @@ def test_image_to_url_svg(tmp_path):
         ("${x}", r"\${x}"),
         ("$5 and {x}", "$5 and {x}"),
         (r"\${x}", r"\\\${x}"),
+        ("<script>a</script>", r"<script>a<\/script>"),
+        ("</SCRIPT></b>", r"<\/SCRIPT></b>"),
     ],
 )
 def test_escape_backticks(text, result):

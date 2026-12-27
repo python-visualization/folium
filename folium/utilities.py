@@ -4,6 +4,7 @@ import copy
 import json
 import math
 import os
+import re
 import tempfile
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -458,10 +459,13 @@ def escape_backticks(text: str, interpolate: bool = False) -> str:
 
     Backslashes, backticks and ``${`` are escaped, so the text is kept as-is
     instead of ending the literal or being evaluated as an interpolation.
+    ``</script`` is escaped too, since it would end the script element that
+    holds the literal.
     Pass ``interpolate=True`` to leave ``${...}`` untouched, for templates
     that are meant to fill in JS variables.
     """
     text = text.replace("\\", "\\\\").replace("`", "\\`")
+    text = re.sub("</(?=script)", r"<\\/", text, flags=re.IGNORECASE)
     if not interpolate:
         text = text.replace("${", "\\${")
     return text
