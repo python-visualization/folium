@@ -6,6 +6,7 @@ Leaflet GeoJson and miscellaneous features.
 import functools
 import html
 import json
+import math
 import operator
 import warnings
 from collections.abc import Callable, Iterable, Sequence
@@ -15,7 +16,6 @@ import numpy as np
 import requests
 from branca.colormap import ColorMap, LinearColormap, StepColormap
 from branca.element import (
-    CssLink,
     Div,
     Element,
     Figure,
@@ -856,6 +856,28 @@ class GeoJson(Layer):
                 "data['features'] and returns a dictionary."
             )
 
+    @staticmethod
+    def _has_unique_identifiers(
+        values: Iterable[Any], *, javascript: bool = True
+    ) -> bool:
+        """Check candidate style keys without collecting a whole invalid column."""
+        seen: set[str | int | float] = set()
+        for value in values:
+            if not isinstance(value, (str, int, float)):
+                return False
+            # JavaScript compares numeric switch cases as binary64 numbers.
+            if javascript and isinstance(value, int):
+                try:
+                    value = float(value)
+                except OverflowError:
+                    return False
+            if isinstance(value, float) and not math.isfinite(value):
+                return False
+            if value in seen:
+                return False
+            seen.add(value)
+        return True
+
     def find_identifier(self) -> str:
         """Find a unique identifier for each feature, create it if needed.
 
@@ -866,29 +888,42 @@ class GeoJson(Layer):
 
         """
         feats = self.data["features"]
-        # Each feature has an 'id' field with a unique value.
-        unique_ids = {feat.get("id", None) for feat in feats}
-        if None not in unique_ids and len(unique_ids) == len(feats):
+        if self._has_unique_identifiers(feat.get("id") for feat in feats):
             return "feature.id"
-        # Each feature has a unique string or int property.
-        if all(isinstance(feat.get("properties", None), dict) for feat in feats):
+        # Properties can be used as switch keys under the same rules as IDs.
+        if all(isinstance(feat.get("properties"), dict) for feat in feats):
             for key in feats[0]["properties"]:
-                unique_values = {
-                    feat["properties"].get(key, None)
-                    for feat in feats
-                    if isinstance(feat["properties"].get(key, None), (str, int))
-                }
-                if len(unique_values) == len(feats):
+                if self._has_unique_identifiers(
+                    feat["properties"].get(key) for feat in feats
+                ):
                     if key.isidentifier():
                         return f"feature.properties.{key}"
                     # Keys like "Time (UTC)" or "@id" need bracket notation
                     # to be valid Javascript.
                     return f"feature.properties[{_to_escaped_json(key)}]"
-        # We add an 'id' field with a unique value to the data.
         if self.embed:
-            for i, feature in enumerate(feats):
-                feature["id"] = str(i)
-            return "feature.id"
+            member = "id"
+            if self._has_unique_identifiers(
+                (feat.get("id") for feat in feats), javascript=False
+            ):
+                # Preserve distinct Python IDs for callbacks even when they
+                # collide in JavaScript. Avoid overwriting foreign members.
+                member = "_folium_id"
+                while any(
+                    member in feat and feat[member] != str(i)
+                    for i, feat in enumerate(feats)
+                ):
+                    member += "_"
+
+            # A caller may reuse the collection across layers or include the
+            # same feature twice. Keep the generated IDs local to each entry.
+            self.data = {
+                **self.data,
+                "features": [
+                    {**feature, member: str(i)} for i, feature in enumerate(feats)
+                ],
+            }
+            return f"feature.{member}"
         raise ValueError(
             "There is no unique identifier for each feature and because "
             "`embed=False` it cannot be added. Consider adding an `id` "
@@ -924,10 +959,7 @@ class GeoJson(Layer):
         """
         figure = get_and_assert_figure_root(self)
         if isinstance(icon, JSCSSMixin):
-            for name, url in icon.default_js:
-                figure.header.add_child(JavascriptLink(url), name=name)
-            for name, url in icon.default_css:
-                figure.header.add_child(CssLink(url), name=name)
+            icon._add_links_to_header(figure)
         header = getattr(icon._template.module, "header", None)
         if header is not None:
             figure.header.add_child(Element(header(icon, {})), name=icon.get_name())
@@ -974,14 +1006,12 @@ class GeoJsonStyleMapper:
         """Internal function to create the mapping."""
         mapping: TypeStyleMapping = {}
         for feature in self.data["features"]:
-            content = func(feature)
+            # Copy, so the dict of the user keeps its objects.
+            content = dict(func(feature))
             if switch == "style":
                 for key, value in content.items():
                     if isinstance(value, MacroElement):
-                        # Make sure objects are rendered:
-                        if value._parent is None:
-                            value._parent = self.geojson_obj
-                            value.render()
+                        self._render_in_figure(value)
                         # Replace objects with their Javascript var names:
                         content[key] = "{{'" + value.get_name() + "'}}"
             key = self._to_key(content)
@@ -989,6 +1019,21 @@ class GeoJsonStyleMapper:
             mapping.setdefault(key, []).append(feature_id)  # type: ignore
         self._set_default_key(mapping)
         return mapping
+
+    def _render_in_figure(self, element: MacroElement) -> None:
+        """Declare an element of a style in the figure of the GeoJson object.
+
+        The element can be used by several maps, or be a child of another one.
+        """
+        figure = get_and_assert_figure_root(self.geojson_obj)
+        if (
+            element.get_root() is figure
+            or element.get_name() in figure.script._children
+        ):
+            return
+        parent, element._parent = element._parent, self.geojson_obj
+        element.render()
+        element._parent = parent
 
     def get_feature_id(self, feature: dict) -> str | int | float:
         """Return a value identifying the feature.
@@ -1185,8 +1230,8 @@ class TopoJson(JSCSSMixin, Layer):
                 dict(geometry) for geometry in parent[last_key]["geometries"]
             ]
         for feature in self._get_geometries():
-            properties = dict(feature.get("properties", {}))
-            properties["style"] = dict(properties.get("style", {}))
+            properties = dict(feature.get("properties") or {})
+            properties["style"] = dict(properties.get("style") or {})
             feature["properties"] = properties
             properties["style"].update(self.style_function(feature))
 
@@ -1228,7 +1273,7 @@ class TopoJson(JSCSSMixin, Layer):
 
         for arc in self.data["arcs"]:
             x, y = 0, 0
-            for dx, dy in arc:
+            for dx, dy, *_ in arc:
                 x = x + dx if is_quantized else dx
                 y = y + dy if is_quantized else dy
                 xmin = none_min(x, xmin)
@@ -1751,6 +1796,10 @@ class Choropleth(FeatureGroup):
                         f' Invalid value "{bins}" received.'
                     )
                 bin_edges = np.array(jenks_breaks(real_values, bins), dtype=float)
+                # Jenks breaks are inclusive upper bounds. Move each inner
+                # edge up one float so values on the break keep their class
+                # in both the color scale and the np.digitize lookup below.
+                bin_edges[1:-1] = np.nextafter(bin_edges[1:-1], np.inf)
             else:
                 _, bin_edges = np.histogram(real_values, bins=bins)
 
@@ -2087,7 +2136,12 @@ class CustomIcon(Icon):
             icon_url=image_to_url(icon_image),
             icon_size=icon_size,
             icon_anchor=icon_anchor,
-            shadow_url=shadow_image and image_to_url(shadow_image),
+            shadow_url=(
+                None
+                if shadow_image is None
+                or (isinstance(shadow_image, str) and not shadow_image)
+                else image_to_url(shadow_image)
+            ),
             shadow_size=shadow_size,
             shadow_anchor=shadow_anchor,
             popup_anchor=popup_anchor,

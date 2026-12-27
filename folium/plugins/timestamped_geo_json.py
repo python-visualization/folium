@@ -164,9 +164,18 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                 if (!this._duration) {
                     minTime = -Infinity;
                 }
-                return L.TimeDimension.Layer.GeoJson.prototype._getFeatureBetweenDates.call(
+                var visible = L.TimeDimension.Layer.GeoJson.prototype._getFeatureBetweenDates.call(
                     this, feature, minTime, maxTime
                 );
+                // Leaflet.TimeDimension 1.1.1 returns the entire route when its
+                // last timestamp is at the start of the time window.
+                if (visible && this._duration && visible.geometry.type === "LineString") {
+                    var times = this._getFeatureTimes(feature);
+                    if (times[times.length - 1] === minTime) {
+                        visible.geometry.coordinates = feature.geometry.coordinates.slice(times.indexOf(minTime));
+                    }
+                }
+                return visible;
             };
             {{this.get_name()}}.addTo({{this._parent.get_name()}});
             {% if this.date_display_format is not none %}

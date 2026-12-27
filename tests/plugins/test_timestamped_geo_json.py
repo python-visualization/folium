@@ -5,6 +5,8 @@ Test TimestampedGeoJson
 """
 
 import json
+import shutil
+import subprocess
 
 import numpy as np
 import pytest
@@ -199,9 +201,18 @@ def test_timestamped_geo_json():
             if (!this._duration) {
                 minTime = -Infinity;
             }
-            return L.TimeDimension.Layer.GeoJson.prototype._getFeatureBetweenDates.call(
+            var visible = L.TimeDimension.Layer.GeoJson.prototype._getFeatureBetweenDates.call(
                 this, feature, minTime, maxTime
             );
+            // Leaflet.TimeDimension 1.1.1 returns the entire route when its
+            // last timestamp is at the start of the time window.
+            if (visible && this._duration && visible.geometry.type === "LineString") {
+                var times = this._getFeatureTimes(feature);
+                if (times[times.length - 1] === minTime) {
+                    visible.geometry.coordinates = feature.geometry.coordinates.slice(times.indexOf(minTime));
+                }
+            }
+            return visible;
         };
         {{this.get_name()}}.addTo({{this._parent.get_name()}});
     """)  # noqa
@@ -280,3 +291,39 @@ def test_timestamped_geo_json_with_timestamps():
     assert json.loads(layer.data)["features"][0]["properties"]["times"] == [
         "2020-01-02T00:00:00"
     ]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+def test_timestamped_geo_json_finished_route():
+    data = {"type": "FeatureCollection", "features": []}
+    layer = plugins.TimestampedGeoJson(data, duration="PT1S")
+    layer.add_to(folium.Map())
+    name = layer.get_name()
+    script = layer._template.module.script(layer)
+    start = script.index(f"{name}._getFeatureBetweenDates =")
+    override = script[start : script.index(f"{name}.addTo(")]
+    # Simulate the plugin returning the entire feature at the time boundary.
+    setup = f"""
+        const assert = require("assert");
+        const prototype = {{
+            _getFeatureBetweenDates: feature => JSON.parse(JSON.stringify(feature))
+        }};
+        const L = {{TimeDimension: {{Layer: {{GeoJson: {{prototype}}}}}}}};
+        const {name} = {{
+            _duration: {layer.duration},
+            _getFeatureTimes: feature => feature.properties.times,
+        }};
+    """
+    check = f"""
+        const coordinates = [[0, 0], [1, 1], [2, 2]];
+        function visible(type, times) {{
+            const feature = {{geometry: {{type, coordinates}}, properties: {{times}}}};
+            return {name}._getFeatureBetweenDates(feature, 20, 1020).geometry.coordinates;
+        }}
+        assert.deepStrictEqual(visible("LineString", [0, 10, 20]), [[2, 2]]);
+        assert.deepStrictEqual(visible("LineString", [0, 19.5, 20]), [[2, 2]]);
+        assert.deepStrictEqual(visible("LineString", [0, 20, 20]), [[1, 1], [2, 2]]);
+        assert.deepStrictEqual(visible("LineString", [25, 30, 40]), coordinates);
+        assert.deepStrictEqual(visible("MultiPoint", [0, 10, 20]), coordinates);
+    """
+    subprocess.run(["node"], input=setup + override + check, text=True, check=True)

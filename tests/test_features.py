@@ -13,6 +13,7 @@ import warnings
 import numpy as np
 import pytest
 from branca.element import Element
+from branca.utilities import color_brewer
 
 import folium
 from folium import Choropleth, ClickForMarker, GeoJson, Map, Popup
@@ -67,7 +68,10 @@ def test_topojson_non_collection_geometry_without_type():
     assert topojson.data["objects"]["shape"]["properties"]["style"] == {"color": "red"}
 
 
-def test_topojson_style_does_not_change_input_data():
+@pytest.mark.parametrize(
+    "properties", [{"name": "A"}, None, {"name": "A", "style": None}]
+)
+def test_topojson_style_does_not_change_input_data(properties):
     """Layers made from the same dict keep their own style."""
     topology = {
         "type": "Topology",
@@ -75,7 +79,7 @@ def test_topojson_style_does_not_change_input_data():
             "shapes": {
                 "type": "GeometryCollection",
                 "geometries": [
-                    {"type": "Polygon", "arcs": [[0]], "properties": {"name": "A"}}
+                    {"type": "Polygon", "arcs": [[0]], "properties": properties}
                 ],
             }
         },
@@ -198,6 +202,34 @@ def test_topojson_get_bounds_with_transform():
     topojson = folium.TopoJson(topology, "objects.shape")
 
     assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+
+
+@pytest.mark.parametrize(
+    "arc, transform",
+    [
+        ([[4, 50, 100], [5, 51, 200]], None),
+        (
+            [[2, 8, 100, 1], [2, -4, 200, 2]],
+            {"scale": [0.5, 0.25], "translate": [3, 49]},
+        ),
+    ],
+)
+def test_topojson_get_bounds_extra_dimensions(arc, transform):
+    """Only the first two coordinates contribute to bounds."""
+    topology = {
+        "type": "Topology",
+        "objects": {"trail": {"type": "LineString", "arcs": [0]}},
+        "arcs": [arc],
+    }
+    if transform is not None:
+        topology["transform"] = transform
+    original = copy.deepcopy(topology)
+    map_ = folium.Map()
+    topojson = folium.TopoJson(topology, "objects.trail").add_to(map_)
+
+    assert topojson.get_bounds() == [[50, 4], [51, 5]]
+    assert map_.get_bounds() == [[50, 4], [51, 5]]
+    assert topology == original
 
 
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
@@ -552,6 +584,129 @@ def test_geojson_marker_with_beautify_icon():
     assert "new L.BeautifyIcon.Icon(iconOptions)" in html
     for _, url in BeautifyIcon.default_js + BeautifyIcon.default_css:
         assert url in html
+
+
+def test_geojson_generated_ids_are_local_to_the_layer():
+    feature = {
+        "type": "Feature",
+        "properties": None,
+        "geometry": {"type": "Point", "coordinates": [0, 0]},
+    }
+    data = {
+        "type": "FeatureCollection",
+        "features": [feature, feature, dict(feature, id="original")],
+        "name": "stations",
+    }
+    original = copy.deepcopy(data)
+    unstyled = GeoJson(data)
+    layer = GeoJson(data, style_function=lambda f: {"color": "blue"})
+
+    assert data == unstyled.data == original
+    assert layer.data["name"] == "stations"
+    assert [f["id"] for f in layer.data["features"]] == ["0", "1", "2"]
+    assert layer.data["features"][0]["geometry"] is feature["geometry"]
+    assert layer.find_identifier() == "feature.id"
+
+
+def test_geojson_external_float_properties_for_style_and_highlight(tmp_path):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"tag": ["shared"], "mile post": mile},
+                "geometry": {"type": "Point", "coordinates": [mile, 0]},
+            }
+            for mile in (0.25, 0.75)
+        ],
+    }
+    path = tmp_path / "stations.geojson"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    m = Map()
+    layer = GeoJson(
+        str(path),
+        embed=False,
+        style_function=lambda f: {"weight": f["properties"]["mile post"]},
+        highlight_function=lambda f: {"radius": f["properties"]["mile post"]},
+    ).add_to(m)
+
+    rendered = m.get_root().render()
+    assert layer.data == data
+    assert rendered.count('switch(feature.properties["mile post"])') == 2
+    assert rendered.count("case 0.25:") == 2
+    assert layer.style_map['{"weight": 0.25}'] == [0.25]
+    assert layer.highlight_map['{"radius": 0.25}'] == [0.25]
+
+
+@pytest.mark.parametrize(
+    "first", [None, [], {}, 1.0, float("nan"), float("inf"), 10**400]
+)
+def test_geojson_skips_unusable_identifier_candidates(first):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "id": first, "properties": {"x": first, "label": "a"}},
+            {"type": "Feature", "id": 1, "properties": {"x": 1, "label": "b"}},
+        ],
+    }
+    assert GeoJson(data).find_identifier() == "feature.properties.label"
+
+
+def test_geojson_distinguishes_large_ids_without_changing_callback_input():
+    # Adjacent Python ints can be the same Number in a JavaScript switch.
+    first = 2**53
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": first + i,
+                "_folium_id": "existing",
+                "properties": None,
+                "geometry": {"type": "Point", "coordinates": [i, 0]},
+            }
+            for i in range(2)
+        ],
+    }
+    m = Map()
+    layer = GeoJson(
+        data,
+        style_function=lambda f: {"weight": f["id"] - first},
+        highlight_function=lambda f: {"radius": f["id"] - first},
+    ).add_to(m)
+
+    rendered = m.get_root().render()
+    assert rendered.count("switch(feature._folium_id_)") == 2
+    assert layer.style_map['{"weight": 0}'] == ["0"]
+    assert layer.highlight_map['{"radius": 0}'] == ["0"]
+    assert layer.find_identifier() == layer.feature_identifier
+    assert [f["id"] for f in layer.data["features"]] == [first, first + 1]
+    assert all(f["_folium_id"] == "existing" for f in layer.data["features"])
+    assert all("_folium_id_" not in f for f in data["features"])
+
+
+def test_geojson_skips_keys_that_collide_in_javascript(tmp_path):
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": 2**53 + i,
+                "properties": {"n": 2**53 + i, "label": str(i)},
+                "geometry": None,
+            }
+            for i in range(2)
+        ],
+    }
+    layer = GeoJson(data)
+    assert layer.find_identifier() == "feature.properties.label"
+
+    for feature in data["features"]:
+        del feature["properties"]["label"]
+    path = tmp_path / "large.geojson"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="no unique identifier"):
+        GeoJson(str(path), embed=False, style_function=lambda f: {"weight": 1})
 
 
 def test_geojson_find_identifier():
@@ -935,6 +1090,39 @@ def test_choropleth_key_on_numeric_property_name():
     )
     style = choropleth.geojson.style_function(geojson_data)
     assert style["fillColor"] != "black"
+
+
+@pytest.mark.parametrize(
+    "use_jenks, bins, expected",
+    [
+        (True, 3, [0, 0, 0, 1, 1, 2, 2]),
+        (False, [1, 2, 11, 101], [0, 1, 1, 1, 2, 2, 2]),
+    ],
+)
+def test_choropleth_break_colors(use_jenks, bins, expected):
+    """Jenks breaks end a class, while histogram edges start the next one."""
+    values = [1, 2, 2, 10, 11, 100, 101]
+    features = [
+        {
+            "type": "Feature",
+            "id": str(i),
+            "properties": {},
+            "geometry": {"type": "Point", "coordinates": [i, 0]},
+        }
+        for i in range(len(values))
+    ]
+    layer = Choropleth(
+        {"type": "FeatureCollection", "features": features},
+        data={str(i): value for i, value in enumerate(values)},
+        key_on="feature.id",
+        bins=bins,
+        use_jenks=use_jenks,
+    )
+    colors = color_brewer("Blues", n=3)
+    for feature, value, group in zip(features, values, expected):
+        assert layer.geojson.style_function(feature)["fillColor"] == colors[group]
+        if use_jenks:
+            assert layer.color_scale.rgb_hex_str(value) == colors[group]
 
 
 VEGA_SCRIPT_PAYLOAD = "</script><script>alert(1)</script>"

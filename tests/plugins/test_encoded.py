@@ -1,5 +1,7 @@
 """Test PolyLineFromEncoded Plugin."""
 
+import pytest
+
 from folium import Map
 from folium.plugins import PolygonFromEncoded, PolyLineFromEncoded
 from folium.template import Template
@@ -75,3 +77,20 @@ def test_polygon_from_encoded():
     actual_render = polygon._template.module.script(polygon)
 
     assert normalize(expected_render) == normalize(actual_render)
+
+
+@pytest.mark.parametrize("cls", [PolyLineFromEncoded, PolygonFromEncoded])
+def test_encoded_bounds(cls):
+    """The points are the example in the docs of the Polyline Encoding Algorithm."""
+    m = Map()
+    cls(encoded=r"_p~iF~ps|U_ulLnnqC_mqNvxq`@").add_to(m)
+    assert m.get_bounds() == [[38.5, -126.453], [43.252, -120.2]]
+
+
+def test_encoded_bounds_with_precision():
+    line = PolyLineFromEncoded(encoded=r"_p~iF~ps|U_ulLnnqC_mqNvxq`@", precision=6)
+    assert line.get_bounds() == [[3.85, -12.6453], [4.3252, -12.02]]
+
+
+def test_encoded_bounds_without_points():
+    assert PolyLineFromEncoded(encoded="").get_bounds() == [[None, None], [None, None]]

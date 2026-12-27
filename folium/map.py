@@ -210,6 +210,7 @@ class FeatureGroup(Layer):
     _template = Template("""
         {% macro script(this, kwargs) %}
             var {{ this.get_name() }} = L.featureGroup(
+                [],
                 {{ this.options|tojavascript }}
             );
         {% endmacro %}
@@ -239,8 +240,7 @@ class LayerGroup(Layer):
     tick/untick the whole group.
 
     LayerGroup is the base class of FeatureGroup in Leaflet.
-    Unlike FeatureGroup, LayerGroup accepts custom options
-    that can be used in custom JavaScript code.
+    Both groups accept custom options for use in JavaScript code.
 
     Parameters
     ----------
@@ -264,6 +264,7 @@ class LayerGroup(Layer):
     _template = Template("""
         {% macro script(this, kwargs) %}
             var {{ this.get_name() }} = L.layerGroup(
+                [],
                 {{ this.options|tojavascript }}
             );
         {% endmacro %}
@@ -602,7 +603,7 @@ class Marker(MacroElement):
             self.icon = icon
 
         def render(self, **kwargs: Any) -> None:  # type: ignore[override]
-            figure = self.get_root()
+            figure = self.marker.get_root()
             assert isinstance(
                 figure, Figure
             ), "You cannot render this Element if it is not in a Figure."
@@ -652,12 +653,18 @@ class Marker(MacroElement):
             raise ValueError(
                 f"{self._name} location must be assigned when added directly to map."
             )
-        if self.icon:
-            self.add_child(self.SetIcon(marker=self, icon=self.icon))
         super().render()
+        if self.icon:
+            self.SetIcon(marker=self, icon=self.icon).render()
 
     def set_icon(self, icon: "Icon | DivIcon") -> None:
         """Set the icon for this Marker"""
+        if self.icon is not None and self.icon is not icon:
+            # Replacing a script in place would call setIcon before the new
+            # icon is defined. Let the next render append the call after it.
+            figure = self.get_root()
+            if isinstance(figure, Figure):
+                figure.script._children.pop(f"{self.get_name()}_set_icon", None)
         super().add_child(icon)
         self.icon = icon
 
@@ -689,15 +696,17 @@ class Popup(MacroElement):
     sticky: bool, default False
         True prevents map and other popup clicks from closing.
     lazy: bool, default False
-        True only loads the Popup content when clicking on the Marker.
+        True only loads the Popup content when the popup is opened for the
+        first time.
     """
 
     _template = Template("""
         var {{this.get_name()}} = L.popup({{ this.options|tojavascript }});
 
         {% set multiple = this.html._children|length > 1 %}
-        {% if this.lazy and this.html._children %}
-            {{ this._parent.get_name() }}.once('click', function() {
+        {% set lazy = this.lazy and this.html._children %}
+        {% if lazy %}
+            {{ this._parent.get_name() }}.once('popupopen', function() {
         {% endif %}
         {% if multiple %}
             var {{ this.get_name() }}_content = document.createElement('div');
@@ -715,16 +724,22 @@ class Popup(MacroElement):
         {% if multiple %}
             {{ this.get_name() }}.setContent({{ this.get_name() }}_content);
         {% endif %}
-        {% if this.lazy and this.html._children %}
+        {% if lazy %}
+            {# These use the content above, so they can't run before it exists. #}
+            {% for name, element in this.script._children.items() %}
+                {{element.render()}}
+            {% endfor %}
             });
         {% endif %}
 
         {{ this._parent.get_name() }}.bindPopup({{ this.get_name() }})
         {% if this.show %}.openPopup(){% endif %};
 
+        {% if not lazy %}
         {% for name, element in this.script._children.items() %}
             {{element.render()}}
         {% endfor %}
+        {% endif %}
     """)  # noqa
 
     header: Element

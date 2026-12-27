@@ -13,7 +13,7 @@ from branca.colormap import LinearColormap
 from branca.element import Figure
 
 import folium
-from folium import GeoJson, Map, TileLayer
+from folium import GeoJson, Map, TileLayer, VegaLite
 from folium.map import Class, CustomPane, Icon, LayerControl, Marker, Popup, Tooltip
 from folium.utilities import JsCode, normalize
 
@@ -22,6 +22,19 @@ tmpl = """
                 style="width: {width}; height: {height};">
                 {text}</div>
 """.format
+
+
+@pytest.mark.parametrize(
+    "group_type, factory",
+    [(folium.LayerGroup, "layerGroup"), (folium.FeatureGroup, "featureGroup")],
+)
+def test_group_options(group_type, factory):
+    m = Map(tiles=None)
+    group_type(custom_option="roads").add_to(m)
+
+    # Leaflet takes an array of layers first and the options second.
+    out = normalize(m.get_root().render())
+    assert f'L.{factory}([],{{"customOption": "roads",}})' in out
 
 
 def test_layer_control_initialization():
@@ -124,8 +137,31 @@ def test_popup_multiple_children(lazy):
     for name in popup.html._children:
         assert f"{popup.get_name()}_content.appendChild({name});" in rendered
     if lazy:
-        assert rendered.count(".once('click'") == 1
+        assert rendered.count(".once('popupopen'") == 1
     assert f"{marker.get_name()}.bindPopup({popup.get_name()})" in rendered
+
+
+@pytest.mark.parametrize("lazy", [False, True])
+def test_popup_chart(lazy):
+    """The script of a chart has to run where the div of the chart is defined."""
+    popup = Popup(lazy=lazy)
+    chart = VegaLite({"mark": "bar"}).add_to(popup)
+    marker = Marker([0, 0], popup=popup).add_to(Map(tiles=None))
+    marker.get_root().render()
+    rendered = normalize(popup._template.render(this=popup, kwargs={}))
+
+    if lazy:
+        start = f"{marker.get_name()}.once('popupopen',function() {{"
+        before, rest = rendered.split(start)
+        content, after = rest.split("});" + f"{marker.get_name()}.bindPopup(")
+        assert chart.get_name() not in before + after
+    else:
+        assert ".once(" not in rendered
+        content = rendered
+    div = content.index(f"var {chart.get_name()} = $(")
+    script = content.index(f"vegaEmbed({chart.get_name()},")
+    assert div < script
+    assert content.count("vegaEmbed(") == 1
 
 
 def test_popup_sticky():
@@ -267,6 +303,16 @@ def test_popup_escapes_elements(element):
     assert text in html.render()
 
 
+@pytest.mark.parametrize("cls", [Popup, Tooltip])
+def test_popup_and_tooltip_with_script_element(cls):
+    # The browser would end the script of the map at the first `</script>`.
+    m = Map()
+    cls("<script>let a = 1;</script>").add_to(Marker([0, 0]).add_to(m))
+    rendered = m.get_root().render()
+    assert r"<script>let a = 1;<\/script>" in rendered
+    assert "let a = 1;</script>" not in rendered
+
+
 def test_popup_backslashes():
     m = Map()
     # A backslash followed by a digit would become an illegal octal escape
@@ -372,6 +418,20 @@ def test_set_icon_clears_size_of_previous_icon():
     assert script.index(element) < script.index(set_icon)
     for prop in ("width", "height", "marginLeft", "marginTop"):
         assert f'.style.{prop} = "";' in script
+
+
+def test_replace_marker_icon_after_render():
+    m = Map(tiles=None)
+    marker = Marker([0, 0], icon=folium.DivIcon(html="Old")).add_to(m)
+    m.get_root().render()
+
+    icon = folium.DivIcon(html="New")
+    marker.set_icon(icon)
+    out = m.get_root().render()
+    call = f"{marker.get_name()}.setIcon({icon.get_name()});"
+    assert out.index(f"var {icon.get_name()} =") < out.index(call)
+    assert out.count(f"{marker.get_name()}.setIcon(") == 1
+    assert m.get_root().render() == out
 
 
 def test_icon_hex_marker_color():

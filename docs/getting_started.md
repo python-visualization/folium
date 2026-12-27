@@ -60,6 +60,10 @@ Choosing a tileset
 
 The default tiles are set to `OpenStreetMap`, but a selection of tilesets are also built in.
 
+```{note}
+Since September 2026, CARTO basemaps require a free API key (https://carto.com/basemaps/apikey/). Pass `api_key="YOUR_KEY"` to `folium.Map(..., tiles="cartodb positron", api_key="YOUR_KEY")` or `folium.TileLayer(...)`, otherwise CARTO returns placeholder "API KEY REQUIRED" tiles.
+```
+
 ```{code-cell} ipython3
 folium.Map((45.5236, -122.6750), tiles="cartodb positron")
 ```

@@ -66,6 +66,12 @@ def test_fast_marker_cluster():
     assert expected in out
 
 
+def test_fast_marker_cluster_bounds():
+    m = folium.Map()
+    FastMarkerCluster([[52, 4, "a"], [48, 11, "b"], [50, -1, "c"]]).add_to(m)
+    assert m.get_bounds() == [[48, -1], [52, 11]]
+
+
 @pytest.mark.parametrize(
     "case",
     [

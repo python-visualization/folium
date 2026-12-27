@@ -115,6 +115,33 @@ def test_added_link_is_rendered_only_by_its_own_map():
     assert LEAK_CSS not in other_html
 
 
+def test_js_and_css_links_with_the_same_name():
+    """A stylesheet doesn't replace a script with the same name, or vice versa."""
+    m = folium.Map()
+    first = folium.Control("Zoom").add_to(m)
+    first.add_js_link("same", "https://example.com/old.js")
+    first.add_css_link("same", LEAK_CSS)
+    # The links of other elements still replace links of the same kind.
+    folium.Control("Scale").add_to(m).add_js_link("same", LEAK_JS)
+
+    for _ in range(2):
+        html = m.get_root().render()
+        assert html.count(f'<script src="{LEAK_JS}"></script>') == 1
+        assert html.count(f'<link rel="stylesheet" href="{LEAK_CSS}"/>') == 1
+        assert "https://example.com/old.js" not in html
+
+
+def test_css_and_js_links_with_the_same_name_on_two_elements():
+    m = folium.Map()
+    folium.Control("Zoom").add_to(m).add_css_link("same", LEAK_CSS)
+    folium.Control("Scale").add_to(m).add_js_link("same", LEAK_JS)
+
+    for _ in range(2):
+        html = m.get_root().render()
+        assert html.count(f'<script src="{LEAK_JS}"></script>') == 1
+        assert html.count(f'<link rel="stylesheet" href="{LEAK_CSS}"/>') == 1
+
+
 class TestFolium:
     """Test class for the Folium library."""
 
@@ -600,6 +627,12 @@ class TestFolium:
 
         bounds = self.m.get_bounds()
         assert bounds == [[45, -100], [45, -100]], bounds
+
+    def test_custom_icon_array_images(self):
+        image = np.zeros((4, 4, 3))
+        i = folium.features.CustomIcon(image, shadow_image=image)
+        assert i.options["shadow_url"].startswith("data:image/png;base64,")
+        assert i.options["shadow_url"] == i.options["icon_url"]
 
     def test_global_switches(self):
         m = folium.Map(prefer_canvas=True)

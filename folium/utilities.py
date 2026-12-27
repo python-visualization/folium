@@ -3,7 +3,9 @@ import collections
 import copy
 import json
 import math
+import numbers
 import os
+import re
 import tempfile
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -231,6 +233,7 @@ def mercator_transform(
 
     data: numpy array or equivalent list-like object.
         Must be NxM (mono), NxMx3 (RGB) or NxMx4 (RGBA)
+        The mask of a mono masked array is transformed as well.
 
     lat_bounds : length 2 tuple
         Minimal and maximal value of the latitude of the image.
@@ -272,15 +275,29 @@ def mercator_transform(
         0.5 / height_out, 1.0 - 0.5 / height_out, height_out
     ) * (mercator(lat_max) - mercator(lat_min))
 
+    # Masked pixels are only supported in mono images, see `write_png`.
+    masked = nblayers == 1 and np.ma.is_masked(array)
+    mask = np.ma.getmaskarray(array) if masked else np.zeros(array.shape, bool)
+    array = np.ma.getdata(array)
+
+    y_in = mercator(lats)
     out: np.ndarray = np.zeros((height_out, width, nblayers))
     for i in range(width):
         for j in range(nblayers):
-            out[:, i, j] = np.interp(latslats, mercator(lats), array[:, i, j])
+            # Leave out masked values, otherwise they affect the pixels next to them.
+            valid = ~mask[:, i, j]
+            if valid.any():
+                out[:, i, j] = np.interp(latslats, y_in[valid], array[valid, i, j])
 
     # Keep integer images (e.g. uint8 RGBA) in their original dtype, otherwise
     # write_png treats them as float data and rescales each channel.
     if np.issubdtype(array.dtype, np.integer):
         out = np.round(out).astype(array.dtype)
+
+    if masked:
+        # Mask each output row where the closest input row is masked.
+        closest = np.rint(np.interp(latslats, y_in, np.arange(height))).astype(int)
+        out = np.ma.masked_array(out, mask=mask[closest])
 
     # Eventually flip the image.
     if origin == "upper":
@@ -304,7 +321,7 @@ def iter_coords(obj: Any) -> Iterator[tuple[float, ...]]:
     else:
         coords = obj.get("coordinates", obj)
     for coord in coords:
-        if isinstance(coord, (float, int)):
+        if isinstance(coord, numbers.Real):
             yield tuple(coords)
             break
         else:
@@ -458,10 +475,13 @@ def escape_backticks(text: str, interpolate: bool = False) -> str:
 
     Backslashes, backticks and ``${`` are escaped, so the text is kept as-is
     instead of ending the literal or being evaluated as an interpolation.
+    ``</script`` is escaped too, since it would end the script element that
+    holds the literal.
     Pass ``interpolate=True`` to leave ``${...}`` untouched, for templates
     that are meant to fill in JS variables.
     """
     text = text.replace("\\", "\\\\").replace("`", "\\`")
+    text = re.sub("</(?=script)", r"<\\/", text, flags=re.IGNORECASE)
     if not interpolate:
         text = text.replace("${", "\\${")
     return text
