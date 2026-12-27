@@ -58,12 +58,14 @@ Browsers don't send a `Referer` header if you open a map as a local file, like o
 In that case, put the name of your application in the `X-Requested-With` header:
 
 ```python
+import folium
+
 folium.Map(
-    location=[lat, lon],
+    location=[-12.875, -38.625],
     tiles=folium.TileLayer(
         "OpenStreetMap", headers={"X-Requested-With": "<name of your application>"}
     ),
-    zoom_start=zoom_start,
+    zoom_start=8,
 )
 ```
 
