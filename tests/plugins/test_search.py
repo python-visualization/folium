@@ -179,8 +179,34 @@ def test_search_does_not_reset_style_on_groups(group):
     m = folium.Map(tiles=None)
     layer = group().add_to(m)
     search = Search(layer).add_to(m)
+    rendered = search._template.module.script(search)
 
-    assert ".resetStyle(" not in search._template.module.script(search)
+    assert ".resetStyle(" not in rendered
+    assert f"{layer.get_name()}.setStyle(" not in rendered
+    assert "feature.properties.style" not in rendered
+    assert "search:collapsed" not in rendered
+
+
+def test_search_does_not_overwrite_geojson_inside_feature_group():
+    m = folium.Map(tiles=None)
+    group = folium.FeatureGroup().add_to(m)
+    feature = _geojson_point()
+    feature["properties"]["style"] = {"color": "green"}
+    folium.GeoJson(
+        feature,
+        marker=folium.CircleMarker(),
+        style_function=lambda f: {"color": "blue"},
+    ).add_to(group)
+    search = Search(group, search_label="name", color="red").add_to(m)
+    rendered = search._template.module.script(search)
+
+    # Highlighting the matched layer still works, without calling
+    # L.FeatureGroup.setStyle with a GeoJSON style callback that would
+    # overwrite the child GeoJson layer's style_function.
+    assert "e.layer.setStyle(" in rendered
+    assert ".resetStyle(" not in rendered
+    assert f"{group.get_name()}.setStyle(" not in rendered
+    assert "feature.properties.style" not in rendered
 
 
 def test_search_topojson_non_collection_geometry():
