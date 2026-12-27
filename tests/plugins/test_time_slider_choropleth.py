@@ -309,3 +309,21 @@ def test_style_with_optional_properties(properties):
         assert.deepStrictEqual(style || null, {json.dumps(expected)});
     """
     subprocess.run(["node"], input=check, text=True, check=True)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+@pytest.mark.parametrize("timestamp", ["1577836800", 1577836800, 1577836800.0])
+def test_timestamp_types(timestamp):
+    data = {"type": "FeatureCollection", "features": []}
+    plugin = TimeSliderChoropleth(data, {"a": {timestamp: {"color": "red"}}})
+    plugin.add_to(folium.Map())
+    script = plugin._template.module.script(plugin)
+    variables = script[
+        script.index("let timestamps") : script.index("function formatDate")
+    ]
+    check = """
+        const assert = require("assert");
+        assert.deepStrictEqual(styledict["a"][current_timestamp], {color: "red"});
+        assert.strictEqual(parseInt(current_timestamp), 1577836800);
+    """
+    subprocess.run(["node"], input=variables + check, text=True, check=True)
