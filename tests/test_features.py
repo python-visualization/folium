@@ -13,6 +13,7 @@ import warnings
 import numpy as np
 import pytest
 from branca.element import Element
+from branca.utilities import color_brewer
 
 import folium
 from folium import Choropleth, ClickForMarker, GeoJson, Map, Popup
@@ -1058,6 +1059,39 @@ def test_choropleth_key_on_numeric_property_name():
     )
     style = choropleth.geojson.style_function(geojson_data)
     assert style["fillColor"] != "black"
+
+
+@pytest.mark.parametrize(
+    "use_jenks, bins, expected",
+    [
+        (True, 3, [0, 0, 0, 1, 1, 2, 2]),
+        (False, [1, 2, 11, 101], [0, 1, 1, 1, 2, 2, 2]),
+    ],
+)
+def test_choropleth_break_colors(use_jenks, bins, expected):
+    """Jenks breaks end a class, while histogram edges start the next one."""
+    values = [1, 2, 2, 10, 11, 100, 101]
+    features = [
+        {
+            "type": "Feature",
+            "id": str(i),
+            "properties": {},
+            "geometry": {"type": "Point", "coordinates": [i, 0]},
+        }
+        for i in range(len(values))
+    ]
+    layer = Choropleth(
+        {"type": "FeatureCollection", "features": features},
+        data={str(i): value for i, value in enumerate(values)},
+        key_on="feature.id",
+        bins=bins,
+        use_jenks=use_jenks,
+    )
+    colors = color_brewer("Blues", n=3)
+    for feature, value, group in zip(features, values, expected):
+        assert layer.geojson.style_function(feature)["fillColor"] == colors[group]
+        if use_jenks:
+            assert layer.color_scale.rgb_hex_str(value) == colors[group]
 
 
 VEGA_SCRIPT_PAYLOAD = "</script><script>alert(1)</script>"

@@ -1796,6 +1796,10 @@ class Choropleth(FeatureGroup):
                         f' Invalid value "{bins}" received.'
                     )
                 bin_edges = np.array(jenks_breaks(real_values, bins), dtype=float)
+                # Jenks breaks are inclusive upper bounds. Move each inner
+                # edge up one float so values on the break keep their class
+                # in both the color scale and the np.digitize lookup below.
+                bin_edges[1:-1] = np.nextafter(bin_edges[1:-1], np.inf)
             else:
                 _, bin_edges = np.histogram(real_values, bins=bins)
 
