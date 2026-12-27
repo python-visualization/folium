@@ -15,6 +15,7 @@ from folium.utilities import (
     TypeBoundsReturn,
     TypeJsonValue,
     camelize,
+    get_bounds,
     image_to_url,
     mercator_transform,
     normalize_bounds_type,
@@ -427,7 +428,12 @@ class ImageOverlay(Layer):
         self.pixelated = pixelated
         if mercator_project:
             image = mercator_transform(
-                image, (bounds[0][0], bounds[1][0]), origin=origin
+                image,
+                (
+                    min(bounds[0][0], bounds[1][0]),
+                    max(bounds[0][0], bounds[1][0]),
+                ),
+                origin=origin,
             )
 
         self.url = image_to_url(image, origin=origin, colormap=colormap)
@@ -438,7 +444,7 @@ class ImageOverlay(Layer):
         in the form [[lat_min, lon_min], [lat_max, lon_max]].
 
         """
-        return normalize_bounds_type(self.bounds)
+        return get_bounds(normalize_bounds_type(self.bounds))
 
 
 class VideoOverlay(Layer):
@@ -507,4 +513,4 @@ class VideoOverlay(Layer):
         in the form [[lat_min, lon_min], [lat_max, lon_max]]
 
         """
-        return normalize_bounds_type(self.bounds)
+        return get_bounds(normalize_bounds_type(self.bounds))
