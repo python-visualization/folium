@@ -10,6 +10,7 @@ from folium.utilities import (
     deep_copy,
     escape_backticks,
     escape_double_quotes,
+    get_bounds,
     get_obj_in_upper_tree,
     if_pandas_df_convert_to_numpy,
     image_to_url,
@@ -185,6 +186,15 @@ def test_if_pandas_df_convert_to_numpy():
 )
 def test_normalize_bounds_type(bounds, expected):
     assert normalize_bounds_type(bounds) == expected
+
+
+@pytest.mark.parametrize("dtype", [np.int64, np.int32, np.float32])
+def test_get_bounds_numpy_scalars(dtype):
+    line = {
+        "type": "LineString",
+        "coordinates": [list(np.array(p, dtype=dtype)) for p in ([4, 52], [11, 48])],
+    }
+    assert get_bounds(line, lonlat=True) == [[48, 4], [52, 11]]
 
 
 def test_mercator_transform_keeps_integer_dtype():
