@@ -4,8 +4,38 @@ from typing import Any
 from folium.elements import JSCSSMixin
 from folium.features import MacroElement
 from folium.template import Template
-from folium.utilities import TypePathOptions
+from folium.utilities import TypePathOptions, get_bounds
 from folium.vector_layers import path_options
+
+
+def _decode(encoded: str, options: dict[str, Any]) -> list[list[float]]:
+    """Return the (lat, lon) pairs in a string of the Polyline Encoding Algorithm.
+
+    The `precision`, `factor` and `dimension` options and their defaults are those
+    of the JavaScript plugin.
+    """
+    factor = options.get("factor") or 10 ** (options.get("precision") or 5)
+    dimension = options.get("dimension") or 2
+
+    values: list[int] = []
+    value = shift = 0
+    for char in encoded:
+        chunk = ord(char) - 63
+        value |= (chunk & 0x1F) << shift
+        shift += 5
+        if chunk < 0x20:
+            # The lowest bit holds the sign.
+            values.append(~(value >> 1) if value & 1 else value >> 1)
+            value = shift = 0
+
+    points = []
+    lat = lon = 0
+    # Each point is stored as the difference with the previous one.
+    for lat_change, lon_change in zip(values[::dimension], values[1::dimension]):
+        lat += lat_change
+        lon += lon_change
+        points.append([lat / factor, lon / factor])
+    return points
 
 
 class _BaseFromEncoded(JSCSSMixin, MacroElement, ABC):
@@ -34,6 +64,8 @@ class _BaseFromEncoded(JSCSSMixin, MacroElement, ABC):
         {% endmacro %}
         """)
 
+    options: dict[str, Any]
+
     default_js = [
         (
             "polyline-encoded",
@@ -44,6 +76,14 @@ class _BaseFromEncoded(JSCSSMixin, MacroElement, ABC):
     def __init__(self, encoded: str):
         super().__init__()
         self.encoded = encoded
+
+    def _get_self_bounds(self) -> list[list[float | None]]:
+        """
+        Computes the bounds of the object itself (not including it's children)
+        in the form [[lat_min, lon_min], [lat_max, lon_max]].
+
+        """
+        return get_bounds(_decode(self.encoded, self.options))
 
     @property
     @abstractmethod
