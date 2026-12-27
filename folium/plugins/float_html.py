@@ -41,8 +41,11 @@ class FloatHtml(MacroElement):
         </style>
         {% endmacro %}
 
-        {% macro html(this,kwargs) %}
-        <div id="{{ this.get_name() }}">{{ this.html }}</div>
+        {% macro script(this,kwargs) %}
+        var {{ this.get_name() }} = L.DomUtil.create("div");
+        {{ this.get_name() }}.id = {{ this.get_name()|tojson }};
+        {{ this.get_name() }}.innerHTML = {{ this.html|tojson }};
+        {{ this._parent.get_name() }}.getContainer().appendChild({{ this.get_name() }});
         {% endmacro %}
     """)
 

@@ -8,7 +8,9 @@ def test_float_html_renders_content_and_position():
     panel.add_to(m)
     output = m.get_root().render()
 
-    assert f'<div id="{panel.get_name()}"><b>Map notes</b></div>' in output
+    assert f'{panel.get_name()}.id = "{panel.get_name()}"' in output
+    assert "Map notes" in output
+    assert f"{m.get_name()}.getContainer().appendChild({panel.get_name()})" in output
     assert f"#{panel.get_name()}" in output
     assert "position: absolute" in output
     assert "bottom: 5%" in output
@@ -23,7 +25,7 @@ def test_float_html_panels_have_independent_positions():
     output = m.get_root().render()
 
     assert first.get_name() != second.get_name()
-    assert f'<div id="{first.get_name()}">First</div>' in output
-    assert f'<div id="{second.get_name()}">Second</div>' in output
+    assert f'{first.get_name()}.innerHTML = "First"' in output
+    assert f'{second.get_name()}.innerHTML = "Second"' in output
     assert "bottom: 25%" in output
     assert "left: 30%" in output
