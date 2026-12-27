@@ -44,6 +44,23 @@ def test_dual_map_add_child_returns_self():
     assert len(m.children_for_m2) == 3
 
 
+def test_dual_map_bounds():
+    m = folium.plugins.DualMap(tiles=None)
+    assert m.get_bounds() == [[None, None], [None, None]]
+
+    folium.Marker((43.19, 77.02)).add_to(m.m2)
+    assert m.get_bounds() == [[43.19, 77.02], [43.19, 77.02]]
+
+    folium.Marker((43.20, 76.85)).add_to(m.m1)
+    folium.Marker((43.25, 76.96)).add_to(m)
+    expected = [[43.19, 76.85], [43.25, 77.02]]
+    assert m.get_bounds() == expected
+
+    # Shared markers are copied to the second map only when rendering.
+    m.get_root().render()
+    assert m.get_bounds() == expected
+
+
 def test_dual_map_layer_control_order():
     def overlays(side):
         control = next(
