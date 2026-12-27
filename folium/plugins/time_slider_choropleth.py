@@ -100,6 +100,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                     };
                     selectFeature(feature_id)
                         .attr('fill', style.color)
+                        .attr('stroke-opacity', current_timestamp in styledict[feature_id] ? {{ this.stroke_opacity }} : 0)
                         .style('fill-opacity', style.opacity);
                 }
             }
