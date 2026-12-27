@@ -1308,6 +1308,7 @@ def test_choropleth_with_two_features_with_the_same_id():
     )
     assert first == second != third
     assert "black" not in (first, third)
+
 @pytest.mark.parametrize(
     "bins, expected",
     [
