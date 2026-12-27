@@ -603,7 +603,7 @@ class Marker(MacroElement):
             self.icon = icon
 
         def render(self, **kwargs: Any) -> None:  # type: ignore[override]
-            figure = self.get_root()
+            figure = self.marker.get_root()
             assert isinstance(
                 figure, Figure
             ), "You cannot render this Element if it is not in a Figure."
@@ -653,12 +653,18 @@ class Marker(MacroElement):
             raise ValueError(
                 f"{self._name} location must be assigned when added directly to map."
             )
-        if self.icon:
-            self.add_child(self.SetIcon(marker=self, icon=self.icon))
         super().render()
+        if self.icon:
+            self.SetIcon(marker=self, icon=self.icon).render()
 
     def set_icon(self, icon: "Icon | DivIcon") -> None:
         """Set the icon for this Marker"""
+        if self.icon is not None and self.icon is not icon:
+            # Replacing a script in place would call setIcon before the new
+            # icon is defined. Let the next render append the call after it.
+            figure = self.get_root()
+            if isinstance(figure, Figure):
+                figure.script._children.pop(f"{self.get_name()}_set_icon", None)
         super().add_child(icon)
         self.icon = icon
 

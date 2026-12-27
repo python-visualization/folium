@@ -420,6 +420,20 @@ def test_set_icon_clears_size_of_previous_icon():
         assert f'.style.{prop} = "";' in script
 
 
+def test_replace_marker_icon_after_render():
+    m = Map(tiles=None)
+    marker = Marker([0, 0], icon=folium.DivIcon(html="Old")).add_to(m)
+    m.get_root().render()
+
+    icon = folium.DivIcon(html="New")
+    marker.set_icon(icon)
+    out = m.get_root().render()
+    call = f"{marker.get_name()}.setIcon({icon.get_name()});"
+    assert out.index(f"var {icon.get_name()} =") < out.index(call)
+    assert out.count(f"{marker.get_name()}.setIcon(") == 1
+    assert m.get_root().render() == out
+
+
 def test_icon_hex_marker_color():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
