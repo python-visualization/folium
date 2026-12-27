@@ -3,7 +3,11 @@ from typing import Any
 
 from folium.plugins.marker_cluster import MarkerCluster
 from folium.template import Template
-from folium.utilities import if_pandas_df_convert_to_numpy, validate_location
+from folium.utilities import (
+    get_bounds,
+    if_pandas_df_convert_to_numpy,
+    validate_location,
+)
 
 
 class FastMarkerCluster(MarkerCluster):
@@ -108,3 +112,11 @@ class FastMarkerCluster(MarkerCluster):
                 };"""
         else:
             self.callback = f"var callback = {callback};"
+
+    def _get_self_bounds(self) -> list[list[float | None]]:
+        """
+        Computes the bounds of the object itself (not including it's children)
+        in the form [[lat_min, lon_min], [lat_max, lon_max]].
+
+        """
+        return get_bounds([row[:2] for row in self.data])
