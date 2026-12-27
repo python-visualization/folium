@@ -628,6 +628,12 @@ class TestFolium:
         bounds = self.m.get_bounds()
         assert bounds == [[45, -100], [45, -100]], bounds
 
+    def test_custom_icon_array_images(self):
+        image = np.zeros((4, 4, 3))
+        i = folium.features.CustomIcon(image, shadow_image=image)
+        assert i.options["shadow_url"].startswith("data:image/png;base64,")
+        assert i.options["shadow_url"] == i.options["icon_url"]
+
     def test_global_switches(self):
         m = folium.Map(prefer_canvas=True)
         out = m._parent.render()

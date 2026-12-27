@@ -2136,7 +2136,12 @@ class CustomIcon(Icon):
             icon_url=image_to_url(icon_image),
             icon_size=icon_size,
             icon_anchor=icon_anchor,
-            shadow_url=shadow_image and image_to_url(shadow_image),
+            shadow_url=(
+                None
+                if shadow_image is None
+                or (isinstance(shadow_image, str) and not shadow_image)
+                else image_to_url(shadow_image)
+            ),
             shadow_size=shadow_size,
             shadow_anchor=shadow_anchor,
             popup_anchor=popup_anchor,
