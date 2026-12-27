@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
     defaults:
       run:
-        shell: bash -l {0}
+        shell: bash -el {0}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -51,8 +51,6 @@ jobs:
     - name: Code tests
       run: |
         coverage run -p -m pytest -vv --ignore=tests/selenium --ignore=tests/playwright --ignore=tests/snapshots
-        pwd
-        ls -la
 
     - name: Upload coverage
       if: always()
