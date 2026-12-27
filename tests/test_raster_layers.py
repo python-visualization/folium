@@ -281,3 +281,38 @@ def test_tile_layer_tile_size_overrides_provider(option):
     layer = folium.TileLayer("MapBox", api_key="my-token", **option)
     grid = {"tileSize", "tile_size", "zoomOffset", "zoom_offset", "minNativeZoom"}
     assert grid & set(layer.options) == set(option)
+
+
+@pytest.mark.parametrize(
+    "bounds",
+    [
+        [[0, 10], [30, 40]],
+        [[30, 10], [0, 40]],
+        [[0, 40], [30, 10]],
+        [(30, 40), (0, 10)],
+        np.array([[30, 10], [0, 40]]),
+    ],
+)
+def test_overlay_bounds_from_any_two_corners(bounds):
+    """Like Leaflet, accept any two opposite corners."""
+    image = np.zeros((2, 2))
+    for overlay in (
+        folium.raster_layers.ImageOverlay(image, bounds),
+        folium.raster_layers.VideoOverlay("video.mp4", bounds),
+    ):
+        m = folium.Map()
+        overlay.add_to(m)
+        folium.Marker([15, 20]).add_to(m)
+        assert m.get_bounds() == [[0, 10], [30, 40]]
+
+
+@pytest.mark.parametrize("origin", ["upper", "lower"])
+def test_image_overlay_mercator_project_from_any_two_corners(origin):
+    image = np.arange(64, dtype="uint8").reshape(8, 2, 4)
+    urls = {
+        folium.raster_layers.ImageOverlay(
+            image, bounds, origin=origin, mercator_project=True
+        ).url
+        for bounds in ([[0, 10], [60, 40]], [[60, 10], [0, 40]])
+    }
+    assert len(urls) == 1
