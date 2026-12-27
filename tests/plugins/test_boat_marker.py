@@ -4,6 +4,8 @@ Test BoatMarker
 
 """
 
+import pytest
+
 import folium
 from folium import plugins
 from folium.template import Template
@@ -77,3 +79,15 @@ def test_boat_marker_and_marker_cluster_load_both_scripts():
 
     assert "leaflet.markercluster.js" in html
     assert "leaflet.boatmarker.min.js" in html
+
+
+@pytest.mark.parametrize("tooltip", ["Harbor", folium.Tooltip("Harbor", sticky=False)])
+def test_boat_marker_binds_tooltip(tooltip):
+    m = folium.Map()
+    boat = plugins.BoatMarker((34, -43), tooltip=tooltip, color="blue").add_to(m)
+    out = normalize(m.get_root().render())
+
+    assert f"{boat.get_name()}.bindTooltip(" in out
+    assert "Harbor" in out
+    assert "tooltip" not in boat.options
+    assert boat.options["color"] == "blue"
