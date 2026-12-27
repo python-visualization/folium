@@ -97,8 +97,9 @@ class TileLayer(Layer):
         Whether the layer will be shown on opening.
         When adding multiple base layers, use this parameter to select which one
         should be shown when opening the map, by not showing the others.
-    subdomains: list of strings, default ['abc']
-        Subdomains of the tile service.
+    subdomains: str or list of strings, optional
+        Subdomains of the tile service. A string supplies one subdomain per
+        character. If omitted, use the provider's subdomains or ``"abc"``.
     tms: bool, default False
         If true, inverses Y axis numbering for tiles (turn this on for TMS
         services).
@@ -136,7 +137,7 @@ class TileLayer(Layer):
         control: bool = True,
         show: bool = True,
         no_wrap: bool = False,
-        subdomains: str = "abc",
+        subdomains: str | list[str] | None = None,
         tms: bool = False,
         opacity: float = 1,
         api_key: str | None = None,
@@ -170,7 +171,8 @@ class TileLayer(Layer):
                 max_zoom = provider_max_zoom
             elif max_native_zoom is None and provider_max_zoom is not None:
                 max_native_zoom = min(max_zoom, provider_max_zoom)
-            subdomains = tiles.get("subdomains", subdomains)
+            if subdomains is None:
+                subdomains = tiles.get("subdomains")
             given = {camelize(key) for key in kwargs}
             if "tileSize" in tiles and not given & {"tileSize", "zoomOffset"}:
                 # The size and the offset only place tiles correctly together.
@@ -206,7 +208,7 @@ class TileLayer(Layer):
             max_native_zoom=max_zoom if max_native_zoom is None else max_native_zoom,
             no_wrap=no_wrap,
             attribution=attr,
-            subdomains=subdomains,
+            subdomains="abc" if subdomains is None else subdomains,
             detect_retina=detect_retina,
             tms=tms,
             opacity=opacity,
