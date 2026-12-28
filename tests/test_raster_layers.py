@@ -223,6 +223,60 @@ def test_image_overlay_pixelation_is_per_layer(option):
     assert '"className": "photo"' in html
 
 
+def test_image_overlay_corners():
+    corners = np.array([[12, -8], [4, 13], [-9, 6], [-5, -11]])
+    m = folium.Map(tiles=None)
+    layer = folium.raster_layers.ImageOverlay(
+        "https://example.org/overlay.png",
+        corners=corners,
+        alt="Aerial photo",
+        opacity=0.6,
+        show=False,
+    ).add_to(m)
+
+    assert m.get_bounds() == [[-9, -11], [12, 13]]
+    assert layer.options == {
+        "alt": "Aerial photo",
+        "opacity": 0.6,
+        "class_name": "folium-pixelated",
+    }
+    html = m.get_root().render()
+    assert layer.url in html
+    assert f"{layer.get_name()}.addTo(" not in html
+
+    # The standard two-corner path shouldn't need the projection code.
+    plain = folium.Map(tiles=None)
+    folium.raster_layers.ImageOverlay(layer.url, [[-9, -11], [12, 13]]).add_to(plain)
+    assert "matrix3d" not in plain.get_root().render()
+
+
+@pytest.mark.parametrize(
+    "corners",
+    [
+        [[0, 0], [0, 1], [1, 1]],
+        [[0, 0], [0, 1], [1, 1], [0, 0]],
+        [[0, 0], [0, 1], [0, 2], [1, 0]],
+        [[0, 0], [1, 1], [1, 0], [0, 1]],
+        [[0, 0], [1, 1], [0, 2], [0.5, 1]],
+        [[0, 0], [0, 1], [1, 1], [float("inf"), 0]],
+    ],
+)
+def test_image_overlay_invalid_corners(corners):
+    with pytest.raises(ValueError):
+        folium.raster_layers.ImageOverlay("test.png", corners=corners)
+
+
+def test_image_overlay_exclusive_positioning():
+    image = [[0, 1], [1, 0]]
+    corners = [[1, 0], [1, 1], [0, 1], [0, 0]]
+    with pytest.raises(ValueError, match="bounds"):
+        folium.raster_layers.ImageOverlay(image, [[0, 0], [1, 1]], corners=corners)
+    with pytest.raises(ValueError, match="mercator_project"):
+        folium.raster_layers.ImageOverlay(image, corners=corners, mercator_project=True)
+    with pytest.raises(ValueError, match="bounds"):
+        folium.raster_layers.ImageOverlay(image)
+
+
 def test_image_overlay_mercator_project_keeps_uint8_colors():
     data = np.full((4, 3, 4), (100, 50, 200, 255), dtype="uint8")
     bounds = [[40, 0], [50, 10]]
