@@ -68,7 +68,7 @@ n_periods, n_sample = 48, 40
 assert n_sample < n_periods
 
 datetime_index = pd.date_range("2016-1-1", periods=n_periods, freq="ME")
-dt_index_epochs = datetime_index.as_unit("s").astype("int64")
+dt_index_epochs = datetime_index.astype("int64") // 10 ** 9
 dt_index = dt_index_epochs.astype("U10")
 
 dt_index
