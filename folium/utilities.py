@@ -492,8 +492,18 @@ def escape_double_quotes(text: str) -> str:
 
 
 def javascript_identifier_path_to_array_notation(path: str) -> str:
-    """Convert a path like obj1.obj2 to array notation: ["obj1"]["obj2"]."""
-    return "".join(f'["{escape_double_quotes(x)}"]' for x in path.split("."))
+    """Convert a path like obj1.obj2 to array notation: ["obj1"]["obj2"].
+
+    Each part is encoded as a JSON string, so backslashes, quotes and
+    control characters in a key are escaped instead of being read as
+    Javascript escapes or ending the string. ``</`` is escaped as well,
+    so a key cannot close the script element the notation is rendered in.
+    """
+    parts = []
+    for part in path.split("."):
+        encoded = json.dumps(part, ensure_ascii=False).replace("</", "<\\/")
+        parts.append(f"[{encoded}]")
+    return "".join(parts)
 
 
 def get_and_assert_figure_root(obj: Element) -> Figure:
