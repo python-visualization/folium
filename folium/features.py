@@ -8,6 +8,7 @@ import html
 import json
 import math
 import operator
+import os
 import warnings
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any, TypeAlias, get_args
@@ -494,6 +495,7 @@ class GeoJson(Layer):
         * If dict, then data will be converted to JSON and embedded
         in the JavaScript.
         * If str, then data will be passed to the JavaScript as-is.
+        * If `pathlib.Path`, it is used like a str with the path to a file.
         * If `__geo_interface__` is available, the `__geo_interface__`
         dictionary will be serialized to JSON and
         reprojected if `to_crs` is available.
@@ -789,6 +791,8 @@ class GeoJson(Layer):
 
     def process_data(self, data: Any) -> dict[str, Any]:
         """Convert an unknown data input into a geojson dictionary."""
+        if isinstance(data, os.PathLike):
+            data = os.fspath(data)
         if isinstance(data, dict):
             self.embed = True
             return data
@@ -1077,6 +1081,7 @@ class TopoJson(JSCSSMixin, Layer):
         in the JavaScript.
         * If str, it can be a TopoJSON string, a URL or a path to a file.
         The data will be loaded and embedded in the JavaScript.
+        * If `pathlib.Path`, it is used like a str with the path to a file.
 
     object_path: str
         The path of the desired object into the TopoJson structure.
@@ -1171,6 +1176,9 @@ class TopoJson(JSCSSMixin, Layer):
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "TopoJson"
+
+        if isinstance(data, os.PathLike):
+            data = os.fspath(data)
 
         if "read" in dir(data):
             self.embed = True
@@ -2105,11 +2113,11 @@ class CustomIcon(Icon):
 
     Parameters
     ----------
-    icon_image : string or array-like object
+    icon_image : string, pathlib.Path or array-like object
         The data to use as an icon.
 
-        * If string is a path to an image file, its content will be converted and
-          embedded.
+        * If string or Path is a path to an image file, its content will be
+          converted and embedded.
         * If string is a URL, it will be linked.
         * Otherwise a string will be assumed to be JSON and embedded.
         * If array-like, it will be converted to PNG base64 string and embedded.

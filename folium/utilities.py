@@ -174,9 +174,9 @@ def image_to_url(
 
     Parameters
     ----------
-    image: string or array-like object
-        *  If string is a path to an image file, its content will be converted and
-           embedded in the output URL.
+    image: string, pathlib.Path or array-like object
+        *  If string or Path is a path to an image file, its content will be
+           converted and embedded in the output URL.
         *  If string is a URL, it will be linked in the output URL.
         *  Otherwise a string will be assumed to be JSON and embedded in the
            output URL.
@@ -192,6 +192,8 @@ def image_to_url(
         0. and 1.  You can use colormaps from `matplotlib.cm`.
 
     """
+    if isinstance(image, os.PathLike):
+        image = os.fspath(image)
     if isinstance(image, str) and not _is_url(image):
         fileformat = os.path.splitext(image)[-1][1:]
         if fileformat.lower() == "svg":

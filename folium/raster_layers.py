@@ -335,11 +335,11 @@ class ImageOverlay(Layer):
 
     Parameters
     ----------
-    image: string or array-like object
+    image: string, pathlib.Path or array-like object
         The data to overlay as an image.
 
-        * If string is a path to an image file, its content will be converted and
-          embedded.
+        * If string or Path is a path to an image file, its content will be
+          converted and embedded.
         * If string is a URL, it will be linked.
         * Otherwise a string will be assumed to be JSON and embedded.
         * If array-like, it will be converted to PNG base64 string and embedded.
