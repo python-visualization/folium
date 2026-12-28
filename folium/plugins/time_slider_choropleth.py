@@ -95,11 +95,14 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
             let fill_map = function(){
                 for (var feature_id in styledict){
+                    const active = current_timestamp in styledict[feature_id];
                     let style = styledict[feature_id][current_timestamp] || {
                         color: 'white', opacity: 0
                     };
                     selectFeature(feature_id)
                         .attr('fill', style.color)
+                        .attr('stroke-opacity', active ? {{ this.stroke_opacity }} : 0)
+                        .style('pointer-events', active ? null : 'none')
                         .style('fill-opacity', style.opacity);
                 }
             }
