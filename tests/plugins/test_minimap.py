@@ -53,6 +53,19 @@ def test_minimap_tile_layer_options_are_camelized():
     assert "max_native_zoom" not in out
 
 
+def test_minimap_tile_layer_url_placeholder_names():
+    """The minimap's tile layer also needs the exact names in the URL."""
+    m = folium.Map(tiles=None)
+    tile_layer = folium.TileLayer(
+        "https://example.com/{z}/{x}/{y}.png?access_token={access_token}",
+        attr="example",
+        access_token="abc",
+    )
+    plugins.MiniMap(tile_layer=tile_layer).add_to(m)
+    out = normalize(m._parent.render())
+    assert '"access_token": "abc"' in out
+
+
 def test_minimap_keeps_tile_layer_of_map():
     """A tile layer shared with the map must not be declared a second time."""
     m = folium.Map(tiles=None)
