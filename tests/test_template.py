@@ -1,5 +1,6 @@
 import datetime
 import json
+from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -107,6 +108,10 @@ def test_to_escaped_json_numpy(value, expected):
 )
 def test_to_escaped_json_dates(value, expected):
     assert json.loads(_to_escaped_json(value)) == expected
+
+
+def test_to_escaped_json_decimal():
+    assert json.loads(_to_escaped_json({"radius": Decimal("5.5")})) == {"radius": 5.5}
 
 
 def test_to_escaped_json_unsupported_type():

@@ -10,6 +10,7 @@ import math
 import operator
 import warnings
 from collections.abc import Callable, Iterable, Sequence
+from decimal import Decimal
 from typing import Any, TypeAlias, get_args
 
 import numpy as np
@@ -1796,7 +1797,11 @@ class Choropleth(FeatureGroup):
                 return nan_fill_color, nan_fill_opacity
 
         elif color_data is not None and key_on is not None:
-            color_data = {k: missing_to_nan(v) for k, v in color_data.items()}
+            color_data = {
+                # Numpy can't compare or bin decimals together with floats.
+                k: float(v) if isinstance(v, Decimal) else missing_to_nan(v)
+                for k, v in color_data.items()
+            }
             real_values = np.array(list(color_data.values()))
             real_values = real_values[~np.isnan(real_values)]
             if use_jenks:

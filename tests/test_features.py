@@ -9,6 +9,7 @@ import datetime
 import json
 import os
 import warnings
+from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -1121,6 +1122,45 @@ def test_choropleth_missing_key(data, use_jenks, expected_color, expected_opacit
         assert layer.color_scale is None
 
 
+@pytest.mark.parametrize("use_jenks", [False, True])
+def test_choropleth_decimal_values(use_jenks):
+    """Numeric database columns contain decimals. They get the colors of floats."""
+    values = {1: 1.5, 2: 2.25, 3: 7.0, 4: 7.5, 5: None}
+    decimals = {k: None if v is None else Decimal(str(v)) for k, v in values.items()}
+    features = [
+        {
+            "type": "Feature",
+            "id": key,
+            "properties": {},
+            "geometry": {"type": "Point", "coordinates": [1, 2]},
+        }
+        for key in values
+    ]
+    expected, actual = (
+        Choropleth(
+            {"type": "FeatureCollection", "features": features},
+            data=data,
+            key_on="feature.id",
+            bins=3,
+            use_jenks=use_jenks,
+        ).geojson.style_function
+        for data in (values, decimals)
+    )
+    assert [actual(f) for f in features] == [expected(f) for f in features]
+
+
+def test_geojson_decimal_properties():
+    class Table:
+        __geo_interface__ = {
+            "type": "Feature",
+            "properties": {"price": Decimal("12.5")},
+            "geometry": {"type": "Point", "coordinates": [1, 2]},
+        }
+
+    geojson = GeoJson(Table(), tooltip=folium.GeoJsonTooltip(["price"]))
+    assert geojson.data["properties"] == {"price": 12.5}
+
+
 def test_choropleth_get_by_key():
     geojson_data = {
         "id": "0",
@@ -1291,6 +1331,7 @@ def test_vegalite_container_size(dimension):
     assert getattr(chart, dimension) == (100.0, "%")
     assert chart.data[dimension] == "container"
 
+
 def _squares(*ids):
     """Return a FeatureCollection with a square for each id."""
     features = []
@@ -1341,6 +1382,7 @@ def test_choropleth_with_two_features_with_the_same_id():
     )
     assert first == second != third
     assert "black" not in (first, third)
+
 
 @pytest.mark.parametrize(
     "bins, expected",
