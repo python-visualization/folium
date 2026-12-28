@@ -171,6 +171,36 @@ def test_geojson_on_each_feature(driver):
     assert tooltip.text == "point"
 
 
+@pytest.mark.parametrize(
+    "detail_type, name",
+    [(folium.GeoJsonPopup, "Popup"), (folium.GeoJsonTooltip, "Tooltip")],
+)
+def test_geojson_detail_style_per_layer(driver, detail_type, name):
+    """The style of a popup or tooltip does not change those of other layers."""
+    point = {
+        "type": "Feature",
+        "properties": {"name": "point"},
+        "geometry": {"type": "Point", "coordinates": [0.0, 0.0]},
+    }
+    colors = ["rgb(255, 255, 0)", "rgb(255, 0, 0)"]
+    m = folium.Map((0, 0), zoom_start=5)
+    layers = [folium.GeoJson(point).add_to(m) for _ in colors]
+    for layer, color in zip(layers, colors):
+        detail_type(["name"], style=f"background-color: {color};").add_to(layer)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        assert driver.wait_until(".folium-map")
+        for layer, color in zip(layers, colors):
+            shown = driver.execute_script(f"""
+                {layer.get_name()}.open{name}();
+                const element = {layer.get_name()}.get{name}().getElement();
+                return getComputedStyle(element).backgroundColor;
+                """)
+            assert shown == color
+        driver.verify_js_logs()
+
+
 @pytest.mark.parametrize("localize", [True, False])
 @pytest.mark.parametrize(
     "detail_type, event",
