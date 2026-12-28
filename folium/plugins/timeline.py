@@ -10,7 +10,7 @@ from folium.template import Template
 from folium.utilities import JsCode, TypeJsonValue, get_bounds, remove_empty
 
 
-class Timeline(GeoJson):
+class Timeline(JSCSSMixin, GeoJson):
     """
     Create a layer from GeoJSON with time data to add to a map.
 
@@ -122,6 +122,8 @@ class Timeline(GeoJson):
     ):
         super().__init__(data, name=name, overlay=overlay, control=control, show=show)
         self._name = "Timeline"
+        # L.timeline only accepts a FeatureCollection
+        self.convert_to_feature_collection()
 
         if get_interval is not None:
             kwargs["get_interval"] = get_interval
