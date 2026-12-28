@@ -1318,7 +1318,7 @@ class GeoJsonDetail(MacroElement):
         `<tr>{% if this.labels %}
             <th>${aliases[i]{% if this.localize %}.toLocaleString(){% endif %}}</th>
             {% endif %}
-            <td>${escapeHtml(handleObject(layer.feature.properties[v]){% if this.localize %}.toLocaleString(){% endif %})}</td>
+            <td>${escapeHtml(handleObject((layer.feature.properties || {})[v]){% if this.localize %}.toLocaleString(){% endif %})}</td>
         </tr>`).join(''))
     +'</table>';
     div.innerHTML=table;

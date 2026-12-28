@@ -211,3 +211,41 @@ def test_geojson_detail_missing_property(driver, detail_type, event, localize):
         cells = table.find_elements(By.CSS_SELECTOR, "td")
         assert [cell.text for cell in cells] == ["second", ""]
         driver.verify_js_logs()
+
+
+@pytest.mark.parametrize("detail", ["tooltip", "popup"])
+def test_geojson_detail_null_properties(driver, detail):
+    """Tooltips and popups show empty values for a feature without properties."""
+    data = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": properties,
+                "geometry": {"type": "Point", "coordinates": [lon, 0]},
+            }
+            for lon, properties in ((0, None), (20, {"name": "a"}))
+        ],
+    }
+    m = folium.Map((0, 0), zoom_start=3, tiles=None)
+    if detail == "tooltip":
+        event = "mouseover"
+        kwargs = {"tooltip": folium.GeoJsonTooltip(["name"])}
+    else:
+        event = "click"
+        kwargs = {"popup": folium.GeoJsonPopup(["name"])}
+    geojson = folium.GeoJson(data, **kwargs).add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        assert driver.wait_until(".leaflet-marker-icon")
+        driver.execute_script(f"""
+            {geojson.get_name()}.eachLayer(layer => {{
+                if (layer.feature.properties === null) {{
+                    layer.fire("{event}", {{latlng: layer.getLatLng()}}, true);
+                }}
+            }});
+        """)
+        row = driver.wait_until(f".folium{detail} tr")
+        assert row.text.strip() == "name"
+        driver.verify_js_logs()
