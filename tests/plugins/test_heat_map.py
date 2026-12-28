@@ -61,6 +61,33 @@ def test_heatmap_data():
         assert len(data[i]) == 3
 
 
+def test_heat_map_optional_weights():
+    points = [[48, 5], [49, 6, 0], [50, 7, 0.5]]
+    layer = HeatMap(points)
+    assert layer.data == points
+    assert layer.get_bounds() == [[48, 5], [50, 7]]
+
+    with pytest.raises(ValueError, match="NaNs"):
+        HeatMap([[48, 5], [49, 6, np.nan]])
+
+
+@pytest.mark.parametrize(
+    "points",
+    [
+        [[48, 5], [49, 6, 1, 2]],
+        [[48, 5, 1, 2]],
+        np.array([[48, 5, 1, 2], [49, 6, 3, 4]]),
+    ],
+)
+def test_heat_map_rejects_extra_columns(points):
+    with pytest.raises(ValueError, match="Expected"):
+        HeatMap(points)
+
+
+def test_heat_map_empty():
+    assert HeatMap([]).data == []
+
+
 def test_heat_map_exception():
     with pytest.raises(ValueError):
         HeatMap(np.array([[4, 5, 1], [3, 6, np.nan]]))
