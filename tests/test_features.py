@@ -1145,6 +1145,17 @@ def test_choropleth_get_by_key():
     assert Choropleth._get_by_key(geojson_data, "geometry.coordinates.0.0") == [1, 2]
 
 
+@pytest.mark.parametrize("properties", [None, {}, {"codes": []}, {"codes": "a"}])
+def test_choropleth_missing_nested_key(properties):
+    feature = {
+        "type": "Feature",
+        "properties": properties,
+        "geometry": {"type": "Point", "coordinates": [1, 2]},
+    }
+    with pytest.raises(ValueError, match=r"properties\.codes\.0.*not found in GeoJSON"):
+        Choropleth(feature, data={"a": 1}, key_on="feature.properties.codes.0")
+
+
 def test_choropleth_key_on_numeric_property_name():
     """Property names such as a year are keys of a dict, not list indices."""
     geojson_data = {

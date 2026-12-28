@@ -1911,13 +1911,18 @@ class Choropleth(FeatureGroup):
             self.add_child(self.color_scale)
 
     @classmethod
-    def _get_by_key(cls, obj: dict | list, key: str) -> float | str | None:
+    def _get_by_key(cls, obj: object, key: str) -> float | str | None:
         key_parts = key.split(".")
         first_key_part = key_parts[0]
-        if isinstance(obj, (list, tuple)) and first_key_part.isdigit():
-            value = obj[int(first_key_part)]
+        if isinstance(obj, dict):
+            value = obj.get(first_key_part)
+        elif isinstance(obj, (list, tuple)) and first_key_part.isdecimal():
+            index = int(first_key_part)
+            if index >= len(obj):
+                return None
+            value = obj[index]
         else:
-            value = obj.get(first_key_part, None)  # type: ignore
+            return None
         if len(key_parts) > 1:
             new_key = ".".join(key_parts[1:])
             return cls._get_by_key(value, new_key)
