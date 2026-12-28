@@ -337,6 +337,10 @@ def test_escape_double_quotes(text, result):
         ("bla", '["bla"]'),
         ("obj-1.obj2", '["obj-1"]["obj2"]'),
         ('obj-1.obj"2', r'["obj-1"]["obj\"2"]'),
+        (r"obj-1.obj\2", r'["obj-1"]["obj\\2"]'),
+        ("obj-1.obj\\", r'["obj-1"]["obj\\"]'),
+        ("obj-1.obj\n2", r'["obj-1"]["obj\n2"]'),
+        ("obj-1.</script>", r'["obj-1"]["<\/script>"]'),
     ],
 )
 def test_javascript_identifier_path_to_array_notation(text, result):
