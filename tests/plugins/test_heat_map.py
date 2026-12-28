@@ -69,8 +69,23 @@ def test_heat_map_optional_weights():
 
     with pytest.raises(ValueError, match="NaNs"):
         HeatMap([[48, 5], [49, 6, np.nan]])
+
+
+@pytest.mark.parametrize(
+    "points",
+    [
+        [[48, 5], [49, 6, 1, 2]],
+        [[48, 5, 1, 2]],
+        np.array([[48, 5, 1, 2], [49, 6, 3, 4]]),
+    ],
+)
+def test_heat_map_rejects_extra_columns(points):
     with pytest.raises(ValueError, match="Expected"):
-        HeatMap([[48, 5], [49, 6, 1, 2]])
+        HeatMap(points)
+
+
+def test_heat_map_empty():
+    assert HeatMap([]).data == []
 
 
 def test_heat_map_exception():

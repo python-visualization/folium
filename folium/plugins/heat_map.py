@@ -100,7 +100,7 @@ class HeatMap(JSCSSMixin, Layer):
             for line in data  # noqa: E999
         ]
         widths = {len(row) for row in self.data}
-        if len(widths) > 1 and not widths <= {2, 3}:
+        if not widths <= {2, 3}:
             raise ValueError("Expected [lat, lng] or [lat, lng, weight] points.")
         if any(math.isnan(value) for row in self.data for value in row):
             raise ValueError("data may not contain NaNs.")
