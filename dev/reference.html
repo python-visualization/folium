@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API reference &#8212; Folium 1.0.1.dev185+gcf0379f75 documentation</title>
+    <title>API reference &#8212; Folium 1.0.1.dev187+g5879fb88c documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=7e1dc5fc"></script>
+    <script src="_static/documentation_options.js?v=9d7edaaf"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev185+gcf0379f75" />
+  <meta name="docsearch:version" content="1.0.1.dev187+g5879fb88c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -3142,7 +3142,8 @@ or a local file using <cite>file://</cite>.</p></li>
 <li><p><strong>bottom</strong> (<em>int</em><em>, </em><em>default 75</em>) – Vertical position from the bottom, as a percentage of screen height.</p></li>
 <li><p><strong>left</strong> (<em>int</em><em>, </em><em>default 75</em>) – Horizontal position from the left, as a percentage of screen width.</p></li>
 <li><p><strong>**kwargs</strong> – Additional keyword arguments are applied as CSS properties.
-For example: <cite>width=’300px’</cite>.</p></li>
+Underscores in the names become hyphens.
+For example: <cite>width=’300px’</cite>, <cite>max_width=’50%’</cite>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -3441,7 +3442,8 @@ layers in that group. Use with <cite>exclusive_groups=False</cite>.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> (<em>list</em><em> of </em><em>points</em><em> of </em><em>the form</em><em> [</em><em>lat</em><em>, </em><em>lng</em><em>] or </em><em>[</em><em>lat</em><em>, </em><em>lng</em><em>, </em><em>weight</em><em>]</em>) – The points you want to plot.
+<li><p><strong>data</strong> (<em>list</em><em> of </em><em>points</em><em> of </em><em>the form</em><em> [</em><em>lat</em><em>, </em><em>lng</em><em>] or </em><em>[</em><em>lat</em><em>, </em><em>lng</em><em>, </em><em>weight</em><em>]</em>) – The points you want to plot. Points without a weight default to 1
+and can be mixed with weighted points.
 You can also provide a numpy.array of shape (n,2) or (n,3).</p></li>
 <li><p><strong>name</strong> (<em>string</em><em>, </em><em>default None</em>) – The name of the Layer, as it will appear in LayerControls.</p></li>
 <li><p><strong>min_opacity</strong> (<em>default 1.</em>) – The minimum opacity the heat will start at.</p></li>
@@ -6222,7 +6224,7 @@ Use this to parse the response and update markers/layers.</p></li>
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev185+gcf0379f75</div>
+Folium version 1.0.1.dev187+g5879fb88c</div>
       
         <div class="footer-item">
 
