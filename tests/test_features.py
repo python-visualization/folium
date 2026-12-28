@@ -1257,6 +1257,8 @@ def test_vegalite_container_size(dimension):
     # The chart fills its div, so the div gets the same size as without one.
     assert getattr(chart, dimension) == (100.0, "%")
     assert chart.data[dimension] == "container"
+
+
 def _squares(*ids):
     """Return a FeatureCollection with a square for each id."""
     features = []
