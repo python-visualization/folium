@@ -149,3 +149,14 @@ def test_timeline_slider_with_numeric_strings():
 
     assert '"start": 1950.0,' in out
     assert '"end": 2000.0,' in out
+
+
+def test_timeline_slider_escapes_date_strings():
+    m = folium.Map()
+    plugins.TimelineSlider(start="</script><b>", end="</script><i>").add_to(m)
+
+    out = m.get_root().render()
+
+    assert "</script><b>" not in out
+    assert "</script><i>" not in out
+    assert r'new Date("\u003c/script\u003e\u003cb\u003e").getTime()' in out

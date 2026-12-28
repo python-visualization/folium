@@ -1,4 +1,3 @@
-import json
 from typing import Any, Self, TextIO
 
 from branca.element import MacroElement
@@ -6,7 +5,7 @@ from branca.element import MacroElement
 from folium.elements import JSCSSMixin
 from folium.features import GeoJson
 from folium.folium import Map
-from folium.template import Template
+from folium.template import Template, _to_escaped_json
 from folium.utilities import JsCode, TypeJsonValue, get_bounds, remove_empty
 
 
@@ -147,7 +146,7 @@ def _to_timeline_time(value: str | int | float | None) -> int | float | JsCode |
         return float(value)
     except ValueError:
         # A date, parsed the same way as the dates of the features.
-        return JsCode(f"new Date({json.dumps(value)}).getTime()")
+        return JsCode(f"new Date({_to_escaped_json(value)}).getTime()")
 
 
 class TimelineSlider(JSCSSMixin, MacroElement):
