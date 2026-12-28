@@ -9,6 +9,7 @@ import datetime
 import json
 import os
 import warnings
+from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -1148,6 +1149,45 @@ def test_choropleth_missing_key(data, use_jenks, expected_color, expected_opacit
     assert style["fillOpacity"] == expected_opacity
     if data is None or len(data) == 0:
         assert layer.color_scale is None
+
+
+@pytest.mark.parametrize("use_jenks", [False, True])
+def test_choropleth_decimal_values(use_jenks):
+    """Numeric database columns contain decimals. They get the colors of floats."""
+    values = {1: 1.5, 2: 2.25, 3: 7.0, 4: 7.5, 5: None}
+    decimals = {k: None if v is None else Decimal(str(v)) for k, v in values.items()}
+    features = [
+        {
+            "type": "Feature",
+            "id": key,
+            "properties": {},
+            "geometry": {"type": "Point", "coordinates": [1, 2]},
+        }
+        for key in values
+    ]
+    expected, actual = (
+        Choropleth(
+            {"type": "FeatureCollection", "features": features},
+            data=data,
+            key_on="feature.id",
+            bins=3,
+            use_jenks=use_jenks,
+        ).geojson.style_function
+        for data in (values, decimals)
+    )
+    assert [actual(f) for f in features] == [expected(f) for f in features]
+
+
+def test_geojson_decimal_properties():
+    class Table:
+        __geo_interface__ = {
+            "type": "Feature",
+            "properties": {"price": Decimal("12.5")},
+            "geometry": {"type": "Point", "coordinates": [1, 2]},
+        }
+
+    geojson = GeoJson(Table(), tooltip=folium.GeoJsonTooltip(["price"]))
+    assert geojson.data["properties"] == {"price": 12.5}
 
 
 def test_choropleth_get_by_key():

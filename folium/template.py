@@ -1,6 +1,7 @@
 import datetime
 import json
 import re
+from decimal import Decimal
 from typing import Any
 
 import jinja2
@@ -38,9 +39,10 @@ def tojavascript(obj: str | JsCode | dict | list | Element) -> str:
 
 
 def _json_default(obj):
-    """Convert numpy values and dates, which ``json`` can't serialize, to Python ones.
+    """Convert values that ``json`` can't serialize, such as numpy ones, to Python ones.
 
     Dates, datetimes, times and ``pandas.Timestamp`` values become ISO 8601 strings.
+    Decimals, for example from a numeric database column, become floats.
     """
     if isinstance(obj, np.generic):
         return obj.item()
@@ -48,6 +50,8 @@ def _json_default(obj):
         return obj.tolist()
     if isinstance(obj, (datetime.date, datetime.time)):
         return obj.isoformat()
+    if isinstance(obj, Decimal):
+        return float(obj)
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
