@@ -2,8 +2,6 @@ import math
 import warnings
 from typing import Any, SupportsFloat, TypeVar
 
-import numpy as np
-
 from folium.elements import JSCSSMixin
 from folium.map import Layer
 from folium.template import Template
@@ -25,7 +23,8 @@ class HeatMap(JSCSSMixin, Layer):
     Parameters
     ----------
     data : list of points of the form [lat, lng] or [lat, lng, weight]
-        The points you want to plot.
+        The points you want to plot. Points without a weight default to 1
+        and can be mixed with weighted points.
         You can also provide a numpy.array of shape (n,2) or (n,3).
     name : string, default None
         The name of the Layer, as it will appear in LayerControls.
@@ -100,14 +99,10 @@ class HeatMap(JSCSSMixin, Layer):
             validate_location(line[:2]) + [convert_weight(w) for w in line[2:]]
             for line in data  # noqa: E999
         ]
-        width = len(self.data[0]) if self.data else 0
-        has_nan: bool | np.bool_
-        if any(len(row) != width for row in self.data):
-            # Let NumPy report the original error for ragged input.
-            has_nan = np.any(np.isnan(self.data))
-        else:
-            has_nan = any(math.isnan(value) for row in self.data for value in row)
-        if has_nan:
+        widths = {len(row) for row in self.data}
+        if len(widths) > 1 and not widths <= {2, 3}:
+            raise ValueError("Expected [lat, lng] or [lat, lng, weight] points.")
+        if any(math.isnan(value) for row in self.data for value in row):
             raise ValueError("data may not contain NaNs.")
         if kwargs.pop("max_val", None):
             warnings.warn(
