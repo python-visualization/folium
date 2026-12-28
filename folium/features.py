@@ -1901,7 +1901,7 @@ class Choropleth(FeatureGroup):
             self.add_child(self.color_scale)
 
     @classmethod
-    def _get_by_key(cls, obj: dict | list, key: str) -> float | str | None:
+    def _get_by_key(cls, obj: object, key: str) -> float | str | None:
         key_parts = key.split(".")
         first_key_part = key_parts[0]
         if isinstance(obj, dict):
