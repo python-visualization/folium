@@ -235,7 +235,11 @@ def test_image_overlay_corners():
     ).add_to(m)
 
     assert m.get_bounds() == [[-9, -11], [12, 13]]
-    assert layer.options == {"alt": "Aerial photo", "opacity": 0.6}
+    assert layer.options == {
+        "alt": "Aerial photo",
+        "opacity": 0.6,
+        "class_name": "folium-pixelated",
+    }
     html = m.get_root().render()
     assert layer.url in html
     assert f"{layer.get_name()}.addTo(" not in html
