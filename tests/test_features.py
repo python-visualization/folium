@@ -723,6 +723,14 @@ def test_geojson_find_identifier():
         assert _geojson.find_identifier() == "feature.id"
         assert _geojson.data["features"][0]["id"] == "0"
 
+    def _assert_ids_are_kept(data):
+        ids = [feature.get("id") for feature in data["features"]]
+        _geojson = GeoJson(data)
+        assert _geojson.find_identifier() == "feature._folium_id"
+        features = _geojson.data["features"]
+        assert [feature.get("id") for feature in features] == ids
+        assert [feature["_folium_id"] for feature in features] == ["0", "1"]
+
     data_with_id = _create(None, None)
     data_with_id["features"][0]["id"] = "this-is-an-id"
     data_with_id["features"][1]["id"] = "this-is-another-id"
@@ -753,13 +761,14 @@ def test_geojson_find_identifier():
     geojson = GeoJson(data_with_unique_properties)
     assert geojson.find_identifier() == 'feature.properties["property-key"]'
 
-    # The test cases below have no id field or unique property,
-    # so an id will be added to the data.
-
+    # Ids that are not unique are kept, and another field is added.
     data_with_identical_ids = _create(None, None)
     data_with_identical_ids["features"][0]["id"] = "identical-ids"
     data_with_identical_ids["features"][1]["id"] = "identical-ids"
-    _assert_id_got_added(data_with_identical_ids)
+    _assert_ids_are_kept(data_with_identical_ids)
+
+    # The test cases below have no unique property and not every feature
+    # has an id, so an id will be added to the data.
 
     data_with_some_missing_ids = _create(None, None)
     data_with_some_missing_ids["features"][0]["id"] = "this-is-an-id"
@@ -1248,3 +1257,55 @@ def test_vegalite_container_size(dimension):
     # The chart fills its div, so the div gets the same size as without one.
     assert getattr(chart, dimension) == (100.0, "%")
     assert chart.data[dimension] == "container"
+
+
+def _squares(*ids):
+    """Return a FeatureCollection with a square for each id."""
+    features = []
+    for i, feature_id in enumerate(ids):
+        ring = [[2 * i, 0], [2 * i + 1, 0], [2 * i + 1, 1], [2 * i, 0]]
+        features.append(
+            {
+                "type": "Feature",
+                "id": feature_id,
+                "properties": {},
+                "geometry": {"type": "Polygon", "coordinates": [ring]},
+            }
+        )
+    return {"type": "FeatureCollection", "features": features}
+
+
+def test_geojson_keeps_feature_ids_that_are_not_unique():
+    ids = ["IT", "IT", "FR"]
+    colors = {"IT": "red", "FR": "blue"}
+    geojson = GeoJson(
+        _squares(*ids), style_function=lambda x: {"color": colors[x["id"]]}
+    )
+    geojson.add_to(m := Map())
+    m.get_root().render()
+
+    assert [x["id"] for x in geojson.data["features"]] == ids
+    default = json.loads(geojson.style_map["default"])["color"]
+    drawn = {
+        feature: json.loads(style)["color"]
+        for style, features in geojson.style_map.items()
+        if style != "default"
+        for feature in features
+    }
+    result = [drawn.get(x["_folium_id"], default) for x in geojson.data["features"]]
+    assert result == [colors[x] for x in ids]
+
+
+def test_choropleth_with_two_features_with_the_same_id():
+    choropleth = Choropleth(
+        _squares("IT", "IT", "FR"), data={"IT": 1, "FR": 5}, key_on="feature.id"
+    )
+    choropleth.add_to(m := Map())
+    m.get_root().render()
+
+    first, second, third = (
+        choropleth.geojson.style_function(x)["fillColor"]
+        for x in choropleth.geojson.data["features"]
+    )
+    assert first == second != third
+    assert "black" not in (first, third)

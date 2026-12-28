@@ -858,16 +858,14 @@ class GeoJson(Layer):
             )
 
     @staticmethod
-    def _has_unique_identifiers(
-        values: Iterable[Any], *, javascript: bool = True
-    ) -> bool:
+    def _has_unique_identifiers(values: Iterable[Any]) -> bool:
         """Check candidate style keys without collecting a whole invalid column."""
         seen: set[str | int | float] = set()
         for value in values:
             if not isinstance(value, (str, int, float)):
                 return False
             # JavaScript compares numeric switch cases as binary64 numbers.
-            if javascript and isinstance(value, int):
+            if isinstance(value, int):
                 try:
                     value = float(value)
                 except OverflowError:
@@ -904,11 +902,9 @@ class GeoJson(Layer):
                     return f"feature.properties[{_to_escaped_json(key)}]"
         if self.embed:
             member = "id"
-            if self._has_unique_identifiers(
-                (feat.get("id") for feat in feats), javascript=False
-            ):
-                # Preserve distinct Python IDs for callbacks even when they
-                # collide in JavaScript. Avoid overwriting foreign members.
+            if all(feat.get("id") is not None for feat in feats):
+                # Preserve existing IDs for callbacks even when they don't
+                # identify each feature. Avoid overwriting foreign members.
                 member = "_folium_id"
                 while any(
                     member in feat and feat[member] != str(i)
