@@ -263,7 +263,7 @@ def test_feature_ids_with_css_metacharacters():
         const selectors = [];
         const d3 = {selectAll(selector) {
             selectors.push(selector.split("-feature-")[1]);
-            return {attr() {return this;}, style() {}};
+            return {attr() {return this;}, style() {return this;}};
         }};
         fill_map();
         assert.deepStrictEqual(selectors, ["New\\ York", "US\\.CA"]);

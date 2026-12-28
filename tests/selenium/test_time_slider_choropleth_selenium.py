@@ -6,8 +6,8 @@ from folium.plugins import TimeSliderChoropleth
 from folium.utilities import temp_html_filepath
 
 
-def test_sparse_timestamp_borders(driver):
-    """Only hide the border when a time-varying feature has no current style."""
+def test_sparse_timestamp_borders_and_clicks(driver):
+    """Inactive features must not draw borders or intercept clicks."""
     features = [
         {
             "type": "Feature",
@@ -18,15 +18,19 @@ def test_sparse_timestamp_borders(driver):
                 "coordinates": [[[[0, 0], [0, size], [size, 0], [0, 0]]]],
             },
         }
-        for size, key in enumerate(["first", "second", "static"], start=1)
+        for size, key in enumerate(["static", "first", "second"], start=1)
     ]
     styles = {
         "first": {"100": {"color": "red", "opacity": 0}},
         "second": {"200": {"color": "blue", "opacity": 1}},
     }
-    m = folium.Map(tiles=None)
+    # All three features overlap at the center, with the static feature underneath.
+    m = folium.Map([0.2, 0.2], zoom_start=6, tiles=None)
     TimeSliderChoropleth(
-        {"type": "FeatureCollection", "features": features}, styles, stroke_opacity=0.6
+        {"type": "FeatureCollection", "features": features},
+        styles,
+        stroke_opacity=0.6,
+        highlight=True,
     ).add_to(m)
 
     with temp_html_filepath(m.get_root().render()) as filepath:
@@ -37,9 +41,17 @@ def test_sparse_timestamp_borders(driver):
         def borders():
             return [path.get_attribute("stroke-opacity") for path in paths]
 
-        assert borders() == ["0.6", "0", "0.6"]
+        def click_target():
+            return driver.execute_script(
+                "return document.elementFromPoint(innerWidth / 2, innerHeight / 2);"
+            )
+
+        assert borders() == ["0.6", "0.6", "0"]
+        assert click_target() == paths[1]
         slider.send_keys(Keys.ARROW_RIGHT)
-        assert borders() == ["0", "0.6", "0.6"]
-        slider.send_keys(Keys.ARROW_LEFT)
         assert borders() == ["0.6", "0", "0.6"]
+        assert click_target() == paths[2]
+        slider.send_keys(Keys.ARROW_LEFT)
+        assert borders() == ["0.6", "0.6", "0"]
+        assert click_target() == paths[1]
         driver.verify_js_logs()
