@@ -5,6 +5,7 @@ tests TimeSliderChoropleth
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -327,3 +328,38 @@ def test_timestamp_types(timestamp):
         assert.strictEqual(parseInt(current_timestamp), 1577836800);
     """
     subprocess.run(["node"], input=variables + check, text=True, check=True)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+@pytest.mark.parametrize(
+    "first_day, timezone",
+    [
+        # midnight UTC, as in the documentation: the same days for every reader
+        (1767225600, "America/New_York"),
+        (1767225600, "Europe/London"),
+        (1767225600, "Asia/Tokyo"),
+        # midnight in Tokyo: not whole days in UTC, so shown in local time
+        (1767193200, "Asia/Tokyo"),
+    ],
+)
+def test_dates_in_the_timezone_of_the_reader(first_day, timezone):
+    data = {"type": "FeatureCollection", "features": []}
+    styles = {str(first_day + day * 86400): {"color": "red"} for day in range(3)}
+    plugin = TimeSliderChoropleth(data, {"a": styles}, date_options="YYYY-MM-DD")
+    plugin.add_to(folium.Map())
+    script = plugin._template.module.script(plugin)
+    format_date = script[
+        script.index("let timestamps") : script.index("let slider_body")
+    ]
+    check = """
+        const assert = require("assert");
+        // Stand-in for Moment.js, which the page loads from a CDN.
+        function moment(ms) {
+            return moment.utc(ms - new Date(ms).getTimezoneOffset() * 60000);
+        }
+        moment.utc = ms => ({format: () => new Date(ms).toISOString().slice(0, 10)});
+        const dates = timestamps.map(timestamp => formatDate(parseInt(timestamp) * 1000));
+        assert.deepStrictEqual(dates, ["2026-01-01", "2026-01-02", "2026-01-03"]);
+    """
+    env = {**os.environ, "TZ": timezone}
+    subprocess.run(["node"], input=format_date + check, text=True, check=True, env=env)
