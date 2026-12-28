@@ -35,6 +35,34 @@ m
 Note that your image has to be in Mercator projection format.
 
 
+## Position an image by its four corners
+
+For a rotated or skewed image, pass `corners` in place of `bounds`. List the
+positions of the **image's** top left, top right, bottom right and bottom left
+in that order. Each pair is a latitude and longitude. The outline below
+shows where the edges of the logo should land.
+
+```{code-cell} ipython3
+corners = [[48.88, 2.30], [48.85, 2.40], [48.81, 2.36], [48.83, 2.28]]
+m = folium.Map([48.85, 2.34], zoom_start=12)
+
+folium.raster_layers.ImageOverlay(
+    image=image_filepath,
+    corners=corners,
+    alt="Rotated Folium logo",
+    opacity=0.8,
+).add_to(m)
+folium.Polygon(corners, weight=1, fill=False).add_to(m)
+m.fit_bounds(m.get_bounds())
+m
+```
+
+The corners must form a convex quadrilateral on the map. The browser fits
+the image to these four points with a perspective transform. This works
+for URLs and arrays as well as files. It does not reproject individual pixels
+of a geographic raster. Use `mercator_project` only with rectangular `bounds`.
+
+
 ## Using an image from a url
 
 You can also provide simply URL. In this case, the image will not be embedded in folium's output.
