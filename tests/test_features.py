@@ -534,6 +534,35 @@ def test_geojson_from_utf8_file(tmp_path, encoding):
     assert GeoJson(str(path)).data == data
 
 
+@pytest.mark.parametrize("embed", [True, False])
+def test_geojson_from_path_object(tmp_path, embed):
+    data = {"type": "Point", "coordinates": [139.69, 35.69]}
+    path = tmp_path / "data.geojson"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    geojson = GeoJson(path, embed=embed)
+
+    assert geojson.data == data
+    assert geojson.embed == embed
+    if not embed:
+        assert geojson.embed_link == str(path)
+
+
+def test_topojson_from_path_object(tmp_path):
+    data = {
+        "type": "Topology",
+        "objects": {"shape": {"type": "LineString", "arcs": [0]}},
+        "arcs": [[[0, 0], [2, 1]]],
+    }
+    path = tmp_path / "data.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    topojson = folium.TopoJson(path, "objects.shape")
+
+    assert topojson.data == data
+    assert topojson.get_bounds() == [[0, 0], [1, 2]]
+
+
 @pytest.mark.parametrize("mode", ["r", "rb"])
 def test_geojson_from_open_file(tmp_path, mode):
     data = {"type": "Point", "coordinates": [139.69, 35.69]}
