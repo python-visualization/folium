@@ -51,3 +51,22 @@ def test_float_image_escapes_src():
     out = m.get_root().render()
     assert 'src="https://example.com/a.png?x=1&amp;y=&#34;2&#34;"' in out
     assert 'y="2"' not in out
+
+
+def test_float_image_css_property_names():
+    m = folium.Map()
+    kwargs = {"max_width": "50%", "border-radius": "8px"}
+    image = plugins.FloatImage("https://example.com/a.png", **kwargs).add_to(m)
+    out = normalize(m.get_root().render())
+    tmpl = Template("""
+        <style>
+            #{{this.get_name()}} {
+                position: absolute;
+                bottom: 75%;
+                left: 75%;
+                max-width: 50%;
+                border-radius: 8px;
+                }
+        </style>
+    """)
+    assert normalize(tmpl.render(this=image)) in out
