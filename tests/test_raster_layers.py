@@ -316,3 +316,41 @@ def test_image_overlay_mercator_project_from_any_two_corners(origin):
         for bounds in ([[0, 10], [60, 40]], [[60, 10], [0, 40]])
     }
     assert len(urls) == 1
+
+
+def test_image_overlay_mercator_resampling_nearest():
+    palette = np.array(
+        [
+            [255, 0, 0, 255],
+            [0, 255, 0, 255],
+            [0, 0, 255, 255],
+            [255, 255, 0, 255],
+        ],
+        dtype=np.uint8,
+    )
+    image = np.repeat(palette[:, None, :], 2, axis=1)
+    bounds = [[0, 10], [80, 40]]
+
+    nearest = folium.raster_layers.ImageOverlay(
+        image, bounds, mercator_project=True, mercator_resampling="nearest"
+    )
+    linear = folium.raster_layers.ImageOverlay(
+        image, bounds, mercator_project=True, mercator_resampling="linear"
+    )
+    expected = folium.utilities.image_to_url(
+        folium.utilities.mercator_transform(image, (0, 80), resampling="nearest")
+    )
+
+    assert nearest.url == expected
+    assert nearest.url != linear.url
+
+
+def test_image_overlay_mercator_resampling_invalid():
+    image = np.zeros((4, 2))
+    with pytest.raises(ValueError, match="Invalid resampling method"):
+        folium.raster_layers.ImageOverlay(
+            image,
+            [[0, 10], [60, 40]],
+            mercator_project=True,
+            mercator_resampling="cubic",  # type: ignore[arg-type]
+        )

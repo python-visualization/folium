@@ -223,6 +223,7 @@ def mercator_transform(
     lat_bounds: tuple[float, float],
     origin: str = "upper",
     height_out: int | None = None,
+    resampling: Literal["linear", "nearest"] = "linear",
 ) -> np.ndarray:
     """
     Transforms an image computed in (longitude,latitude) coordinates into
@@ -248,9 +249,18 @@ def mercator_transform(
         The expected height of the output.
         If None, the height of the input is used.
 
+    resampling : ['linear' | 'nearest'], optional, default 'linear'
+        Resampling method used when projecting rows to Web Mercator.
+        Use 'nearest' to preserve discrete or categorical values without
+        interpolating between adjacent rows.
+
     See https://en.wikipedia.org/wiki/Web_Mercator for more details.
 
     """
+    if resampling not in ("linear", "nearest"):
+        raise ValueError(
+            f"Invalid resampling method: {resampling!r}. Expected 'linear' or 'nearest'."
+        )
 
     def mercator(x):
         return np.arcsinh(np.tan(x * np.pi / 180.0)) * 180.0 / np.pi
@@ -281,22 +291,26 @@ def mercator_transform(
     array = np.ma.getdata(array)
 
     y_in = mercator(lats)
-    out: np.ndarray = np.zeros((height_out, width, nblayers))
-    for i in range(width):
-        for j in range(nblayers):
-            # Leave out masked values, otherwise they affect the pixels next to them.
-            valid = ~mask[:, i, j]
-            if valid.any():
-                out[:, i, j] = np.interp(latslats, y_in[valid], array[valid, i, j])
+    closest = np.rint(np.interp(latslats, y_in, np.arange(height))).astype(int)
+    out: np.ndarray
+    if resampling == "nearest":
+        out = array[closest, :, :]
+    else:
+        out = np.zeros((height_out, width, nblayers))
+        for i in range(width):
+            for j in range(nblayers):
+                # Leave out masked values, otherwise they affect the pixels next to them.
+                valid = ~mask[:, i, j]
+                if valid.any():
+                    out[:, i, j] = np.interp(latslats, y_in[valid], array[valid, i, j])
 
-    # Keep integer images (e.g. uint8 RGBA) in their original dtype, otherwise
-    # write_png treats them as float data and rescales each channel.
-    if np.issubdtype(array.dtype, np.integer):
-        out = np.round(out).astype(array.dtype)
+        # Keep integer images (e.g. uint8 RGBA) in their original dtype, otherwise
+        # write_png treats them as float data and rescales each channel.
+        if np.issubdtype(array.dtype, np.integer):
+            out = np.round(out).astype(array.dtype)
 
     if masked:
         # Mask each output row where the closest input row is masked.
-        closest = np.rint(np.interp(latslats, y_in, np.arange(height))).astype(int)
         out = np.ma.masked_array(out, mask=mask[closest])
 
     # Eventually flip the image.

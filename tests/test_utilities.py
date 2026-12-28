@@ -463,3 +463,57 @@ def test_mercator_transform_clips_bounds_beyond_mercator_limit():
     y = np.linspace(-180, 180, height + 1)[:-1] + 180 / height
     expected = np.degrees(np.arctan(np.sinh(np.radians(y))))
     np.testing.assert_allclose(out[:, 0, 0], expected, atol=0.05)
+
+
+@pytest.mark.parametrize("origin", ["upper", "lower"])
+@pytest.mark.parametrize("dtype", ["float64", "uint8", "int16"])
+def test_mercator_transform_nearest_preserves_values(origin, dtype):
+    # Discrete class values must not be blended into intermediate numbers.
+    classes = np.array([1, 50, 100, 200], dtype=dtype)
+    data = np.repeat(classes[:, None], 2, axis=1)
+
+    nearest = mercator_transform(data, (0, 80), origin=origin, resampling="nearest")
+    linear = mercator_transform(data, (0, 80), origin=origin, resampling="linear")
+
+    assert nearest.dtype == dtype
+    assert set(nearest.ravel()).issubset(set(classes))
+    assert not set(linear.ravel()).issubset(set(classes))
+
+
+@pytest.mark.parametrize("origin", ["upper", "lower"])
+def test_mercator_transform_nearest_keeps_mask(origin):
+    raw = np.array([[10, -9999], [50, -9999], [100, -9999], [200, -9999]])
+    data = np.ma.masked_equal(raw, -9999)
+
+    out = mercator_transform(data, (0, 80), origin=origin, resampling="nearest")
+
+    mask = np.ma.getmaskarray(out)[:, :, 0]
+    assert not mask[:, 0].any()
+    assert mask[:, 1].all()
+    assert set(out.compressed()).issubset({10, 50, 100, 200})
+
+
+def test_mercator_transform_nearest_preserves_rgba_colors():
+    palette = np.array(
+        [
+            [255, 0, 0, 255],
+            [0, 255, 0, 255],
+            [0, 0, 255, 255],
+            [255, 255, 0, 255],
+        ],
+        dtype=np.uint8,
+    )
+    data = np.repeat(palette[:, None, :], 2, axis=1)
+
+    out = mercator_transform(data, (0, 80), resampling="nearest")
+
+    assert out.dtype == np.uint8
+    allowed = {tuple(color) for color in palette}
+    output_colors = {tuple(row) for row in out.reshape(-1, 4)}
+    assert output_colors.issubset(allowed)
+
+
+def test_mercator_transform_invalid_resampling():
+    data = np.zeros((4, 2))
+    with pytest.raises(ValueError, match="Invalid resampling method"):
+        mercator_transform(data, (0, 60), resampling="cubic")  # type: ignore[arg-type]
