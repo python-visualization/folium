@@ -10,7 +10,7 @@ import pytest
 import folium
 from folium import plugins
 from folium.template import Template
-from folium.utilities import normalize
+from folium.utilities import JsCode, normalize
 
 
 def test_draw():
@@ -136,3 +136,29 @@ def test_draw_no_click_alert():
     out = normalize(m._parent.render())
 
     assert "alert(" not in out
+
+
+def test_draw_options_with_jscode():
+    """Options can hold Javascript, for example the icon of the drawn markers."""
+    icon = JsCode("L.AwesomeMarkers.icon({markerColor: 'red'})")
+    m = folium.Map([45.0, 3.0], zoom_start=4)
+    plugins.Draw(
+        draw_options={"marker": {"icon": icon}, "polyline": False},
+        edit_options={"poly": {"allowIntersection": False}},
+    ).add_to(m)
+
+    out = normalize(m._parent.render())
+
+    assert normalize("""
+        draw: {
+          "marker": {
+            "icon": L.AwesomeMarkers.icon({markerColor: 'red'}),
+          },
+          "polyline": false,
+        },
+        edit: {
+          "poly": {
+            "allowIntersection": false,
+          },
+        },
+    """) in out
