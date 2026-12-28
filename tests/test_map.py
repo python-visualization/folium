@@ -292,6 +292,15 @@ def test_popup_backticks():
     assert normalize(rendered) == normalize(expected)
 
 
+@pytest.mark.parametrize("lazy", [False, True])
+def test_popup_keeps_newlines(lazy):
+    text = "<pre>name  area\nParis  105\nLyon    48</pre>"
+    popup = Popup(text, lazy=lazy)
+    Marker([0, 0], popup=popup).add_to(Map())
+    # Don't normalize the result, since that removes the newlines.
+    assert text in popup._template.render(this=popup, kwargs={})
+
+
 @pytest.mark.parametrize("element", [folium.Html, folium.Element])
 def test_popup_escapes_elements(element):
     text = r"Hawai`i ${5} C:\users"
