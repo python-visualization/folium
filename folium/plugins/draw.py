@@ -52,6 +52,8 @@ class Draw(JSCSSMixin, MacroElement):
     draw_options : dict, optional
         The options used to configure the draw toolbar. See
         http://leaflet.github.io/Leaflet.draw/docs/leaflet-draw-latest.html#drawoptions
+        Use `JsCode` for options that need a Javascript object, such as the icon of
+        the markers.
     edit_options : dict, optional
         The options used to configure the edit toolbar. See
         https://leaflet.github.io/Leaflet.draw/docs/leaflet-draw-latest.html#editpolyoptions
@@ -106,8 +108,8 @@ class Draw(JSCSSMixin, MacroElement):
         {% macro script(this, kwargs) %}
             var options = {
               position: {{ this.position|tojson }},
-              draw: {{ this.draw_options|tojson }},
-              edit: {{ this.edit_options|tojson }},
+              draw: {{ this.draw_options|tojavascript }},
+              edit: {{ this.edit_options|tojavascript }},
             }
             {%- if this.feature_group  %}
                 var drawnItems_{{ this.get_name() }} =
