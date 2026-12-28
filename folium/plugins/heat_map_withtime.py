@@ -13,6 +13,7 @@ from folium.utilities import (
     if_pandas_df_convert_to_numpy,
     none_max,
     none_min,
+    validate_location,
 )
 
 _GradientKeyT = TypeVar("_GradientKeyT", bound=float | str)
@@ -320,8 +321,8 @@ class HeatMapWithTime(JSCSSMixin, Layer):
         # Plain floats and strings, so that numpy and pandas input renders as JSON.
         self.data = [
             [
-                [float(value) for value in point]
-                for point in if_pandas_df_convert_to_numpy(frame)
+                validate_location(point[:2]) + [float(w) for w in point[2:]]
+                for point in map(list, if_pandas_df_convert_to_numpy(frame))
             ]
             for frame in data
         ]
