@@ -2,7 +2,7 @@ from typing import Any
 
 from folium.elements import JSCSSMixin
 from folium.map import Layer
-from folium.template import Template, _to_escaped_json
+from folium.template import Template, _to_escaped_json, with_url_placeholders
 from folium.utilities import JsCode, camelize
 
 
@@ -163,4 +163,4 @@ class VectorGridProtobuf(JSCSSMixin, Layer):
                     ): style
                     for name, style in styles.items()
                 }
-        return options
+        return with_url_placeholders(options, self.url)

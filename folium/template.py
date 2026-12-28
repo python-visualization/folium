@@ -1,5 +1,6 @@
 import datetime
 import json
+import re
 from typing import Any
 
 import jinja2
@@ -60,11 +61,29 @@ def _to_escaped_json(obj: TypeJsonValue) -> str:
     )
 
 
+def with_url_placeholders(options: dict[Any, Any], url: str) -> dict[Any, Any]:
+    """Return options that also have the names of the placeholders in a tile URL.
+
+    Leaflet fills in a placeholder like ``{access_token}`` with the option of that
+    exact name. The `tojavascript` filter only camelizes string keys, so add those
+    options a second time with a Javascript key.
+    """
+    placeholders = {
+        JsCode(_to_escaped_json(key)): value
+        for key, value in options.items()
+        if isinstance(key, str)
+        and camelize(key) != key
+        and re.search(rf"{{ *{re.escape(key)} *}}", url)
+    }
+    return {**options, **placeholders}
+
+
 class Environment(jinja2.Environment):
     def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.filters["tojavascript"] = tojavascript
         self.filters["escape_backticks"] = escape_backticks
+        self.filters["with_url_placeholders"] = with_url_placeholders
         self.policies["json.dumps_kwargs"] = {
             **self.policies["json.dumps_kwargs"],
             "default": _json_default,

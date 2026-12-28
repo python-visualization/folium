@@ -66,7 +66,7 @@ class MiniMap(JSCSSMixin, MacroElement):
         {% macro script(this, kwargs) %}
             var {{ this.get_name() }}_tile_layer = L.tileLayer(
                 {{ this.tile_layer.tiles|tojson }},
-                {{ this.tile_layer.options|tojavascript }}
+                {{ this.tile_layer.options|with_url_placeholders(this.tile_layer.tiles)|tojavascript }}
             );
             var {{ this.get_name() }} = new L.Control.MiniMap(
                 {{ this.get_name() }}_tile_layer,

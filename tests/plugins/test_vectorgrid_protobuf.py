@@ -132,6 +132,15 @@ def test_vectorgrid_dict_options_keep_layer_names():
     assert '"maxNativeZoom": 14' in out
 
 
+def test_vectorgrid_url_placeholder_names():
+    """Leaflet looks up a placeholder by its exact name, so don't camelize it."""
+    m = folium.Map()
+    url = "https://example.com/{z}/{x}/{y}.pbf?access_token={access_token}"
+    VectorGridProtobuf(url, "test", {"access_token": "abc"}).add_to(m)
+    out = normalize(m.get_root().render())
+    assert '"access_token": "abc"' in out
+
+
 def test_vectorgrid_url_with_quote():
     m = folium.Map()
     url = "https://example.com/{z}/{x}/{y}.pbf?name=O'Neil"
