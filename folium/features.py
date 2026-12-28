@@ -1366,6 +1366,11 @@ class GeoJsonDetail(MacroElement):
             # noqa outside of type checking.
             self.style = style
 
+    @property
+    def _class_names(self) -> str:
+        """Return the CSS classes, with one that only this element has for `style`."""
+        return f"{self.class_name} {self.get_name()}"
+
     def _geojson_features(self) -> list:
         """Return the parent GeoJson's features, whatever form its data has."""
         assert isinstance(self._parent, GeoJson)
@@ -1427,7 +1432,7 @@ class GeoJsonDetail(MacroElement):
         figure.header.add_child(
             Element(Template("""
                     <style>
-                        .{{ this.class_name }} {
+                        .{{ this.get_name() }} {
                             {{ this.style }}
                         }
                        .{{ this.class_name }} table{
@@ -1497,7 +1502,10 @@ class GeoJsonTooltip(GeoJsonDetail):
     {% macro script(this, kwargs) %}
     {{ this._parent.get_name() }}.bindTooltip("""
         + GeoJsonDetail.base_template
-        + """,{{ this.tooltip_options | tojavascript }});
+        + """,{
+        ...{{ this.tooltip_options | tojavascript }},
+        className: {{ this._class_names | tojson }}
+    });
                      {% endmacro %}
                      """
     )
@@ -1524,7 +1532,7 @@ class GeoJsonTooltip(GeoJsonDetail):
             class_name=class_name,
         )
         self._name = "GeoJsonTooltip"
-        kwargs.update({"sticky": sticky, "class_name": class_name})
+        kwargs.update({"sticky": sticky})
         self.tooltip_options = kwargs
 
 
@@ -1567,7 +1575,10 @@ class GeoJsonPopup(GeoJsonDetail):
     {% macro script(this, kwargs) %}
     {{ this._parent.get_name() }}.bindPopup("""
         + GeoJsonDetail.base_template
-        + """,{{ this.popup_options | tojavascript }});
+        + """,{
+        ...{{ this.popup_options | tojavascript }},
+        className: {{ this._class_names | tojson }}
+    });
                      {% endmacro %}
                      """
     )
@@ -1593,7 +1604,6 @@ class GeoJsonPopup(GeoJsonDetail):
             style=style,
         )
         self._name = "GeoJsonPopup"
-        kwargs.update({"class_name": self.class_name})
         self.popup_options = kwargs
 
 
