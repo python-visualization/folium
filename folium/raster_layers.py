@@ -4,7 +4,7 @@ Wraps leaflet TileLayer, WmsTileLayer (TileLayer.WMS), ImageOverlay, and VideoOv
 """
 
 from collections.abc import Callable
-from typing import Any, Final
+from typing import Any, Final, Literal
 
 import xyzservices
 
@@ -362,6 +362,10 @@ class ImageOverlay(Layer):
         project (longitude, latitude) coordinates to the Mercator projection.
         Beware that this will only work if `image` is an array-like object.
         Note that if used the image will be clipped beyond latitude -85 and 85.
+    mercator_resampling: ['linear' | 'nearest'], default 'linear'
+        Resampling method passed to :func:`folium.utilities.mercator_transform`
+        when `mercator_project=True`. Use 'nearest' to preserve discrete or
+        categorical raster values without interpolation.
     pixelated: bool, default True
         Sharp sharp/crips (True) or aliased corners (False).
     name : string, default None
@@ -416,6 +420,7 @@ class ImageOverlay(Layer):
         origin: str = "upper",
         colormap: Callable | None = None,
         mercator_project: bool = False,
+        mercator_resampling: Literal["linear", "nearest"] = "linear",
         pixelated: bool = True,
         name: str | None = None,
         overlay: bool = True,
@@ -440,6 +445,7 @@ class ImageOverlay(Layer):
                     max(bounds[0][0], bounds[1][0]),
                 ),
                 origin=origin,
+                resampling=mercator_resampling,
             )
 
         self.url = image_to_url(image, origin=origin, colormap=colormap)
