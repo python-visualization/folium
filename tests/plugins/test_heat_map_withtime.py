@@ -102,6 +102,19 @@ def test_heat_map_with_time_bounds():
     assert m.get_bounds() == [[48.0, 3.0], [52.0, 7.0]]
 
 
+@pytest.mark.parametrize(
+    "data",
+    [
+        [[[np.nan, 5.0]]],
+        [[[48.0, 5.0]], [[49.0, 6.0], [50.0, np.inf, 0.5]]],
+        [[[48.0]]],
+    ],
+)
+def test_heat_map_with_time_invalid_location(data):
+    with pytest.raises(ValueError):
+        plugins.HeatMapWithTime(data)
+
+
 def test_heat_map_with_time_in_feature_group():
     m = folium.Map()
     group = folium.FeatureGroup().add_to(m)
