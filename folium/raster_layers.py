@@ -115,7 +115,7 @@ class TileLayer(Layer):
         {% macro script(this, kwargs) %}
             var {{ this.get_name() }} = L.tileLayer(
                 {{ this.tiles|tojson }},
-                {{ this.options|tojavascript }}
+                {{ this.options|with_url_placeholders(this.tiles)|tojavascript }}
 
             );
         {% endmacro %}
