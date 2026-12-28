@@ -75,6 +75,20 @@ def _is_working_zoom_level(zoom, tiles, session):
     return False
 
 
+def test_tile_layer_url_placeholder_names():
+    """Leaflet looks up a placeholder by its exact name, so don't camelize it."""
+    layer = folium.TileLayer(
+        tiles="https://example.com/{z}/{x}/{y}.png?access_token={access_token}",
+        attr="Example",
+        access_token="abc",
+        max_native_zoom=5,
+    )
+    out = normalize(layer._template.module.script(layer, {}))
+    assert '"access_token": "abc"' in out
+    assert '"maxNativeZoom": 5' in out
+    assert "max_native_zoom" not in out
+
+
 def test_custom_tile_subdomains():
     """Test custom tile subdomains."""
     url = "http://{s}.custom_tiles.org/{z}/{x}/{y}.png"
