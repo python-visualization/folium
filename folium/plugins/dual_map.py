@@ -7,7 +7,7 @@ from folium.elements import EventHandler, JSCSSMixin
 from folium.folium import Map
 from folium.map import Layer, LayerControl
 from folium.template import Template
-from folium.utilities import JsCode, deep_copy
+from folium.utilities import JsCode, TypeBoundsReturn, deep_copy, none_max, none_min
 
 
 class DualMap(JSCSSMixin, MacroElement):
@@ -174,6 +174,15 @@ class DualMap(JSCSSMixin, MacroElement):
         assert isinstance(figure, Figure)
         script = self.m2._template.module.script(self.m2, {})
         figure.script.add_child(Element(script), name=self.m2.get_name())
+
+    def _get_self_bounds(self) -> TypeBoundsReturn:
+        """Include both maps, which are siblings of DualMap in the figure."""
+        sw1, ne1 = self.m1.get_bounds()
+        sw2, ne2 = self.m2.get_bounds()
+        return [
+            [none_min(sw1[0], sw2[0]), none_min(sw1[1], sw2[1])],
+            [none_max(ne1[0], ne2[0]), none_max(ne1[1], ne2[1])],
+        ]
 
     def fit_bounds(self, *args: Any, **kwargs: Any) -> None:
         for m in (self.m1, self.m2):
