@@ -17,7 +17,8 @@ class FloatImage(MacroElement):
         Horizontal position from the left, as a percentage of screen width.
     **kwargs
         Additional keyword arguments are applied as CSS properties.
-        For example: `width='300px'`.
+        Underscores in the names become hyphens.
+        For example: `width='300px'`, `max_width='50%'`.
 
     """
 
@@ -56,4 +57,4 @@ class FloatImage(MacroElement):
         self.image = image
         self.bottom = bottom
         self.left = left
-        self.css = kwargs
+        self.css = {key.replace("_", "-"): value for key, value in kwargs.items()}
