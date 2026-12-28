@@ -181,7 +181,7 @@ def test_image_overlay():
         var {{this.get_name()}} = L.imageOverlay(
             "{{ this.url }}",
             {{ this.bounds }},
-            {{ this.options }}
+            {{ this.options|tojavascript }}
         );
         {{ this.get_name() }}.addTo({{this._parent.get_name()}});
     """)
@@ -189,6 +189,24 @@ def test_image_overlay():
 
     bounds = m.get_bounds()
     assert bounds == [[0, -180], [90, 180]], bounds
+
+
+@pytest.mark.parametrize("option", ["class_name", "className"])
+def test_image_overlay_pixelation_is_per_layer(option):
+    m = folium.Map(tiles=None)
+    bounds = [[0, 0], [1, 1]]
+    folium.raster_layers.ImageOverlay(
+        "https://example.com/grid.png", bounds, **{option: "grid"}
+    ).add_to(m)
+    folium.raster_layers.ImageOverlay(
+        "https://example.com/photo.png", bounds, pixelated=False, **{option: "photo"}
+    ).add_to(m)
+
+    html = m.get_root().render()
+    assert ".leaflet-image-layer {" not in html
+    assert ".folium-pixelated {" in html
+    assert '"className": "grid folium-pixelated"' in html
+    assert '"className": "photo"' in html
 
 
 def test_image_overlay_mercator_project_keeps_uint8_colors():

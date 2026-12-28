@@ -382,7 +382,7 @@ class ImageOverlay(Layer):
         {% macro header(this, kwargs) %}
             {% if this.pixelated %}
                 <style>
-                    .leaflet-image-layer {
+                    .leaflet-image-layer.folium-pixelated {
                         /* old android/safari*/
                         image-rendering: -webkit-optimize-contrast;
                         image-rendering: crisp-edges; /* safari */
@@ -428,6 +428,10 @@ class ImageOverlay(Layer):
         self.bounds = bounds
         self.options = remove_empty(**kwargs)
         self.pixelated = pixelated
+        if pixelated:
+            # Scope the CSS to this overlay, preserving any user-supplied classes.
+            key = "className" if "className" in self.options else "class_name"
+            self.options[key] = f"{self.options.get(key, '')} folium-pixelated".strip()
         if mercator_project:
             image = mercator_transform(
                 image,
