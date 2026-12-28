@@ -6,6 +6,7 @@ Leaflet GeoJson and miscellaneous features.
 import functools
 import html
 import json
+import math
 import operator
 import warnings
 from collections.abc import Callable, Iterable, Sequence
@@ -2105,6 +2106,7 @@ class ColorLine(FeatureGroup):
     colors: iterable of float
         Values that determine the color of a line segment.
         It must have length equal to `len(positions)-1`.
+        Segments with a missing value (None, NaN or pandas.NA) are not drawn.
     colormap: branca.colormap.Colormap or list or tuple
         The colormap to use. If a list or tuple of colors is provided,
         a LinearColormap will be created from it.
@@ -2136,18 +2138,20 @@ class ColorLine(FeatureGroup):
         super().__init__(**kwargs)
         self._name = "ColorLine"
         coords = validate_locations(positions)
-        colors = list(colors)
+        colors = [missing_to_nan(color) for color in colors]
+        real_colors = [color for color in colors if not math.isnan(color)]
+        if not real_colors:
+            # There are no values to color, so there is nothing to draw.
+            return
 
         if colormap is None:
             colormap = ["green", "yellow", "red"]
 
         if isinstance(colormap, (list, tuple)):
-            # Reuse the values after finding the bounds, even for one-shot iterators.
-            colors = list(colors)
             cm: StepColormap = LinearColormap(
                 colormap,
-                vmin=min(colors),
-                vmax=max(colors),
+                vmin=min(real_colors),
+                vmax=max(real_colors),
             ).to_step(nb_steps)
         elif isinstance(colormap, LinearColormap):
             cm = colormap.to_step(nb_steps)
@@ -2160,6 +2164,8 @@ class ColorLine(FeatureGroup):
 
         out: dict[str, list[list[list[float]]]] = {}
         for (lat1, lng1), (lat2, lng2), color in zip(coords[:-1], coords[1:], colors):
+            if math.isnan(color):
+                continue
             out.setdefault(cm(color), []).append([[lat1, lng1], [lat2, lng2]])
         for key, val in out.items():
             self.add_child(PolyLine(val, color=key, weight=weight, opacity=opacity))
