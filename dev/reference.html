@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API reference &#8212; Folium 1.0.1.dev181+gffb7e4f64 documentation</title>
+    <title>API reference &#8212; Folium 1.0.1.dev183+g681ba3155 documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=bf4ff81e"></script>
+    <script src="_static/documentation_options.js?v=1dbf8d00"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev181+gffb7e4f64" />
+  <meta name="docsearch:version" content="1.0.1.dev183+g681ba3155" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -1294,10 +1294,10 @@ the map, implements ILayer interface.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>image</strong> (<em>string</em><em> or </em><em>array-like object</em>) – <p>The data to overlay as an image.</p>
+<li><p><strong>image</strong> (<em>string</em><em>, </em><em>pathlib.Path</em><em> or </em><em>array-like object</em>) – <p>The data to overlay as an image.</p>
 <ul>
-<li><p>If string is a path to an image file, its content will be converted and
-embedded.</p></li>
+<li><p>If string or Path is a path to an image file, its content will be
+converted and embedded.</p></li>
 <li><p>If string is a URL, it will be linked.</p></li>
 <li><p>Otherwise a string will be assumed to be JSON and embedded.</p></li>
 <li><p>If array-like, it will be converted to PNG base64 string and embedded.</p></li>
@@ -1912,10 +1912,10 @@ a LinearColormap will be created from it.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>icon_image</strong> (<em>string</em><em> or </em><em>array-like object</em>) – <p>The data to use as an icon.</p>
+<li><p><strong>icon_image</strong> (<em>string</em><em>, </em><em>pathlib.Path</em><em> or </em><em>array-like object</em>) – <p>The data to use as an icon.</p>
 <ul>
-<li><p>If string is a path to an image file, its content will be converted and
-embedded.</p></li>
+<li><p>If string or Path is a path to an image file, its content will be
+converted and embedded.</p></li>
 <li><p>If string is a URL, it will be linked.</p></li>
 <li><p>Otherwise a string will be assumed to be JSON and embedded.</p></li>
 <li><p>If array-like, it will be converted to PNG base64 string and embedded.</p></li>
@@ -1984,6 +1984,7 @@ embedded in Leaflet’s JavaScript.
 * If dict, then data will be converted to JSON and embedded
 in the JavaScript.
 * If str, then data will be passed to the JavaScript as-is.
+* If <cite>pathlib.Path</cite>, it is used like a str with the path to a file.
 * If <cite>__geo_interface__</cite> is available, the <cite>__geo_interface__</cite>
 dictionary will be serialized to JSON and
 reprojected if <cite>to_crs</cite> is available.</p></li>
@@ -2302,7 +2303,8 @@ embedded in Leaflet’s JavaScript.
 * If dict, then data will be converted to JSON and embedded
 in the JavaScript.
 * If str, it can be a TopoJSON string, a URL or a path to a file.
-The data will be loaded and embedded in the JavaScript.</p></li>
+The data will be loaded and embedded in the JavaScript.
+* If <cite>pathlib.Path</cite>, it is used like a str with the path to a file.</p></li>
 <li><p><strong>object_path</strong> (<em>str</em>) – The path of the desired object into the TopoJson structure.
 Ex: ‘objects.myobject’.</p></li>
 <li><p><strong>style_function</strong> (<em>function</em><em>, </em><em>default None</em>) – A function mapping a TopoJson geometry to a style dict.</p></li>
@@ -6220,7 +6222,7 @@ Use this to parse the response and update markers/layers.</p></li>
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev181+gffb7e4f64</div>
+Folium version 1.0.1.dev183+g681ba3155</div>
       
         <div class="footer-item">
 
