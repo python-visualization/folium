@@ -11,7 +11,9 @@ import os
 import warnings
 
 import numpy as np
+import pandas as pd
 import pytest
+from branca.colormap import LinearColormap
 from branca.element import Element
 from branca.utilities import color_brewer
 
@@ -468,6 +470,37 @@ def test_color_line_default_weight_and_opacity():
     for polyline in color_line._children.values():
         assert polyline.options["weight"] == 2
         assert polyline.options["opacity"] == 1
+
+
+@pytest.mark.parametrize("missing", [None, float("nan"), pd.NA])
+@pytest.mark.parametrize("position", [0, 1, 3])
+@pytest.mark.parametrize(
+    "colormap", [None, LinearColormap(["green", "red"], vmin=1, vmax=3)]
+)
+def test_color_line_leaves_out_missing_values(missing, position, colormap):
+    def segment_colors(positions, values):
+        color_line = folium.ColorLine(positions, values, colormap=colormap)
+        return {
+            segment[0][1]: line.options["color"]
+            for line in color_line._children.values()
+            for segment in line.locations
+        }
+
+    values = [1, 2, 3]
+    values.insert(position, missing)
+    actual = segment_colors([[0, i] for i in range(5)], values)
+
+    # The other segments keep the colors they have without the missing value.
+    expected = segment_colors([[0, i] for i in range(4)], [1, 2, 3])
+    assert len(set(expected.values())) == 3
+    assert actual == {i if i < position else i + 1: c for i, c in expected.items()}
+
+
+@pytest.mark.parametrize("missing", [None, float("nan"), pd.NA])
+def test_color_line_with_only_missing_values(missing):
+    color_line = folium.ColorLine([[0, 0], [0, 1], [0, 2]], [missing, missing])
+    assert not color_line._children
+    color_line.add_to(folium.Map()).get_root().render()
 
 
 @pytest.fixture
