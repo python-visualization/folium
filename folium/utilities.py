@@ -338,6 +338,8 @@ def iter_coords(obj: Any) -> Iterator[tuple[float, ...]]:
         coords = obj.get("coordinates", obj)
     for coord in coords:
         if isinstance(coord, numbers.Real):
+            if isinstance(coords, np.ndarray):
+                coords = coords.tolist()
             yield tuple(coords)
             break
         else:
