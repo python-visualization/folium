@@ -110,6 +110,15 @@ def test_to_escaped_json_dates(value, expected):
     assert json.loads(_to_escaped_json(value)) == expected
 
 
+@pytest.mark.parametrize("missing", [pd.NA, pd.NaT])
+def test_pandas_missing_values_render_as_null(missing):
+    properties = {"value": missing, "label": "NaT"}
+    expected = {"value": None, "label": "NaT"}
+    assert json.loads(_to_escaped_json(properties)) == expected
+    template = Template("{{ properties|tojson }}")
+    assert json.loads(template.render(properties=properties)) == expected
+
+
 def test_to_escaped_json_decimal():
     assert json.loads(_to_escaped_json({"radius": Decimal("5.5")})) == {"radius": 5.5}
 

@@ -8,7 +8,7 @@ import jinja2
 import numpy as np
 from branca.element import Element
 
-from folium.utilities import JsCode, TypeJsonValue, camelize, escape_backticks
+from folium.utilities import JsCode, TypeJsonValue, camelize, escape_backticks, pd
 
 
 def tojavascript(obj: str | JsCode | dict | list | Element) -> str:
@@ -42,8 +42,11 @@ def _json_default(obj):
     """Convert values that ``json`` can't serialize, such as numpy ones, to Python ones.
 
     Dates, datetimes, times and ``pandas.Timestamp`` values become ISO 8601 strings.
+    Missing pandas values (NA and NaT) become JSON null.
     Decimals, for example from a numeric database column, become floats.
     """
+    if pd is not None and (obj is pd.NA or obj is pd.NaT):
+        return None
     if isinstance(obj, np.generic):
         return obj.item()
     if isinstance(obj, np.ndarray):
