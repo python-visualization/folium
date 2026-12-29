@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -198,6 +200,14 @@ def test_get_bounds_numpy_scalars(dtype):
         "coordinates": [list(np.array(p, dtype=dtype)) for p in ([4, 52], [11, 48])],
     }
     assert get_bounds(line, lonlat=True) == [[48, 4], [52, 11]]
+
+
+@pytest.mark.parametrize("dtype", [np.int64, np.float32])
+def test_get_bounds_numpy_coordinate_arrays(dtype):
+    line = np.array([[4, 52], [11, 48]], dtype=dtype)
+    assert json.loads(json.dumps(get_bounds(line))) == [[4, 48], [11, 52]]
+    geometry = {"type": "LineString", "coordinates": line}
+    assert get_bounds(geometry, lonlat=True) == [[48, 4], [52, 11]]
 
 
 def test_mercator_transform_keeps_integer_dtype():
