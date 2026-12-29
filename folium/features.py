@@ -1277,24 +1277,35 @@ class TopoJson(JSCSSMixin, Layer):
         xmin, xmax, ymin, ymax = None, None, None, None
 
         positions = []
-        for arc in self.data["arcs"]:
-            x, y = 0, 0
-            for dx, dy, *_ in arc:
-                x = x + dx if is_quantized else dx
-                y = y + dy if is_quantized else dy
-                positions.append((x, y))
+        arc_indices: set[int] = set()
+
+        def collect_arcs(arcs: Iterable[Any]) -> None:
+            for index in arcs:
+                if isinstance(index, (list, tuple)):
+                    collect_arcs(index)
+                else:
+                    # A negative index denotes the same arc in reverse order.
+                    arc_indices.add(~index if index < 0 else index)
 
         # Points hold their own (quantized) position instead of referring to arcs.
-        def collect_points(geometry: dict[str, Any]) -> None:
+        def collect_geometry(geometry: dict[str, Any]) -> None:
             if geometry.get("type") == "Point":
                 positions.append(tuple(geometry["coordinates"][:2]))
             elif geometry.get("type") == "MultiPoint":
                 positions.extend(tuple(c[:2]) for c in geometry["coordinates"])
+            collect_arcs(geometry.get("arcs", ()))
             for child in geometry.get("geometries", ()):
-                collect_points(child)
+                collect_geometry(child)
 
         for geometry in self._get_geometries():
-            collect_points(geometry)
+            collect_geometry(geometry)
+
+        for index in arc_indices:
+            x, y = 0, 0
+            for dx, dy, *_ in self.data["arcs"][index]:
+                x = x + dx if is_quantized else dx
+                y = y + dy if is_quantized else dy
+                positions.append((x, y))
 
         for x, y in positions:
             xmin = none_min(x, xmin)
