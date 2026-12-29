@@ -1152,6 +1152,29 @@ def test_choropleth_missing_key(data, use_jenks, expected_color, expected_opacit
 
 
 @pytest.mark.parametrize("use_jenks", [False, True])
+def test_choropleth_all_values_missing(use_jenks):
+    """A column of missing measurements has no range to show in a legend."""
+    feature = {
+        "type": "Feature",
+        "id": "a",
+        "properties": {},
+        "geometry": {"type": "Point", "coordinates": [1, 2]},
+    }
+    layer = Choropleth(
+        feature,
+        data={"a": pd.NA, "b": None, "c": np.nan},
+        key_on="feature.id",
+        use_jenks=use_jenks,
+        nan_fill_color="purple",
+        nan_fill_opacity=0.1,
+    )
+    style = layer.geojson.style_function(feature)
+    assert style["fillColor"] == "purple"
+    assert style["fillOpacity"] == 0.1
+    assert layer.color_scale is None
+
+
+@pytest.mark.parametrize("use_jenks", [False, True])
 def test_choropleth_decimal_values(use_jenks):
     """Numeric database columns contain decimals. They get the colors of floats."""
     values = {1: 1.5, 2: 2.25, 3: 7.0, 4: 7.5, 5: None}

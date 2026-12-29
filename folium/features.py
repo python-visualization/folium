@@ -1799,12 +1799,7 @@ class Choropleth(FeatureGroup):
 
         self.color_scale = None
 
-        if color_data == {}:
-            # Every feature is missing. There are no values to classify or show in a legend.
-            def color_scale_fun(x):
-                return nan_fill_color, nan_fill_opacity
-
-        elif color_data is not None and key_on is not None:
+        if color_data is not None and key_on is not None:
             color_data = {
                 # Numpy can't compare or bin decimals together with floats.
                 k: float(v) if isinstance(v, Decimal) else missing_to_nan(v)
@@ -1812,6 +1807,15 @@ class Choropleth(FeatureGroup):
             }
             real_values = np.array(list(color_data.values()))
             real_values = real_values[~np.isnan(real_values)]
+            if real_values.size == 0:
+                color_data = {}
+
+        if color_data == {}:
+            # Every feature is missing. There are no values to classify or show in a legend.
+            def color_scale_fun(x):
+                return nan_fill_color, nan_fill_opacity
+
+        elif color_data is not None and key_on is not None:
             if use_jenks:
                 from jenkspy import jenks_breaks
 
