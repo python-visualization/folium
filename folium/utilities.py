@@ -10,7 +10,7 @@ import tempfile
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypeVar, cast
 from urllib.parse import urlparse, uses_netloc, uses_params, uses_relative
 
 import numpy as np
@@ -142,7 +142,10 @@ def validate_multi_locations(
     first = next(iter(next(iter(locations))), None)
     if isinstance(first, Iterable) and not isinstance(first, (str, bytes)):
         return [validate_multi_locations(lst) for lst in locations]  # type: ignore
-    return [validate_location(coord_pair) for coord_pair in locations]  # type: ignore
+    return [
+        validate_location(list(point) if isinstance(point, Iterator) else point)
+        for point in cast(TypeLine, locations)
+    ]
 
 
 def missing_to_nan(value: Any) -> Any:
