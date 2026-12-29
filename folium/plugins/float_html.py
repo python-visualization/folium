@@ -16,6 +16,7 @@ class FloatHtml(MacroElement):
         Distance from the left as a percentage of the map width.
     **kwargs
         CSS properties for the panel, such as `width="300px"`.
+        Underscores in the names become hyphens, so `max_width="50%"` works too.
 
     Examples
     --------
@@ -57,4 +58,4 @@ class FloatHtml(MacroElement):
         self.html = html
         self.bottom = bottom
         self.left = left
-        self.css = kwargs
+        self.css = {key.replace("_", "-"): value for key, value in kwargs.items()}
