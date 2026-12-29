@@ -51,7 +51,8 @@ def test_pattern():
 
 
 @pytest.mark.parametrize("add_to_first_map", [False, True])
-def test_pattern_shared_by_several_maps(add_to_first_map):
+@pytest.mark.parametrize("callback", ["style_function", "highlight_function"])
+def test_pattern_shared_by_several_maps(add_to_first_map, callback):
     geo_data = {
         "type": "Feature",
         "properties": {},
@@ -64,9 +65,10 @@ def test_pattern_shared_by_several_maps(add_to_first_map):
     if add_to_first_map:
         stripes.add_to(maps[0])
     for m in maps:
-        folium.GeoJson(geo_data, style_function=lambda x: style).add_to(m)
+        folium.GeoJson(geo_data, **{callback: lambda x: style}).add_to(m)
 
     for m in maps:
         out = m.get_root().render()
         assert f"var {stripes.get_name()} = new L.StripePattern(" in out
+        assert f'"fillPattern": {stripes.get_name()}' in out
     assert style == {"fillPattern": stripes}

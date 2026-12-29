@@ -994,28 +994,27 @@ class GeoJsonStyleMapper:
         self, style_function: Callable[[Any], dict[str, Any]]
     ) -> TypeStyleMapping:
         """Return a dict that maps style parameters to features."""
-        return self._create_mapping(style_function, "style")
+        return self._create_mapping(style_function)
 
     def get_highlight_map(
         self, highlight_function: Callable[[Any], dict[str, Any]]
     ) -> TypeStyleMapping:
         """Return a dict that maps highlight parameters to features."""
-        return self._create_mapping(highlight_function, "highlight")
+        return self._create_mapping(highlight_function)
 
     def _create_mapping(
-        self, func: Callable[[Any], dict[str, Any]], switch: str
+        self, func: Callable[[Any], dict[str, Any]]
     ) -> TypeStyleMapping:
         """Internal function to create the mapping."""
         mapping: TypeStyleMapping = {}
         for feature in self.data["features"]:
             # Copy, so the dict of the user keeps its objects.
             content = dict(func(feature))
-            if switch == "style":
-                for key, value in content.items():
-                    if isinstance(value, MacroElement):
-                        self._render_in_figure(value)
-                        # Replace objects with their Javascript var names:
-                        content[key] = "{{'" + value.get_name() + "'}}"
+            for key, value in content.items():
+                if isinstance(value, MacroElement):
+                    self._render_in_figure(value)
+                    # Replace objects with their Javascript var names:
+                    content[key] = "{{'" + value.get_name() + "'}}"
             key = self._to_key(content)
             feature_id = self.get_feature_id(feature)
             mapping.setdefault(key, []).append(feature_id)  # type: ignore
