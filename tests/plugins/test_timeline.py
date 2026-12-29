@@ -160,3 +160,12 @@ def test_timeline_slider_escapes_date_strings():
     assert "</script><b>" not in out
     assert "</script><i>" not in out
     assert r'new Date("\u003c/script\u003e\u003cb\u003e").getTime()' in out
+
+
+def test_timeline_slider_escapes_date_options():
+    m = folium.Map()
+    plugins.TimelineSlider(date_options='D "de" MMMM\\').add_to(m)
+
+    out = m.get_root().render()
+
+    assert r'newdate.format("D \"de\" MMMM\\");' in out

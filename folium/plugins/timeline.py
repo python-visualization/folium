@@ -257,9 +257,9 @@ class TimelineSlider(JSCSSMixin, MacroElement):
             """
             function(date) {
                 var newdate = new moment(date);
-                return newdate.format(\""""
-            + date_options
-            + """\");
+                return newdate.format("""
+            + _to_escaped_json(date_options)
+            + """);
             }
         """
         )

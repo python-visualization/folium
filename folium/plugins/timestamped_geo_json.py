@@ -302,7 +302,7 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
             raise TypeError("date_display_format must be a string or None")
         self.date_display_format = date_display_format
         self.date_display_position = date_display_position
-        self.duration = "undefined" if duration is None else '"' + duration + '"'
+        self.duration = "undefined" if duration is None else _to_escaped_json(duration)
         if line_text is not None and (not isinstance(line_text, str) or not line_text):
             raise ValueError("line_text must be a nonempty string or None")
         self.line_text = line_text

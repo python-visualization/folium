@@ -327,3 +327,14 @@ def test_timestamped_geo_json_finished_route():
         assert.deepStrictEqual(visible("MultiPoint", [0, 10, 20]), coordinates);
     """
     subprocess.run(["node"], input=setup + override + check, text=True, check=True)
+
+
+def test_timestamped_geo_json_escapes_duration():
+    data = {"type": "FeatureCollection", "features": []}
+    layer = plugins.TimestampedGeoJson(data, duration='P1D"</script>')
+    m = folium.Map()
+    layer.add_to(m)
+
+    out = m.get_root().render()
+
+    assert 'duration: "P1D\\"\\u003c/script\\u003e",' in out
