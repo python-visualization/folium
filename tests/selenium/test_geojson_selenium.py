@@ -1,4 +1,5 @@
 import pytest
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 
 import folium
@@ -59,6 +60,60 @@ def test_topojson_show(driver, show):
         assert bool(driver.find_elements(By.CSS_SELECTOR, marker)) == show
         checkbox.click()
         assert bool(driver.find_elements(By.CSS_SELECTOR, marker)) != show
+        driver.verify_js_logs()
+
+
+def test_choropleth_topojson_highlight(driver):
+    """Hovering an area of a TopoJson choropleth highlights only that area."""
+
+    def square(x):
+        return [[x, -10], [x + 20, -10], [x + 20, 10], [x, 10], [x, -10]]
+
+    topology = {
+        "type": "Topology",
+        "objects": {
+            "areas": {
+                "type": "GeometryCollection",
+                "geometries": [
+                    {"type": "Polygon", "id": "a", "arcs": [[0]]},
+                    {"type": "Polygon", "id": "b", "arcs": [[1]]},
+                ],
+            }
+        },
+        "arcs": [square(-30), square(10)],
+    }
+    m = folium.Map((0, 0), zoom_start=2, tiles=None)
+    folium.Choropleth(
+        topology,
+        topojson="objects.areas",
+        data={"a": 1, "b": 2},
+        key_on="feature.id",
+        fill_opacity=0.5,
+        line_weight=1,
+        highlight=True,
+    ).add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        assert driver.wait_until("path.leaflet-interactive")
+        area_a, area_b = driver.find_elements(
+            By.CSS_SELECTOR, "path.leaflet-interactive"
+        )
+
+        def get_style(path):
+            attributes = ("fill", "fill-opacity", "stroke", "stroke-width")
+            return [path.get_attribute(name) for name in attributes]
+
+        initial_a, initial_b = get_style(area_a), get_style(area_b)
+        assert initial_a[1:] == ["0.5", "black", "1"]
+
+        ActionChains(driver).move_to_element(area_a).perform()
+        assert get_style(area_a) == [initial_a[0], "0.7", "black", "3"]
+        assert get_style(area_b) == initial_b
+
+        ActionChains(driver).move_to_element(area_b).perform()
+        assert get_style(area_a) == initial_a
+        assert get_style(area_b) == [initial_b[0], "0.7", "black", "3"]
         driver.verify_js_logs()
 
 
