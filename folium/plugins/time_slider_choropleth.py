@@ -20,9 +20,12 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         geojson string or dict
     styledict: dict
         A dictionary where the keys are the geojson feature ids and the values are
-        dicts of `{time: style_options_dict}`
+        dicts of `{time: style_options_dict}`, with the time in seconds since the
+        epoch.
     date_options: str, default "ddd MMM DD YYYY"
         A format string to render the currently active time in the control.
+        Dates without a time (all at midnight UTC) are the same for every reader,
+        other times are shown in the time zone of the reader.
     highlight: bool, default False
         Whether to show a visual effect on mouse hover and click.
     name : string, default None
@@ -55,8 +58,11 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                 return d3.selectAll('#{{ this.get_name() }}-feature-' + CSS.escape(id));
             }
 
+            // dates without a time are the same day in every time zone
+            let whole_days = timestamps.every(timestamp => timestamp % 86400 === 0);
+
             function formatDate(date) {
-               var newdate = new moment(date);
+               var newdate = whole_days ? moment.utc(date) : new moment(date);
                return newdate.format({{this.date_format|tojson}});
             }
 
