@@ -378,3 +378,29 @@ def test_zero_radius_is_kept():
     assert CircleMarker(location=[0, 0], radius=0).options["radius"] == 0
     # radius=None still means "don't set it", as for polygons and lines.
     assert "radius" not in path_options(line=True, radius=None)
+
+
+@pytest.mark.parametrize("coordinate_type", [float, str])
+@pytest.mark.parametrize("as_iterator", [False, True])
+def test_polygon_with_multiple_polygons_and_holes(coordinate_type, as_iterator):
+    locations = [
+        [
+            [[0, 0], [0, 4], [4, 4], [4, 0]],
+            [[1, 1], [1, 2], [2, 2], [2, 1]],
+        ],
+        [[[10, 10], [10, 12], [12, 12], [12, 10]]],
+    ]
+    converted = [
+        [
+            [[coordinate_type(value) for value in point] for point in ring]
+            for ring in polygon
+        ]
+        for polygon in locations
+    ]
+    if as_iterator:
+        converted = (iter(polygon) for polygon in converted)
+    polygon = Polygon(converted).add_to(Map(tiles=None))
+
+    assert polygon.locations == locations
+    assert polygon.get_bounds() == [[0, 0], [12, 12]]
+    assert json.dumps(polygon.locations) in polygon.get_root().render()
