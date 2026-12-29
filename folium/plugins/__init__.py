@@ -8,6 +8,7 @@ from folium.plugins.dual_map import DualMap
 from folium.plugins.encoded import PolygonFromEncoded, PolyLineFromEncoded
 from folium.plugins.fast_marker_cluster import FastMarkerCluster
 from folium.plugins.feature_group_sub_group import FeatureGroupSubGroup
+from folium.plugins.float_html import FloatHtml
 from folium.plugins.float_image import FloatImage
 from folium.plugins.fullscreen import Fullscreen
 from folium.plugins.geocoder import Geocoder
@@ -55,6 +56,7 @@ __all__ = [
     "DualMap",
     "FastMarkerCluster",
     "FeatureGroupSubGroup",
+    "FloatHtml",
     "FloatImage",
     "Fullscreen",
     "Geocoder",
