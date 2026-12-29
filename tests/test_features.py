@@ -1373,3 +1373,17 @@ def test_choropleth_fewer_than_three_bins(bins, expected):
         for feature in geojson_data["features"]
     ]
     assert colors == expected
+
+
+def test_topojson_get_bounds_ignores_points_of_other_objects():
+    """Only the object at object_path is drawn."""
+    topology = {
+        "type": "Topology",
+        "objects": {
+            "near": {"type": "MultiPoint", "coordinates": [[4, 50], [5, 51]]},
+            "far": {"type": "Point", "coordinates": [100, -40]},
+        },
+        "arcs": [],
+    }
+    topojson = folium.TopoJson(topology, "objects.near")
+    assert topojson.get_bounds() == [[50, 4], [51, 5]]

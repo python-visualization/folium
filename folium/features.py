@@ -1285,7 +1285,7 @@ class TopoJson(JSCSSMixin, Layer):
             for child in geometry.get("geometries", ()):
                 collect_points(child)
 
-        for geometry in self.data.get("objects", {}).values():
+        for geometry in self._get_geometries():
             collect_points(geometry)
 
         for x, y in positions:
