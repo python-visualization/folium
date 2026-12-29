@@ -9,6 +9,29 @@ import folium.plugins
 ##  TimestampedGeoJson
 Show changing geospatial data over time.
 
+### Direction markers on animated lines
+
+Pass `line_text` to draw text along each visible `LineString` as the
+animation updates. This uses Leaflet.TextPath and requires SVG rendering.
+The text repeats by default. Use `line_text_options` to customize it.
+
+```{code-cell} ipython3
+m = folium.Map(location=[0, 0], zoom_start=4)
+folium.plugins.TimestampedGeoJson(
+    {
+        "type": "FeatureCollection",
+        "features": [{
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [[0, 0], [1, 1]]},
+            "properties": {"times": ["2025-01-01", "2025-01-02"]},
+        }],
+    },
+    line_text=" ▶ ",
+    line_text_options={"attributes": {"fill": "navy"}},
+).add_to(m)
+m
+```
+
 ### Relation to Timeline
 This is a plugin with a similar purpose to `Timeline`. They both
 show geospatial information that changes over time.

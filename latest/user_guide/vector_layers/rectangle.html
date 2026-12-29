@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Rectangle &#8212; Folium 1.0.0 documentation</title>
+    <title>Rectangle &#8212; Folium 1.1.0 documentation</title>
   
   
   
@@ -25,21 +25,21 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/nbsphinx-code-cells.css?v=2aa19091" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=924e9346" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=b2045a2756e7bc63a112"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112">
 
-    <script src="../../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -47,9 +47,9 @@
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/vector_layers/rectangle';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://python-visualization.github.io/folium/dev/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.0.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.1.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.0" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -84,7 +84,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -99,7 +100,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -150,15 +151,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-2"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-2"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-2">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
     
@@ -186,7 +187,7 @@
 </li>
 
 
-<li class="nav-item current active">
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../user_guide.html">
     User guide
   </a>
@@ -217,10 +218,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -262,10 +263,10 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -315,7 +316,7 @@
 </li>
 
 
-<li class="nav-item current active">
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../user_guide.html">
     User guide
   </a>
@@ -392,89 +393,7 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../map.html">Map</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../ui_elements.html">UI elements</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../ui_elements/layer_control.html">LayerControl</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../ui_elements/control.html">Controls</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../ui_elements/popups.html">Popups</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../ui_elements/icons.html">Icons</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../raster_layers.html">Raster layers</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../raster_layers/tiles.html">Tiles</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../raster_layers/image_overlay.html">ImageOverlay</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../raster_layers/video_overlay.html">VideoOverlay</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../raster_layers/wms_tile_layer.html">WmsTileLayer</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="../vector_layers.html">Vector layers</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="circle_and_circle_marker.html">Circle and CircleMarker</a></li>
-<li class="toctree-l2"><a class="reference internal" href="polyline.html">PolyLine</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Rectangle</a></li>
-<li class="toctree-l2"><a class="reference internal" href="polygon.html">Polygon</a></li>
-<li class="toctree-l2"><a class="reference internal" href="colorline.html">ColorLine</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../geojson.html">GeoJSON and choropleth</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson.html">Using <code class="docutils literal notranslate"><span class="pre">GeoJson</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geojson/choropleth.html">Using <code class="docutils literal notranslate"><span class="pre">Choropleth</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson_marker.html">GeoJSON point features with markers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson_popup_and_tooltip.html">GeoJSON popup and tooltip</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson_advanced_on_each_feature.html">Advanced GeoJSON Customization with on_each_feature</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geojson/geopandas_and_geo_interface.html">Using GeoPandas.GeoDataFrame in folium</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geojson/smoothing.html">Smoothing</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../features.html">Features</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../features/fit_overlays.html">FitOverlays</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../features/click_related_classes.html">Click-related classes</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../plugins.html">Plugins</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/antpath.html">Antpath</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/boat_marker.html">BoatMarker</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/beautify_icon.html">BeautifyIcon</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/draw.html">Draw</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/dual_map.html">DualMap plugin</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/featuregroup_subgroup.html">FeatureGroupSubGroup</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/float_image.html">FloatImage</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/fullscreen.html">Fullscreen</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/geocoder.html">Geocoder</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/geoman.html">Geoman</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/grouped_layer_control.html">GroupedLayerControl</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/heatmap.html">Heatmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/heatmap_with_time.html">HeatMapWithTime</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/locate_control.html">LocateControl</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/marker_cluster.html">MarkerCluster</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/mini_map.html">MiniMap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/measure_control.html">MeasureControl</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/mouse_position.html">MousePosition</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/overlapping_marker_spiderfier.html">OverlappingMarkerSpiderfier</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/pattern.html">Pattern plugins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/polygon_encoded.html">PolygonFromEncoded</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/polyline_encoded.html">PolyLineFromEncoded</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/polyline_decorator.html">PolyLineDecorator</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/polyline_offset.html">PolylineOffset</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/polyline_textpath.html">PolyLineTextPath</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/realtime.html">Realtime</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/scroll_zoom_toggler.html">ScrollZoomToggler</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/search.html">Search</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/semi_circle.html">SemiCircle</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/side_by_side_layers.html">SideBySideLayers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/tag_filter_button.html">TagFilterButton</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/terminator.html">Terminator</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/timeline.html">Timeline and TimelineSlider</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/timeslider_choropleth.html">TimeSliderChoropleth</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/timestamped_geojson.html">TimestampedGeoJson</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/treelayercontrol.html">TreeLayerControl</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/vector_tiles.html">Vector tiles using VectorGridProtobuf</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/webgl_earth.html">WebGL Earth</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../plugins/WmsTimeDimension.html">TimestampedWmsTileLayers</a></li>
-</ul>
-</details></li>
-</ul>
-</div>
+  <div class="bd-toc-item navbar-nav"></div>
 </nav></div>
     </div>
   
@@ -603,7 +522,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_8013d54a6fa3ba0541a6a92b1a73c566 {
+                #map_a16362c30c9782586d6672faa8954428 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -845,14 +764,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_8013d54a6fa3ba0541a6a92b1a73c566&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_a16362c30c9782586d6672faa8954428&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_8013d54a6fa3ba0541a6a92b1a73c566 = L.map(
-                &quot;map_8013d54a6fa3ba0541a6a92b1a73c566&quot;,
+            var map_a16362c30c9782586d6672faa8954428 = L.map(
+                &quot;map_a16362c30c9782586d6672faa8954428&quot;,
                 {
                     center: [35.685, 139.76],
                     crs: L.CRS.EPSG3857,
@@ -869,7 +788,7 @@
 
 
 
-            var tile_layer_a2004b4f5d8eaf7a0cf06634c280a24d = L.tileLayer(
+            var tile_layer_e3a37ea7d4eee2089f129e06517aeff6 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -886,33 +805,57 @@
             );
 
 
-            tile_layer_a2004b4f5d8eaf7a0cf06634c280a24d.addTo(map_8013d54a6fa3ba0541a6a92b1a73c566);
+            tile_layer_e3a37ea7d4eee2089f129e06517aeff6.addTo(map_a16362c30c9782586d6672faa8954428);
 
 
-            var rectangle_2432f29c9a887938f70b6740e1bc1739 = L.rectangle(
+            var rectangle_e781cf94ce588e57994021b016c60214 = L.rectangle(
                 [[35.681, 139.766], [35.691, 139.776]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;blue&quot;, &quot;dashArray&quot;: &quot;5, 5&quot;, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;red&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1.0, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 5}
-            ).addTo(map_8013d54a6fa3ba0541a6a92b1a73c566);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;blue&quot;,
+  &quot;weight&quot;: 5,
+  &quot;opacity&quot;: 1.0,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: &quot;5, 5&quot;,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;red&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(map_a16362c30c9782586d6672faa8954428);
 
 
-        var popup_a97efa511d8237d9188c64330dd4c520 = L.popup({
+        var popup_1f0315dd0a13d5afbd76b6651eb6d499 = L.popup({
   &quot;maxWidth&quot;: &quot;100%&quot;,
 });
 
 
 
-                var html_c9c5f8bc554eb5324911e71bce0a229f = $(`&lt;div id=&quot;html_c9c5f8bc554eb5324911e71bce0a229f&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;Tokyo, Japan&lt;/div&gt;`)[0];
-                popup_a97efa511d8237d9188c64330dd4c520.setContent(html_c9c5f8bc554eb5324911e71bce0a229f);
 
 
 
-        rectangle_2432f29c9a887938f70b6740e1bc1739.bindPopup(popup_a97efa511d8237d9188c64330dd4c520)
+            var html_0a5288b5d70de1e951e356431a7e59cc = $(`&lt;div id=&quot;html_0a5288b5d70de1e951e356431a7e59cc&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;Tokyo, Japan&lt;/div&gt;`)[0];
+
+                popup_1f0315dd0a13d5afbd76b6651eb6d499.setContent(html_0a5288b5d70de1e951e356431a7e59cc);
+
+
+
+
+
+        rectangle_e781cf94ce588e57994021b016c60214.bindPopup(popup_1f0315dd0a13d5afbd76b6651eb6d499)
         ;
 
 
 
 
-            rectangle_2432f29c9a887938f70b6740e1bc1739.bindTooltip(
+
+
+            rectangle_e781cf94ce588e57994021b016c60214.bindTooltip(
                 `&lt;div&gt;
                      &lt;strong&gt;Click me!&lt;/strong&gt;
                  &lt;/div&gt;`,
@@ -922,30 +865,54 @@
             );
 
 
-            var rectangle_518d043b14687af8b8eaade6f4e5745c = L.rectangle(
+            var rectangle_31162e1016591de0c85e6b6e8bc89cb1 = L.rectangle(
                 [[35.681, 139.754], [35.691, 139.764]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;blue&quot;, &quot;dashArray&quot;: &quot;5, 10&quot;, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;red&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;mitter&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1.0, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 5}
-            ).addTo(map_8013d54a6fa3ba0541a6a92b1a73c566);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;blue&quot;,
+  &quot;weight&quot;: 5,
+  &quot;opacity&quot;: 1.0,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;mitter&quot;,
+  &quot;dashArray&quot;: &quot;5, 10&quot;,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;red&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(map_a16362c30c9782586d6672faa8954428);
 
 
-        var popup_f0de4b2ae6eb412b00f6036b8987d18c = L.popup({
+        var popup_a9d063d2497d1ff8fef03c8c5cb9345d = L.popup({
   &quot;maxWidth&quot;: &quot;100%&quot;,
 });
 
 
 
-                var html_7c2862d95339c8f757df69b17127a9a8 = $(`&lt;div id=&quot;html_7c2862d95339c8f757df69b17127a9a8&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;Tokyo, Japan&lt;/div&gt;`)[0];
-                popup_f0de4b2ae6eb412b00f6036b8987d18c.setContent(html_7c2862d95339c8f757df69b17127a9a8);
 
 
 
-        rectangle_518d043b14687af8b8eaade6f4e5745c.bindPopup(popup_f0de4b2ae6eb412b00f6036b8987d18c)
+            var html_9b9dd276c9e6d5d7968009b648a8de0c = $(`&lt;div id=&quot;html_9b9dd276c9e6d5d7968009b648a8de0c&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;Tokyo, Japan&lt;/div&gt;`)[0];
+
+                popup_a9d063d2497d1ff8fef03c8c5cb9345d.setContent(html_9b9dd276c9e6d5d7968009b648a8de0c);
+
+
+
+
+
+        rectangle_31162e1016591de0c85e6b6e8bc89cb1.bindPopup(popup_a9d063d2497d1ff8fef03c8c5cb9345d)
         ;
 
 
 
 
-            rectangle_518d043b14687af8b8eaade6f4e5745c.bindTooltip(
+
+
+            rectangle_31162e1016591de0c85e6b6e8bc89cb1.bindTooltip(
                 `&lt;div&gt;
                      &lt;strong&gt;Click me!&lt;/strong&gt;
                  &lt;/div&gt;`,
@@ -955,30 +922,54 @@
             );
 
 
-            var rectangle_6eddfc4b6916eba942e24591cfd5daea = L.rectangle(
+            var rectangle_8ac89e32fda3275c4e7713f7afb8e500 = L.rectangle(
                 [[35.681, 139.742], [35.691, 139.7522]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;blue&quot;, &quot;dashArray&quot;: &quot;15, 10, 5, 10, 15&quot;, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;red&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;bevel&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1.0, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 5}
-            ).addTo(map_8013d54a6fa3ba0541a6a92b1a73c566);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;blue&quot;,
+  &quot;weight&quot;: 5,
+  &quot;opacity&quot;: 1.0,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;bevel&quot;,
+  &quot;dashArray&quot;: &quot;15, 10, 5, 10, 15&quot;,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;red&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(map_a16362c30c9782586d6672faa8954428);
 
 
-        var popup_8f801e9e18120feeb708a4253317c925 = L.popup({
+        var popup_3d002f5fc15b7d75a3c458ecf3616f2d = L.popup({
   &quot;maxWidth&quot;: &quot;100%&quot;,
 });
 
 
 
-                var html_efdcb51cc38ce68d80126c770014de4e = $(`&lt;div id=&quot;html_efdcb51cc38ce68d80126c770014de4e&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;Tokyo, Japan&lt;/div&gt;`)[0];
-                popup_8f801e9e18120feeb708a4253317c925.setContent(html_efdcb51cc38ce68d80126c770014de4e);
 
 
 
-        rectangle_6eddfc4b6916eba942e24591cfd5daea.bindPopup(popup_8f801e9e18120feeb708a4253317c925)
+            var html_f77bf0e19eb7873e711091e2f0350719 = $(`&lt;div id=&quot;html_f77bf0e19eb7873e711091e2f0350719&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;Tokyo, Japan&lt;/div&gt;`)[0];
+
+                popup_3d002f5fc15b7d75a3c458ecf3616f2d.setContent(html_f77bf0e19eb7873e711091e2f0350719);
+
+
+
+
+
+        rectangle_8ac89e32fda3275c4e7713f7afb8e500.bindPopup(popup_3d002f5fc15b7d75a3c458ecf3616f2d)
         ;
 
 
 
 
-            rectangle_6eddfc4b6916eba942e24591cfd5daea.bindTooltip(
+
+
+            rectangle_8ac89e32fda3275c4e7713f7afb8e500.bindTooltip(
                 `&lt;div&gt;
                      &lt;strong&gt;Click me!&lt;/strong&gt;
                  &lt;/div&gt;`,
@@ -1052,9 +1043,9 @@
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1062,7 +1053,7 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.0</div>
+Folium version 1.1.0</div>
       
         <div class="footer-item">
 
@@ -1084,7 +1075,7 @@ Folium version 1.0.0</div>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
@@ -1096,7 +1087,7 @@ Folium version 1.0.0</div>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

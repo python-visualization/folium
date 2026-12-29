@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>PolylineOffset &#8212; Folium 1.0.0 documentation</title>
+    <title>PolylineOffset &#8212; Folium 1.1.0 documentation</title>
   
   
   
@@ -25,21 +25,21 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/nbsphinx-code-cells.css?v=2aa19091" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=924e9346" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=b2045a2756e7bc63a112"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112">
 
-    <script src="../../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -47,9 +47,9 @@
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/plugins/polyline_offset';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://python-visualization.github.io/folium/dev/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.0.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.1.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.0" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -84,7 +84,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -99,7 +100,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -150,15 +151,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-2"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-2"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-2">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
     
@@ -217,10 +218,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -262,10 +263,10 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -464,6 +465,7 @@
 <li class="toctree-l2"><a class="reference internal" href="side_by_side_layers.html">SideBySideLayers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="tag_filter_button.html">TagFilterButton</a></li>
 <li class="toctree-l2"><a class="reference internal" href="terminator.html">Terminator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tile_layer_color_filter.html">Tile Layer Color Filter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timeline.html">Timeline and TimelineSlider</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timeslider_choropleth.html">TimeSliderChoropleth</a></li>
 <li class="toctree-l2"><a class="reference internal" href="timestamped_geojson.html">TimestampedGeoJson</a></li>
@@ -584,7 +586,7 @@
 </div>
 <div class="output_area stderr docutils container">
 <div class="highlight"><pre>
-/home/runner/work/folium/folium/folium/raster_layers.py:129: UserWarning: CartoDB tiles now require an API key. Please provide one to continue using the tiles. You can request the key at https://carto.com/basemaps/apikey/.
+/home/runner/work/folium/folium/folium/raster_layers.py:192: UserWarning: CartoDB tiles now require an API key. Please provide one to continue using the tiles. You can request the key at https://carto.com/basemaps/apikey/.
   tiles = tiles.build_url(fill_subdomain=False, scale_factor=&#34;{r}&#34;)  # type: ignore
 </pre></div></div>
 </div>
@@ -611,7 +613,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_a942111291a235dc954ca65fe167051b {
+                #map_fa12cedd97371609b65572e7c569f9da {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -854,14 +856,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_a942111291a235dc954ca65fe167051b&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_fa12cedd97371609b65572e7c569f9da&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_a942111291a235dc954ca65fe167051b = L.map(
-                &quot;map_a942111291a235dc954ca65fe167051b&quot;,
+            var map_fa12cedd97371609b65572e7c569f9da = L.map(
+                &quot;map_fa12cedd97371609b65572e7c569f9da&quot;,
                 {
                     center: [58.0, -11.0],
                     crs: L.CRS.EPSG3857,
@@ -878,7 +880,7 @@
 
 
 
-            var tile_layer_f10571edaca3c86d4f6ed45ef5de3efe = L.tileLayer(
+            var tile_layer_8f3b097aff9bf92fecf2f3a64452b4fc = L.tileLayer(
                 &quot;https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -895,25 +897,76 @@
             );
 
 
-            tile_layer_f10571edaca3c86d4f6ed45ef5de3efe.addTo(map_a942111291a235dc954ca65fe167051b);
+            tile_layer_8f3b097aff9bf92fecf2f3a64452b4fc.addTo(map_fa12cedd97371609b65572e7c569f9da);
 
 
-            var poly_line_offset_5c07f57969a7471113cf5cc574cdd1f5 = L.polyline(
+            var poly_line_offset_16e7c2e77b9561c28d868446f8accff4 = L.polyline(
                 [[58.44773, -28.65234], [53.0, -23.33496], [53.0, -14.32617], [58.1707, -10.37109], [59.0, -13.0], [57.0, -15.0], [57.0, -18.0], [60.0, -18.0], [63.0, -5.0], [59.0, -7.0], [58.0, -3.0], [56.0, -3.0], [60.0, -4.0]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;black&quot;, &quot;dashArray&quot;: &quot;5,10&quot;, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;black&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 0, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
-            ).addTo(map_a942111291a235dc954ca65fe167051b);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;black&quot;,
+  &quot;weight&quot;: 2,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: &quot;5,10&quot;,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;black&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 0,
+}
+            ).addTo(map_fa12cedd97371609b65572e7c569f9da);
 
 
-            var poly_line_offset_08edd7f6fb907f742dbb557ef2e2728f = L.polyline(
+            var poly_line_offset_357b7f67e7a458bcbd821289c09524a7 = L.polyline(
                 [[58.44773, -28.65234], [53.0, -23.33496], [53.0, -14.32617], [58.1707, -10.37109], [59.0, -13.0], [57.0, -15.0], [57.0, -18.0], [60.0, -18.0], [63.0, -5.0], [59.0, -7.0], [58.0, -3.0], [56.0, -3.0], [60.0, -4.0]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f00&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#f00&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: -5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 3}
-            ).addTo(map_a942111291a235dc954ca65fe167051b);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#f00&quot;,
+  &quot;weight&quot;: 3,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#f00&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: -5,
+}
+            ).addTo(map_fa12cedd97371609b65572e7c569f9da);
 
 
-            var poly_line_offset_a79cfdd9f39c15c7d9eaee6c6063d76a = L.polyline(
+            var poly_line_offset_36ed59fd8b1bf3fe419d17f132cdb755 = L.polyline(
                 [[58.44773, -28.65234], [53.0, -23.33496], [53.0, -14.32617], [58.1707, -10.37109], [59.0, -13.0], [57.0, -15.0], [57.0, -18.0], [60.0, -18.0], [63.0, -5.0], [59.0, -7.0], [58.0, -3.0], [56.0, -3.0], [60.0, -4.0]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#080&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#080&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 10, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 3}
-            ).addTo(map_a942111291a235dc954ca65fe167051b);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#080&quot;,
+  &quot;weight&quot;: 3,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#080&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 10,
+}
+            ).addTo(map_fa12cedd97371609b65572e7c569f9da);
 
 &lt;/script&gt;
 &lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
@@ -1101,7 +1154,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_06f547ad69ee865fb982a7e90434f0ee {
+                #map_f5a29ab09849eb5ca6070809577d4312 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1344,14 +1397,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_06f547ad69ee865fb982a7e90434f0ee&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_f5a29ab09849eb5ca6070809577d4312&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_06f547ad69ee865fb982a7e90434f0ee = L.map(
-                &quot;map_06f547ad69ee865fb982a7e90434f0ee&quot;,
+            var map_f5a29ab09849eb5ca6070809577d4312 = L.map(
+                &quot;map_f5a29ab09849eb5ca6070809577d4312&quot;,
                 {
                     center: [48.868, 2.365],
                     crs: L.CRS.EPSG3857,
@@ -1368,7 +1421,7 @@
 
 
 
-            var tile_layer_7be344878ebd3d64c1ae92cc499dd19c = L.tileLayer(
+            var tile_layer_7d8f1e310bb376e7e0970836ff4d321a = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1385,301 +1438,994 @@
             );
 
 
-            tile_layer_7be344878ebd3d64c1ae92cc499dd19c.addTo(map_06f547ad69ee865fb982a7e90434f0ee);
+            tile_layer_7d8f1e310bb376e7e0970836ff4d321a.addTo(map_f5a29ab09849eb5ca6070809577d4312);
 
 
-            var feature_group_887a9b6c9f7cb20a66d3d2423bcc577d = L.featureGroup(
+            var feature_group_b46db3d2b16998516f40767598c5726c = L.featureGroup(
+                [],
                 {
 }
             );
 
 
-            var poly_line_3df10f56f452efbca5a7fc631fa61b84 = L.polyline(
+            var poly_line_425bb59ce4169cbe6addaa2f1646fe8b = L.polyline(
                 [[48.87621773324153, 2.357919216156006], [48.874834693731664, 2.357339859008789], [48.86855408432749, 2.362983226776123], [48.86796126699168, 2.362382411956787], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#000&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 19}
-            ).addTo(feature_group_887a9b6c9f7cb20a66d3d2423bcc577d);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 19,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#000&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_b46db3d2b16998516f40767598c5726c);
 
 
-            var poly_line_6d15469575cd7a07d7a144443c3f2cf7 = L.polyline(
+            var poly_line_383a4891a064e81816d0dca11263a2f2 = L.polyline(
                 [[48.86443950493823, 2.351503372192383], [48.866775611250205, 2.361609935760498], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#000&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 19}
-            ).addTo(feature_group_887a9b6c9f7cb20a66d3d2423bcc577d);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 19,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#000&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_b46db3d2b16998516f40767598c5726c);
 
 
-            var poly_line_df8d77c535bc0560addaec50c91cbe97 = L.polyline(
+            var poly_line_6a5a0936eb1189e8b7427f5382b5aed4 = L.polyline(
                 [[48.86619159489603, 2.369627058506012], [48.8626397112042, 2.3724031448364253], [48.8616233285001, 2.3728322982788086], [48.86080456075567, 2.372767925262451]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#000&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 19}
-            ).addTo(feature_group_887a9b6c9f7cb20a66d3d2423bcc577d);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 19,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#000&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_b46db3d2b16998516f40767598c5726c);
 
 
-            var poly_line_95cf21d8bbba62525878ad2a99538765 = L.polyline(
+            var poly_line_50757035bfa52fb543d028d48906d713 = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86630981023694, 2.3647642135620117], [48.86314789481612, 2.3666739463806152], [48.86066339254944, 2.3673176765441895]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#000&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 12}
-            ).addTo(feature_group_887a9b6c9f7cb20a66d3d2423bcc577d);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 12,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#000&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_b46db3d2b16998516f40767598c5726c);
 
 
-            var poly_line_2fac8666207ce74885394093c235f85d = L.polyline(
+            var poly_line_d564e930bcf7aa57d2285d9f024dda90 = L.polyline(
                 [[48.86735432768131, 2.3633265495300293], [48.86653565369396, 2.3647427558898926]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#000&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 33}
-            ).addTo(feature_group_887a9b6c9f7cb20a66d3d2423bcc577d);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 33,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#000&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_b46db3d2b16998516f40767598c5726c);
 
 
-            var poly_line_b3eab127e104eaaa3c2437cbe2f9b6b7 = L.polyline(
+            var poly_line_05d34fc2e7beb6af8d6cc49fe5f33f87 = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86660622956524, 2.3650002479553223], [48.866987337550164, 2.365509867668152], [48.86619159489603, 2.369627058506012]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#000&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 26}
-            ).addTo(feature_group_887a9b6c9f7cb20a66d3d2423bcc577d);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 26,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#000&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_b46db3d2b16998516f40767598c5726c);
 
 
-            var poly_line_31949f789aee569c9988183157a649b7 = L.polyline(
+            var poly_line_08f02c52d3fa19b1fc8a1168a457a616 = L.polyline(
                 [[48.86619159489603, 2.369627058506012], [48.865702850895744, 2.372349500656128]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#000&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 12}
-            ).addTo(feature_group_887a9b6c9f7cb20a66d3d2423bcc577d);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 12,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#000&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_b46db3d2b16998516f40767598c5726c);
 
 
-            feature_group_887a9b6c9f7cb20a66d3d2423bcc577d.addTo(map_06f547ad69ee865fb982a7e90434f0ee);
+            feature_group_b46db3d2b16998516f40767598c5726c.addTo(map_f5a29ab09849eb5ca6070809577d4312);
 
 
-            var feature_group_a6cd599218d5b7f3f52218700c34218a = L.featureGroup(
+            var feature_group_7dd2c65154348a5da3061afe8d98ac03 = L.featureGroup(
+                [],
                 {
 }
             );
 
 
-            var poly_line_b6f55c0b05eaef283235b40fe10b79ad = L.polyline(
+            var poly_line_24720887d2dc30e0391c638847b9bf5b = L.polyline(
                 [[48.87621773324153, 2.357919216156006], [48.874834693731664, 2.357339859008789], [48.86855408432749, 2.362983226776123], [48.86796126699168, 2.362382411956787], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#fff&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#fff&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 17}
-            ).addTo(feature_group_a6cd599218d5b7f3f52218700c34218a);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#fff&quot;,
+  &quot;weight&quot;: 17,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#fff&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_7dd2c65154348a5da3061afe8d98ac03);
 
 
-            var poly_line_5b1f3b75cb605b63060a47ecd469e5e9 = L.polyline(
+            var poly_line_c88139c971ddbbec8aac1229471b1265 = L.polyline(
                 [[48.86443950493823, 2.351503372192383], [48.866775611250205, 2.361609935760498], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#fff&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#fff&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 17}
-            ).addTo(feature_group_a6cd599218d5b7f3f52218700c34218a);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#fff&quot;,
+  &quot;weight&quot;: 17,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#fff&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_7dd2c65154348a5da3061afe8d98ac03);
 
 
-            var poly_line_7bb222780c9f9199afd9643d3fef7d8c = L.polyline(
+            var poly_line_4510c25209e5340672e058604ca57234 = L.polyline(
                 [[48.86619159489603, 2.369627058506012], [48.8626397112042, 2.3724031448364253], [48.8616233285001, 2.3728322982788086], [48.86080456075567, 2.372767925262451]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#fff&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#fff&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 17}
-            ).addTo(feature_group_a6cd599218d5b7f3f52218700c34218a);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#fff&quot;,
+  &quot;weight&quot;: 17,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#fff&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_7dd2c65154348a5da3061afe8d98ac03);
 
 
-            var poly_line_6dc5d1fd6690c711a3c32467ba5090db = L.polyline(
+            var poly_line_00f2786048ef304c04b995e19ce6fe99 = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86630981023694, 2.3647642135620117], [48.86314789481612, 2.3666739463806152], [48.86066339254944, 2.3673176765441895]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#fff&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#fff&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 10}
-            ).addTo(feature_group_a6cd599218d5b7f3f52218700c34218a);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#fff&quot;,
+  &quot;weight&quot;: 10,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#fff&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_7dd2c65154348a5da3061afe8d98ac03);
 
 
-            var poly_line_86d6f079cc8b4c4f193913f17719b3f3 = L.polyline(
+            var poly_line_f1b0e206e02199df9b7eab0037a952c2 = L.polyline(
                 [[48.86735432768131, 2.3633265495300293], [48.86653565369396, 2.3647427558898926]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#fff&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#fff&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 31}
-            ).addTo(feature_group_a6cd599218d5b7f3f52218700c34218a);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#fff&quot;,
+  &quot;weight&quot;: 31,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#fff&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_7dd2c65154348a5da3061afe8d98ac03);
 
 
-            var poly_line_52b2ce1edc126c2b63bb73695d2ae771 = L.polyline(
+            var poly_line_d3e7588f2dd9f14a84f4ca1bbb967b18 = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86660622956524, 2.3650002479553223], [48.866987337550164, 2.365509867668152], [48.86619159489603, 2.369627058506012]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#fff&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#fff&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 24}
-            ).addTo(feature_group_a6cd599218d5b7f3f52218700c34218a);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#fff&quot;,
+  &quot;weight&quot;: 24,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#fff&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_7dd2c65154348a5da3061afe8d98ac03);
 
 
-            var poly_line_db51316b1dace5d2172dbe0d49ef4d23 = L.polyline(
+            var poly_line_634949226026b4f3523925539e1b9c10 = L.polyline(
                 [[48.86619159489603, 2.369627058506012], [48.865702850895744, 2.372349500656128]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#fff&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#fff&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 10}
-            ).addTo(feature_group_a6cd599218d5b7f3f52218700c34218a);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#fff&quot;,
+  &quot;weight&quot;: 10,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#fff&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+}
+            ).addTo(feature_group_7dd2c65154348a5da3061afe8d98ac03);
 
 
-            feature_group_a6cd599218d5b7f3f52218700c34218a.addTo(map_06f547ad69ee865fb982a7e90434f0ee);
+            feature_group_7dd2c65154348a5da3061afe8d98ac03.addTo(map_f5a29ab09849eb5ca6070809577d4312);
 
 
-            var feature_group_8ae204248e6f9a857872fdc2fb45afc0 = L.featureGroup(
+            var feature_group_c4e59a0626dca9c48dd4d286ca0de519 = L.featureGroup(
+                [],
                 {
 }
             );
 
 
-            var poly_line_offset_a783ef4eac60e1e7284cbb0b632de523 = L.polyline(
+            var poly_line_offset_ead03aa07667932824af84d3491e6e79 = L.polyline(
                 [[48.87621773324153, 2.357919216156006], [48.874834693731664, 2.357339859008789], [48.86855408432749, 2.362983226776123], [48.86796126699168, 2.362382411956787], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;red&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;red&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: -3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;red&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;red&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: -3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_25efd94812f98393220692e3d58f7197 = L.polyline(
+            var poly_line_offset_696456d54a150fea5d06bc549e21bbbd = L.polyline(
                 [[48.87621773324153, 2.357919216156006], [48.874834693731664, 2.357339859008789], [48.86855408432749, 2.362983226776123], [48.86796126699168, 2.362382411956787], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#08f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#08f&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#08f&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#08f&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_ca542091363bbf3303261d7d6f620334 = L.polyline(
+            var poly_line_offset_2927b7c156788f51915cebc8d9c0bb67 = L.polyline(
                 [[48.86443950493823, 2.351503372192383], [48.866775611250205, 2.361609935760498], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#0c0&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#0c0&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: -3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#0c0&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#0c0&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: -3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_cee2a865466878b52ace575c4277b543 = L.polyline(
+            var poly_line_offset_4b9b36fd08b627199dccd128e2c64286 = L.polyline(
                 [[48.86443950493823, 2.351503372192383], [48.866775611250205, 2.361609935760498], [48.86735432768131, 2.3633265495300293]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f80&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#f80&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#f80&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#f80&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_7c31cb7618cf4924f2dfff565aa6e461 = L.polyline(
+            var poly_line_offset_3c3612244a7cd81d78b57aa725453e67 = L.polyline(
                 [[48.86619159489603, 2.369627058506012], [48.8626397112042, 2.3724031448364253], [48.8616233285001, 2.3728322982788086], [48.86080456075567, 2.372767925262451]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#08f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#08f&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: -3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#08f&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#08f&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: -3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_c59b0916c51930280757d19d2efa55bc = L.polyline(
+            var poly_line_offset_a93073987503d25213965d16dc36f872 = L.polyline(
                 [[48.86619159489603, 2.369627058506012], [48.8626397112042, 2.3724031448364253], [48.8616233285001, 2.3728322982788086], [48.86080456075567, 2.372767925262451]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#0c0&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#0c0&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#0c0&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#0c0&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_c82ac533b0054cfc25dfe6897efbed19 = L.polyline(
+            var poly_line_offset_11c59c8bd30ef67801501c7a1d1bbbc9 = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86630981023694, 2.3647642135620117], [48.86314789481612, 2.3666739463806152], [48.86066339254944, 2.3673176765441895]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;red&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;red&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 0.0, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;red&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;red&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 0.0,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_888d60c9c778443a0aec2ca37672b4fc = L.polyline(
+            var poly_line_offset_24e9b3dd310c660e1d9d4689467ed1ad = L.polyline(
                 [[48.86735432768131, 2.3633265495300293], [48.86653565369396, 2.3647427558898926]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;red&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;red&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: -10.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;red&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;red&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: -10.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_6a7c1e715e4dea4637220a6269fe8888 = L.polyline(
+            var poly_line_offset_b96f32ae43397d3d2c9b303a04fdb390 = L.polyline(
                 [[48.86735432768131, 2.3633265495300293], [48.86653565369396, 2.3647427558898926]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#08f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#08f&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: -3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#08f&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#08f&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: -3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_710a1742d5b72e067ddadb9c1168b916 = L.polyline(
+            var poly_line_offset_bda8390ce4f1e03c080814c23f0d69e5 = L.polyline(
                 [[48.86735432768131, 2.3633265495300293], [48.86653565369396, 2.3647427558898926]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#0c0&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#0c0&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 3.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#0c0&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#0c0&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 3.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_79b657e65c8b44929a5df92a3d7d98ab = L.polyline(
+            var poly_line_offset_cf9d4f0dfbdbecf79684d1def3c25b5d = L.polyline(
                 [[48.86735432768131, 2.3633265495300293], [48.86653565369396, 2.3647427558898926]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f80&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#f80&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 10.5, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#f80&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#f80&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 10.5,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_547bc289fcb43d925cc7ff462160d4fa = L.polyline(
+            var poly_line_offset_b6d21f43d425abb9f8ca4cff309ecda7 = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86660622956524, 2.3650002479553223], [48.866987337550164, 2.365509867668152], [48.86619159489603, 2.369627058506012]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#08f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#08f&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: -7.0, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#08f&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#08f&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: -7.0,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_77df0177fc36c086cdc1e7bdcf1807cb = L.polyline(
+            var poly_line_offset_d377593527bd895d1fac65c01beddebb = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86660622956524, 2.3650002479553223], [48.866987337550164, 2.365509867668152], [48.86619159489603, 2.369627058506012]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#0c0&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#0c0&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 0.0, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#0c0&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#0c0&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 0.0,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_347d2cf93392cb11abc6b3278414eab2 = L.polyline(
+            var poly_line_offset_293b3a6d78b86ff2cb7a5d818be909e1 = L.polyline(
                 [[48.86653565369396, 2.3647427558898926], [48.86660622956524, 2.3650002479553223], [48.866987337550164, 2.365509867668152], [48.86619159489603, 2.369627058506012]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f80&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#f80&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 7.0, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#f80&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#f80&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 7.0,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            var poly_line_offset_a413a408f8901c8aec02f9bfc5f8f550 = L.polyline(
+            var poly_line_offset_51660ed01fb60994fa0ded38a3f1f97c = L.polyline(
                 [[48.86619159489603, 2.369627058506012], [48.865702850895744, 2.372349500656128]],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f80&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: false, &quot;fillColor&quot;: &quot;#f80&quot;, &quot;fillOpacity&quot;: 0.2, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;noClip&quot;: false, &quot;offset&quot;: 0.0, &quot;opacity&quot;: 1, &quot;smoothFactor&quot;: 1.0, &quot;stroke&quot;: true, &quot;weight&quot;: 6}
-            ).addTo(feature_group_8ae204248e6f9a857872fdc2fb45afc0);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#f80&quot;,
+  &quot;weight&quot;: 6,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: false,
+  &quot;fillColor&quot;: &quot;#f80&quot;,
+  &quot;fillOpacity&quot;: 0.2,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;smoothFactor&quot;: 1.0,
+  &quot;noClip&quot;: false,
+  &quot;offset&quot;: 0.0,
+}
+            ).addTo(feature_group_c4e59a0626dca9c48dd4d286ca0de519);
 
 
-            feature_group_8ae204248e6f9a857872fdc2fb45afc0.addTo(map_06f547ad69ee865fb982a7e90434f0ee);
+            feature_group_c4e59a0626dca9c48dd4d286ca0de519.addTo(map_f5a29ab09849eb5ca6070809577d4312);
 
 
-            var feature_group_ba8e8f37c718ea742202f22c28545482 = L.featureGroup(
+            var feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb = L.featureGroup(
+                [],
                 {
 }
             );
 
 
-            var circle_marker_5f64f8906a810aeeca2867349ecddc39 = L.circleMarker(
+            var circle_marker_905e5773b8f747bd108ab0f55f6f9d71 = L.circleMarker(
                 [48.87621773324153, 2.357919216156006],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_f0c20afb02b7b5eaba517b2dba31d340 = L.circleMarker(
+            var circle_marker_30a47e7c2a385d1f582ceb46b8f30e10 = L.circleMarker(
                 [48.86735432768131, 2.3633265495300293],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_41a27c7744431901150d09c2693bc76d = L.circleMarker(
+            var circle_marker_4cd98a84d29137b5254fdec5d5de4178 = L.circleMarker(
                 [48.86443950493823, 2.351503372192383],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_8806acacf9979c62a1ca4c1d699be866 = L.circleMarker(
+            var circle_marker_7f0e4c9f06684a1a3941595f4ef0e5dc = L.circleMarker(
                 [48.86735432768131, 2.3633265495300293],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_18dd02b0a4f967f1aed47467db81d092 = L.circleMarker(
+            var circle_marker_a65e1b17816bc5bd464e8af27c983add = L.circleMarker(
                 [48.86619159489603, 2.369627058506012],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_47cf5b98e3b8a668aeeabee1f5c4cfd6 = L.circleMarker(
+            var circle_marker_b4830554935a99ee700f4487690ee20a = L.circleMarker(
                 [48.86080456075567, 2.372767925262451],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_78bf1f3c7779bc1d84a13b741138d850 = L.circleMarker(
+            var circle_marker_dc791dd7a33cc62488e41f7772102a30 = L.circleMarker(
                 [48.86653565369396, 2.3647427558898926],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_d032dad2f74380265f61678426fe2b57 = L.circleMarker(
+            var circle_marker_a5d029093b1e0f47d3431fb51ddba38f = L.circleMarker(
                 [48.86066339254944, 2.3673176765441895],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_58174b4e6264f6eb2954688f0995d69b = L.circleMarker(
+            var circle_marker_bbea43b4e65a48f0911a0bb886ef1708 = L.circleMarker(
                 [48.86735432768131, 2.3633265495300293],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_62735a2f23f811ea2cead8e145f83a63 = L.circleMarker(
+            var circle_marker_ee3ebd42efb37b4b6b7658cf76be3794 = L.circleMarker(
                 [48.86653565369396, 2.3647427558898926],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_7a1c8534a27d5240cfd0054b3176111c = L.circleMarker(
+            var circle_marker_bb26b765cef95c04c3456dc2d974ad7d = L.circleMarker(
                 [48.86653565369396, 2.3647427558898926],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_7fcf0dac6e58c6ef3b6a406b320b6f1f = L.circleMarker(
+            var circle_marker_96c5ef3b7baa4e591a47d628e1c7f3e1 = L.circleMarker(
                 [48.86619159489603, 2.369627058506012],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_e0dacbb9b62b82c631cebf473d8118f5 = L.circleMarker(
+            var circle_marker_6241380e781c05a90d7c9b1ab03f64c9 = L.circleMarker(
                 [48.86619159489603, 2.369627058506012],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            var circle_marker_4bef98179b3ec33e9179847acd3a3d4b = L.circleMarker(
+            var circle_marker_a2cc26587bfb9ffbafbda9ac36f2b4c9 = L.circleMarker(
                 [48.865702850895744, 2.372349500656128],
-                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#000&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#ccc&quot;, &quot;fillOpacity&quot;: 1, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1, &quot;radius&quot;: 10, &quot;stroke&quot;: true, &quot;weight&quot;: 4}
-            ).addTo(feature_group_ba8e8f37c718ea742202f22c28545482);
+                {
+  &quot;stroke&quot;: true,
+  &quot;color&quot;: &quot;#000&quot;,
+  &quot;weight&quot;: 4,
+  &quot;opacity&quot;: 1,
+  &quot;lineCap&quot;: &quot;round&quot;,
+  &quot;lineJoin&quot;: &quot;round&quot;,
+  &quot;dashArray&quot;: null,
+  &quot;dashOffset&quot;: null,
+  &quot;fill&quot;: true,
+  &quot;fillColor&quot;: &quot;#ccc&quot;,
+  &quot;fillOpacity&quot;: 1,
+  &quot;fillRule&quot;: &quot;evenodd&quot;,
+  &quot;bubblingMouseEvents&quot;: true,
+  &quot;radius&quot;: 10,
+}
+            ).addTo(feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb);
 
 
-            feature_group_ba8e8f37c718ea742202f22c28545482.addTo(map_06f547ad69ee865fb982a7e90434f0ee);
+            feature_group_cb865ce2d5efdb5bb7b7c360a919a9bb.addTo(map_f5a29ab09849eb5ca6070809577d4312);
 
 &lt;/script&gt;
 &lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
@@ -1760,9 +2506,9 @@
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1770,7 +2516,7 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.0</div>
+Folium version 1.1.0</div>
       
         <div class="footer-item">
 
@@ -1792,7 +2538,7 @@ Folium version 1.0.0</div>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
@@ -1804,7 +2550,7 @@ Folium version 1.0.0</div>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

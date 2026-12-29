@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Subplots &#8212; Folium 1.0.0 documentation</title>
+    <title>Subplots &#8212; Folium 1.1.0 documentation</title>
   
   
   
@@ -25,21 +25,21 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  
+  <link href="../_static/styles/theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=924e9346" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=b2045a2756e7bc63a112"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112">
 
-    <script src="../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -47,9 +47,9 @@
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'advanced_guide/subplots';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://python-visualization.github.io/folium/dev/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.0.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.1.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.0" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -84,7 +84,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
@@ -99,7 +100,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -150,15 +151,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-2"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-2"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-2">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
     
@@ -217,10 +218,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -262,10 +263,10 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -399,7 +400,8 @@
 <li class="toctree-l1"><a class="reference internal" href="colormaps.html">Using colormaps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="world_copy.html">Scrolling beyond the world edge</a></li>
 <li class="toctree-l1"><a class="reference internal" href="custom_panes.html">Panes and CustomPane</a></li>
-<li class="toctree-l1"><a class="reference internal" href="geodedetic_image_overlay.html">Geodedetic image overlay</a></li>
+<li class="toctree-l1"><a class="reference internal" href="info_box.html">Show feature info in a fixed box</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geodedetic_image_overlay.html">Geodetic image overlay</a></li>
 <li class="toctree-l1"><a class="reference internal" href="custom_tiles.html">Custom tiles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="piechart_icons.html">Piechart icons</a></li>
 <li class="toctree-l1"><a class="reference internal" href="polygons_from_list_of_points.html">Creating a polygon from a list of points</a></li>
@@ -513,7 +515,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_4fe93631be91ca99781da2f198225bd1 {
+                #map_335adea5f749b93b4fa061f1dffe0789 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -751,7 +753,7 @@
             &lt;/script&gt;
 
 
-    &lt;style&gt; #div_0c55e79c7d69950a1f08d18fa0c496ec {
+    &lt;style&gt; #div_ddc738d5ea3b2e4e75a7e5739cd2a614 {
         position : absolute;
         width : 45.0%;
         height: 90.0%;
@@ -762,7 +764,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_547c2e27c232d18741af8026966e6b70 {
+                #map_d5a99a3b8d485773205fd6c538a155e5 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1000,7 +1002,7 @@
             &lt;/script&gt;
 
 
-    &lt;style&gt; #div_f76769db7055563cacc090b59bf80b90 {
+    &lt;style&gt; #div_fc958482d49863919d3ec8449d715e60 {
         position : absolute;
         width : 45.0%;
         height: 90.0%;
@@ -1010,18 +1012,18 @@
 &lt;/head&gt;
 &lt;body&gt;
 
-    &lt;div id=&quot;div_0c55e79c7d69950a1f08d18fa0c496ec&quot;&gt;
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_4fe93631be91ca99781da2f198225bd1&quot; &gt;&lt;/div&gt;
+    &lt;div id=&quot;div_ddc738d5ea3b2e4e75a7e5739cd2a614&quot;&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_335adea5f749b93b4fa061f1dffe0789&quot; &gt;&lt;/div&gt;
         &lt;/div&gt;
-    &lt;div id=&quot;div_f76769db7055563cacc090b59bf80b90&quot;&gt;
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_547c2e27c232d18741af8026966e6b70&quot; &gt;&lt;/div&gt;
+    &lt;div id=&quot;div_fc958482d49863919d3ec8449d715e60&quot;&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_d5a99a3b8d485773205fd6c538a155e5&quot; &gt;&lt;/div&gt;
         &lt;/div&gt;
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_4fe93631be91ca99781da2f198225bd1 = L.map(
-                &quot;map_4fe93631be91ca99781da2f198225bd1&quot;,
+            var map_335adea5f749b93b4fa061f1dffe0789 = L.map(
+                &quot;map_335adea5f749b93b4fa061f1dffe0789&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -1038,7 +1040,7 @@
 
 
 
-            var tile_layer_28888bdab83f390572e26ae1b7f055f2 = L.tileLayer(
+            var tile_layer_e218c18eeea3da4b4f0a6aa1a593dd71 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1055,11 +1057,11 @@
             );
 
 
-            tile_layer_28888bdab83f390572e26ae1b7f055f2.addTo(map_4fe93631be91ca99781da2f198225bd1);
+            tile_layer_e218c18eeea3da4b4f0a6aa1a593dd71.addTo(map_335adea5f749b93b4fa061f1dffe0789);
 
 
-            var map_547c2e27c232d18741af8026966e6b70 = L.map(
-                &quot;map_547c2e27c232d18741af8026966e6b70&quot;,
+            var map_d5a99a3b8d485773205fd6c538a155e5 = L.map(
+                &quot;map_d5a99a3b8d485773205fd6c538a155e5&quot;,
                 {
                     center: [46.0, 3.0],
                     crs: L.CRS.EPSG3857,
@@ -1076,7 +1078,7 @@
 
 
 
-            var tile_layer_214b549a586e25b32f9079d550acacf8 = L.tileLayer(
+            var tile_layer_c3c2cf83222ddeff9e716637fbaccd08 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1093,7 +1095,7 @@
             );
 
 
-            tile_layer_214b549a586e25b32f9079d550acacf8.addTo(map_547c2e27c232d18741af8026966e6b70);
+            tile_layer_c3c2cf83222ddeff9e716637fbaccd08.addTo(map_d5a99a3b8d485773205fd6c538a155e5);
 
 &lt;/script&gt;
 &lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
@@ -1190,7 +1192,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_514ab08172beeb8230d9a5a3ed930fb8 {
+                #map_c05abd96320f85f1994269b38a8af036 {
                     position: absolute;
                     width: 50.0vw;
                     height: 50.0vh;
@@ -1432,7 +1434,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_46faf6f5233e5de4ba42ffd326896762 {
+                #map_4b31fc5998d9eaa3e95fedc2e29f273e {
                     position: absolute;
                     width: 50.0vw;
                     height: 50.0vh;
@@ -1673,7 +1675,7 @@
     &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.5/d3.min.js&quot;&gt;&lt;/script&gt;
     &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/vega/1.4.3/vega.min.js&quot;&gt;&lt;/script&gt;
 
-            &lt;style&gt; #vega_9ccb90b356abde967dedbf6c8edbe778 {
+            &lt;style&gt; #vega_288d547f251f69e77f18ec00d11b42ce {
                 position : absolute;
                 width : 50.0%;
                 height: 50.0%;
@@ -1682,7 +1684,7 @@
             &lt;/style&gt;
 
 
-            &lt;style&gt; #vega_cded15a3ffd2c987d320c477e95450b9 {
+            &lt;style&gt; #vega_fa4838754e78fdee339ab9e5f40fddc1 {
                 position : absolute;
                 width : 50.0%;
                 height: 50.0%;
@@ -1694,23 +1696,23 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_514ab08172beeb8230d9a5a3ed930fb8&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_c05abd96320f85f1994269b38a8af036&quot; &gt;&lt;/div&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_46faf6f5233e5de4ba42ffd326896762&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_4b31fc5998d9eaa3e95fedc2e29f273e&quot; &gt;&lt;/div&gt;
 
 
-            &lt;div id=&quot;vega_9ccb90b356abde967dedbf6c8edbe778&quot;&gt;&lt;/div&gt;
+            &lt;div id=&quot;vega_288d547f251f69e77f18ec00d11b42ce&quot;&gt;&lt;/div&gt;
 
 
-            &lt;div id=&quot;vega_cded15a3ffd2c987d320c477e95450b9&quot;&gt;&lt;/div&gt;
+            &lt;div id=&quot;vega_fa4838754e78fdee339ab9e5f40fddc1&quot;&gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_514ab08172beeb8230d9a5a3ed930fb8 = L.map(
-                &quot;map_514ab08172beeb8230d9a5a3ed930fb8&quot;,
+            var map_c05abd96320f85f1994269b38a8af036 = L.map(
+                &quot;map_c05abd96320f85f1994269b38a8af036&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -1727,7 +1729,7 @@
 
 
 
-            var tile_layer_145b64192125bae7ff6be1a9a56749b5 = L.tileLayer(
+            var tile_layer_ac378b90429e5e886982fb45c4b92c86 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1744,11 +1746,11 @@
             );
 
 
-            tile_layer_145b64192125bae7ff6be1a9a56749b5.addTo(map_514ab08172beeb8230d9a5a3ed930fb8);
+            tile_layer_ac378b90429e5e886982fb45c4b92c86.addTo(map_c05abd96320f85f1994269b38a8af036);
 
 
-            var map_46faf6f5233e5de4ba42ffd326896762 = L.map(
-                &quot;map_46faf6f5233e5de4ba42ffd326896762&quot;,
+            var map_4b31fc5998d9eaa3e95fedc2e29f273e = L.map(
+                &quot;map_4b31fc5998d9eaa3e95fedc2e29f273e&quot;,
                 {
                     center: [46.0, 3.0],
                     crs: L.CRS.EPSG3857,
@@ -1765,7 +1767,7 @@
 
 
 
-            var tile_layer_f0e5bef5ec48a6115a241d7fbce23102 = L.tileLayer(
+            var tile_layer_6d2e6562f830049eab86978d65fb23ac = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1782,15 +1784,15 @@
             );
 
 
-            tile_layer_f0e5bef5ec48a6115a241d7fbce23102.addTo(map_46faf6f5233e5de4ba42ffd326896762);
+            tile_layer_6d2e6562f830049eab86978d65fb23ac.addTo(map_4b31fc5998d9eaa3e95fedc2e29f273e);
 
 
-            vega_parse({&quot;axes&quot;: [{&quot;scale&quot;: &quot;x&quot;, &quot;type&quot;: &quot;x&quot;}, {&quot;scale&quot;: &quot;y&quot;, &quot;type&quot;: &quot;y&quot;}], &quot;data&quot;: [{&quot;name&quot;: &quot;table&quot;, &quot;values&quot;: [{&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6472026828703197, &quot;val&quot;: 0.2151456183809567}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.15578805450500144, &quot;val&quot;: 0.6525739621362021}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14571948437270832, &quot;val&quot;: 0.8579703531762113}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.557384951344031, &quot;val&quot;: 0.783827382298722}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5780828463932117, &quot;val&quot;: 0.4904689850067705}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7829420413985526, &quot;val&quot;: 0.3624839845061666}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7631607325973844, &quot;val&quot;: 0.47956180550106997}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5785537776507857, &quot;val&quot;: 0.8636709068688737}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6742306925805377, &quot;val&quot;: 0.29095658474294694}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.23424438938100922, &quot;val&quot;: 0.9313558374878455}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7600025408285275, &quot;val&quot;: 0.022523705149966156}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.16523529224692968, &quot;val&quot;: 0.5721893100456266}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9769147530150408, &quot;val&quot;: 0.1794256490474746}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.22455665021874582, &quot;val&quot;: 0.7627154688593305}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.24418650051059676, &quot;val&quot;: 0.48464044451400423}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.36833449939659413, &quot;val&quot;: 0.8871667350647815}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.40980942316402647, &quot;val&quot;: 0.668963453272227}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.45800236311710085, &quot;val&quot;: 0.4454647127817697}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3154006005782459, &quot;val&quot;: 0.9413940838918161}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8423168108702968, &quot;val&quot;: 0.8071680013147762}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3336623389372697, &quot;val&quot;: 0.9242683468451015}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4877255688955511, &quot;val&quot;: 0.8989297196626677}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4960747070842251, &quot;val&quot;: 0.8012019786311209}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.18926850013665208, &quot;val&quot;: 0.08037450060402829}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4214487505536404, &quot;val&quot;: 0.41290668632386074}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12619081580133318, &quot;val&quot;: 0.1944447220154556}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2631765421277106, &quot;val&quot;: 0.17269490102644103}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.0979975065966533, &quot;val&quot;: 0.24135568777440108}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3113885819724518, &quot;val&quot;: 0.8738846353426278}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8943665980109298, &quot;val&quot;: 0.6505226811436408}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5821922144293554, &quot;val&quot;: 0.8210876046358064}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.992505657170345, &quot;val&quot;: 0.1867496353622059}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8821704420663593, &quot;val&quot;: 0.054129655142954314}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9227794020332136, &quot;val&quot;: 0.29800391503254753}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7054745967634116, &quot;val&quot;: 0.08811544956893547}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.31688737534835687, &quot;val&quot;: 0.05492439409641836}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9099222045134882, &quot;val&quot;: 0.3301910679862663}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.33384720877147966, &quot;val&quot;: 0.671896264125544}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9704402318049545, &quot;val&quot;: 0.5614932463697295}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7947720200245392, &quot;val&quot;: 0.6211028892201231}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.996493021359045, &quot;val&quot;: 0.6373437655946484}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9609054901510008, &quot;val&quot;: 0.19981707097774826}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8321779786783591, &quot;val&quot;: 0.956937317346084}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8922272249686845, &quot;val&quot;: 0.9175317160590944}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9868730867866197, &quot;val&quot;: 0.6925805961403805}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7808678745509351, &quot;val&quot;: 0.14204645360650603}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14607163016186242, &quot;val&quot;: 0.08129719274414804}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10009955707127682, &quot;val&quot;: 0.10731556243296136}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.23922443477142752, &quot;val&quot;: 0.7914221401230126}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4249655349143746, &quot;val&quot;: 0.6515002650600101}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9998527339130272, &quot;val&quot;: 0.9066569649829944}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.17042376910297774, &quot;val&quot;: 0.0571953448655349}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5610796688317093, &quot;val&quot;: 0.2120985960542997}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8093634515300983, &quot;val&quot;: 0.09998409342590231}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7304785959665097, &quot;val&quot;: 0.30223429485408804}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.300969911906915, &quot;val&quot;: 0.49563097607656026}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7768609447354476, &quot;val&quot;: 0.6918637205563853}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8855699408272563, &quot;val&quot;: 0.1322382686004231}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3224259717446858, &quot;val&quot;: 0.4716348509876339}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.932677010250488, &quot;val&quot;: 0.3361861922240851}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.160243874674996, &quot;val&quot;: 0.8420075288237177}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9758581984022084, &quot;val&quot;: 0.47966644798013414}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.11553124684774907, &quot;val&quot;: 0.7940055501209802}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3793531326533812, &quot;val&quot;: 0.25526209229142427}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6575420949233242, &quot;val&quot;: 0.5706578171378992}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8241468789944201, &quot;val&quot;: 0.09556769621159733}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2973895329722255, &quot;val&quot;: 0.8893647978393693}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9836620868245374, &quot;val&quot;: 0.36223089105132933}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.0003457756441056503, &quot;val&quot;: 0.5945632832014816}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4079965141830172, &quot;val&quot;: 0.6009094650691443}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6554982026540104, &quot;val&quot;: 0.3983745042412793}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9685172433370552, &quot;val&quot;: 0.7120262395750697}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5123053493193435, &quot;val&quot;: 0.01849775499233397}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5092410051472946, &quot;val&quot;: 0.9440932599226737}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7171568435875886, &quot;val&quot;: 0.8476456364223801}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4943179424074823, &quot;val&quot;: 0.46146799834348606}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8370213869916282, &quot;val&quot;: 0.5266798958068012}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8890478392149975, &quot;val&quot;: 0.10962580439871106}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.1901476209260844, &quot;val&quot;: 0.529373608311336}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.963671549376199, &quot;val&quot;: 0.899261910791784}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7742469986029235, &quot;val&quot;: 0.5560433461296311}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.09127009204491177, &quot;val&quot;: 0.19146945736792886}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4975737864902229, &quot;val&quot;: 0.22050631820514766}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.06376704002345435, &quot;val&quot;: 0.031503484909320645}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4528858449434421, &quot;val&quot;: 0.36414267320539784}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3620007371206365, &quot;val&quot;: 0.5594723802755543}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6599101435823046, &quot;val&quot;: 0.09730121331329467}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.20400664485489906, &quot;val&quot;: 0.46347399159229097}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.37861555314691275, &quot;val&quot;: 0.057416902551267635}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.25397242357187744, &quot;val&quot;: 0.31728411355951136}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.09110913241262009, &quot;val&quot;: 0.14641011728487408}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.1891545575851683, &quot;val&quot;: 0.9944789734901512}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2738612037939532, &quot;val&quot;: 0.09502430845722243}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12428877671724248, &quot;val&quot;: 0.5578038927943126}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8067024963466729, &quot;val&quot;: 0.8305204672263344}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10053158974694165, &quot;val&quot;: 0.7896222716971311}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9333680594911881, &quot;val&quot;: 0.6353695714671692}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.35970099573946634, &quot;val&quot;: 0.8026221568703705}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.36469016765089435, &quot;val&quot;: 0.8834670128712104}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14875682613402919, &quot;val&quot;: 0.4301542638440722}]}], &quot;height&quot;: 250, &quot;legends&quot;: [], &quot;marks&quot;: [{&quot;from&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;transform&quot;: [{&quot;keys&quot;: [&quot;data.col&quot;], &quot;type&quot;: &quot;facet&quot;}]}, &quot;marks&quot;: [{&quot;properties&quot;: {&quot;enter&quot;: {&quot;fill&quot;: {&quot;field&quot;: &quot;data.col&quot;, &quot;scale&quot;: &quot;color&quot;}, &quot;size&quot;: {&quot;value&quot;: 100}, &quot;x&quot;: {&quot;field&quot;: &quot;data.idx&quot;, &quot;scale&quot;: &quot;x&quot;}, &quot;y&quot;: {&quot;field&quot;: &quot;data.val&quot;, &quot;scale&quot;: &quot;y&quot;}}}, &quot;type&quot;: &quot;symbol&quot;}], &quot;type&quot;: &quot;group&quot;}], &quot;padding&quot;: &quot;auto&quot;, &quot;scales&quot;: [{&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.idx&quot;}, &quot;name&quot;: &quot;x&quot;, &quot;range&quot;: &quot;width&quot;, &quot;type&quot;: &quot;linear&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.val&quot;}, &quot;name&quot;: &quot;y&quot;, &quot;nice&quot;: true, &quot;range&quot;: &quot;height&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.col&quot;}, &quot;name&quot;: &quot;color&quot;, &quot;range&quot;: &quot;category20&quot;, &quot;type&quot;: &quot;ordinal&quot;}], &quot;width&quot;: 420},vega_9ccb90b356abde967dedbf6c8edbe778);
+            vega_parse({&quot;axes&quot;: [{&quot;scale&quot;: &quot;x&quot;, &quot;type&quot;: &quot;x&quot;}, {&quot;scale&quot;: &quot;y&quot;, &quot;type&quot;: &quot;y&quot;}], &quot;data&quot;: [{&quot;name&quot;: &quot;table&quot;, &quot;values&quot;: [{&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.524736600627452, &quot;val&quot;: 0.12734039625064375}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9154932608548287, &quot;val&quot;: 0.6865099492191586}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4539445113255116, &quot;val&quot;: 0.6848541290750272}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10198241566308675, &quot;val&quot;: 0.47800487658440816}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.18995418078697268, &quot;val&quot;: 0.6413808434820931}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6022115356267965, &quot;val&quot;: 0.17979873895196896}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7728993800292786, &quot;val&quot;: 0.08607305201122295}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.456525576029275, &quot;val&quot;: 0.21209897502625064}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.43690810781353395, &quot;val&quot;: 0.674819641450393}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2528051717415388, &quot;val&quot;: 0.020402838021503666}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4749525166055041, &quot;val&quot;: 0.8823464686770615}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9222774238005844, &quot;val&quot;: 0.6628021943878553}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.173693686057805, &quot;val&quot;: 0.3958989331856846}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14043911680606658, &quot;val&quot;: 0.8096667831475071}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5712140725564908, &quot;val&quot;: 0.9933665807283276}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.09487671649945184, &quot;val&quot;: 0.30545530937817644}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7710960685649627, &quot;val&quot;: 0.09279229898303165}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14688171011518003, &quot;val&quot;: 0.803716358072417}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7111845392951155, &quot;val&quot;: 0.2774288718822491}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.25064988865321614, &quot;val&quot;: 0.8391551268528473}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.18752863642091733, &quot;val&quot;: 0.9903260500153475}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8484557275104208, &quot;val&quot;: 0.36126534025304835}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5001995272555918, &quot;val&quot;: 0.039439538544511876}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.11452243495184422, &quot;val&quot;: 0.7126990319485135}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6365875476627473, &quot;val&quot;: 0.47238943851784776}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7962419364166841, &quot;val&quot;: 0.6374521131576207}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8179498729088417, &quot;val&quot;: 0.4220611679712719}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9504982732321027, &quot;val&quot;: 0.9734970917318518}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5390487424291067, &quot;val&quot;: 0.38661413707182113}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.05062900486200772, &quot;val&quot;: 0.2502308118091474}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.1654223738299896, &quot;val&quot;: 0.971338939793251}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.44492348335511633, &quot;val&quot;: 0.516258277905493}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.757372737861282, &quot;val&quot;: 0.7522368693373988}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.06862407675482074, &quot;val&quot;: 0.940230541348284}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10054739998677753, &quot;val&quot;: 0.7306659648529468}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6062018284603635, &quot;val&quot;: 0.8647877610321048}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.38137881936934903, &quot;val&quot;: 0.7031401055868156}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12241177785236257, &quot;val&quot;: 0.06008786703221969}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2165439943287848, &quot;val&quot;: 0.5766045795799319}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3264433679996491, &quot;val&quot;: 0.8332154102041245}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12924171095406634, &quot;val&quot;: 0.8633192081599426}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.585878146979731, &quot;val&quot;: 0.5027021880111342}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6006158497394911, &quot;val&quot;: 0.23662771284834028}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4726963576917168, &quot;val&quot;: 0.5207030515266409}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4309156482855526, &quot;val&quot;: 0.5639141654527953}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9581656511870589, &quot;val&quot;: 0.4016381495399949}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.523405982348373, &quot;val&quot;: 0.9477719630963451}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7326875456975331, &quot;val&quot;: 0.3640809801416801}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5395658276264009, &quot;val&quot;: 0.13418008098699974}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6382373757640676, &quot;val&quot;: 0.7837976679551857}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.15406041802197978, &quot;val&quot;: 0.7014751451341702}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.06421563507571004, &quot;val&quot;: 0.7390248407145082}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.16654389432066763, &quot;val&quot;: 0.5941129666993751}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9687529649354027, &quot;val&quot;: 0.7997306834033464}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5183622448424557, &quot;val&quot;: 0.24304837615019725}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.324070472614447, &quot;val&quot;: 0.6357349865145375}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9378924641042171, &quot;val&quot;: 0.8602106819112333}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6904576762708461, &quot;val&quot;: 0.6078551058389214}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2198463588999845, &quot;val&quot;: 0.07967833924829326}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.04391310857872066, &quot;val&quot;: 0.6957513599555625}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3970067199205747, &quot;val&quot;: 0.6320985963628887}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.07984792826084308, &quot;val&quot;: 0.04013430912935301}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.22447872711909722, &quot;val&quot;: 0.7542521866688572}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4041468424153932, &quot;val&quot;: 0.8361983410057156}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.04984975010127246, &quot;val&quot;: 0.025801984413112322}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.34643833175229943, &quot;val&quot;: 0.49443379567436185}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7269857402392863, &quot;val&quot;: 0.0014345882969332147}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5640491710303619, &quot;val&quot;: 0.8997477312718448}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7991221323830935, &quot;val&quot;: 0.61646699961805}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2549541078413733, &quot;val&quot;: 0.43240166768942556}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8099373085206252, &quot;val&quot;: 0.9213962765989316}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.03815407422859296, &quot;val&quot;: 0.3246718429460904}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2664671891289352, &quot;val&quot;: 0.5277005133323524}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7630328009532023, &quot;val&quot;: 0.2871712721075721}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.32006893952240356, &quot;val&quot;: 0.1722064287915469}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.07410091844838917, &quot;val&quot;: 0.14170793937286952}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8542168076493438, &quot;val&quot;: 0.7587875559466952}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6004613544245181, &quot;val&quot;: 0.5550365257760255}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8144654349312873, &quot;val&quot;: 0.46071825721024673}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6521901383890748, &quot;val&quot;: 0.8986695984487134}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4541374396702933, &quot;val&quot;: 0.2902769145684658}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9624898850356354, &quot;val&quot;: 0.7645265604197581}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5406475957191129, &quot;val&quot;: 0.8044217524160897}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10593260950559014, &quot;val&quot;: 0.10020512623700661}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.34898019639038136, &quot;val&quot;: 0.7637431220828643}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5025815051287139, &quot;val&quot;: 0.9537330357437142}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.11296055952024886, &quot;val&quot;: 0.16795914409493296}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.43263287876790757, &quot;val&quot;: 0.7908351527605683}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9855652078738248, &quot;val&quot;: 0.5887768985384696}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5634237947160519, &quot;val&quot;: 0.16527704793640086}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.514859279085794, &quot;val&quot;: 0.579367894120932}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5312539708521746, &quot;val&quot;: 0.840601014690691}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3228275876036195, &quot;val&quot;: 0.018128172004988508}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.77479461487938, &quot;val&quot;: 0.6736044759543095}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8080365562928009, &quot;val&quot;: 0.052413906198359395}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2439561297441879, &quot;val&quot;: 0.3588781440015385}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3830031825646957, &quot;val&quot;: 0.03504761591102634}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2247796086347208, &quot;val&quot;: 0.6755316287815146}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.34134765255787225, &quot;val&quot;: 0.5462443385374876}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2162723833700304, &quot;val&quot;: 0.9778799934497914}]}], &quot;height&quot;: 250, &quot;legends&quot;: [], &quot;marks&quot;: [{&quot;from&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;transform&quot;: [{&quot;keys&quot;: [&quot;data.col&quot;], &quot;type&quot;: &quot;facet&quot;}]}, &quot;marks&quot;: [{&quot;properties&quot;: {&quot;enter&quot;: {&quot;fill&quot;: {&quot;field&quot;: &quot;data.col&quot;, &quot;scale&quot;: &quot;color&quot;}, &quot;size&quot;: {&quot;value&quot;: 100}, &quot;x&quot;: {&quot;field&quot;: &quot;data.idx&quot;, &quot;scale&quot;: &quot;x&quot;}, &quot;y&quot;: {&quot;field&quot;: &quot;data.val&quot;, &quot;scale&quot;: &quot;y&quot;}}}, &quot;type&quot;: &quot;symbol&quot;}], &quot;type&quot;: &quot;group&quot;}], &quot;padding&quot;: &quot;auto&quot;, &quot;scales&quot;: [{&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.idx&quot;}, &quot;name&quot;: &quot;x&quot;, &quot;range&quot;: &quot;width&quot;, &quot;type&quot;: &quot;linear&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.val&quot;}, &quot;name&quot;: &quot;y&quot;, &quot;nice&quot;: true, &quot;range&quot;: &quot;height&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.col&quot;}, &quot;name&quot;: &quot;color&quot;, &quot;range&quot;: &quot;category20&quot;, &quot;type&quot;: &quot;ordinal&quot;}], &quot;width&quot;: 420},vega_288d547f251f69e77f18ec00d11b42ce);
 
     function vega_parse(spec, div) {
             vg.parse.spec(spec, function(chart) { chart({el:div}).update(); });}
 
-            vega_parse({&quot;axes&quot;: [{&quot;scale&quot;: &quot;x&quot;, &quot;type&quot;: &quot;x&quot;}, {&quot;scale&quot;: &quot;y&quot;, &quot;type&quot;: &quot;y&quot;}], &quot;data&quot;: [{&quot;name&quot;: &quot;table&quot;, &quot;values&quot;: [{&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6472026828703197, &quot;val&quot;: 0.2151456183809567}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.15578805450500144, &quot;val&quot;: 0.6525739621362021}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14571948437270832, &quot;val&quot;: 0.8579703531762113}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.557384951344031, &quot;val&quot;: 0.783827382298722}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5780828463932117, &quot;val&quot;: 0.4904689850067705}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7829420413985526, &quot;val&quot;: 0.3624839845061666}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7631607325973844, &quot;val&quot;: 0.47956180550106997}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5785537776507857, &quot;val&quot;: 0.8636709068688737}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6742306925805377, &quot;val&quot;: 0.29095658474294694}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.23424438938100922, &quot;val&quot;: 0.9313558374878455}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7600025408285275, &quot;val&quot;: 0.022523705149966156}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.16523529224692968, &quot;val&quot;: 0.5721893100456266}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9769147530150408, &quot;val&quot;: 0.1794256490474746}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.22455665021874582, &quot;val&quot;: 0.7627154688593305}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.24418650051059676, &quot;val&quot;: 0.48464044451400423}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.36833449939659413, &quot;val&quot;: 0.8871667350647815}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.40980942316402647, &quot;val&quot;: 0.668963453272227}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.45800236311710085, &quot;val&quot;: 0.4454647127817697}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3154006005782459, &quot;val&quot;: 0.9413940838918161}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8423168108702968, &quot;val&quot;: 0.8071680013147762}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3336623389372697, &quot;val&quot;: 0.9242683468451015}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4877255688955511, &quot;val&quot;: 0.8989297196626677}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4960747070842251, &quot;val&quot;: 0.8012019786311209}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.18926850013665208, &quot;val&quot;: 0.08037450060402829}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4214487505536404, &quot;val&quot;: 0.41290668632386074}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12619081580133318, &quot;val&quot;: 0.1944447220154556}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2631765421277106, &quot;val&quot;: 0.17269490102644103}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.0979975065966533, &quot;val&quot;: 0.24135568777440108}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3113885819724518, &quot;val&quot;: 0.8738846353426278}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8943665980109298, &quot;val&quot;: 0.6505226811436408}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5821922144293554, &quot;val&quot;: 0.8210876046358064}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.992505657170345, &quot;val&quot;: 0.1867496353622059}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8821704420663593, &quot;val&quot;: 0.054129655142954314}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9227794020332136, &quot;val&quot;: 0.29800391503254753}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7054745967634116, &quot;val&quot;: 0.08811544956893547}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.31688737534835687, &quot;val&quot;: 0.05492439409641836}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9099222045134882, &quot;val&quot;: 0.3301910679862663}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.33384720877147966, &quot;val&quot;: 0.671896264125544}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9704402318049545, &quot;val&quot;: 0.5614932463697295}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7947720200245392, &quot;val&quot;: 0.6211028892201231}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.996493021359045, &quot;val&quot;: 0.6373437655946484}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9609054901510008, &quot;val&quot;: 0.19981707097774826}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8321779786783591, &quot;val&quot;: 0.956937317346084}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8922272249686845, &quot;val&quot;: 0.9175317160590944}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9868730867866197, &quot;val&quot;: 0.6925805961403805}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7808678745509351, &quot;val&quot;: 0.14204645360650603}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14607163016186242, &quot;val&quot;: 0.08129719274414804}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10009955707127682, &quot;val&quot;: 0.10731556243296136}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.23922443477142752, &quot;val&quot;: 0.7914221401230126}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4249655349143746, &quot;val&quot;: 0.6515002650600101}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9998527339130272, &quot;val&quot;: 0.9066569649829944}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.17042376910297774, &quot;val&quot;: 0.0571953448655349}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5610796688317093, &quot;val&quot;: 0.2120985960542997}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8093634515300983, &quot;val&quot;: 0.09998409342590231}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7304785959665097, &quot;val&quot;: 0.30223429485408804}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.300969911906915, &quot;val&quot;: 0.49563097607656026}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7768609447354476, &quot;val&quot;: 0.6918637205563853}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8855699408272563, &quot;val&quot;: 0.1322382686004231}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3224259717446858, &quot;val&quot;: 0.4716348509876339}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.932677010250488, &quot;val&quot;: 0.3361861922240851}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.160243874674996, &quot;val&quot;: 0.8420075288237177}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9758581984022084, &quot;val&quot;: 0.47966644798013414}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.11553124684774907, &quot;val&quot;: 0.7940055501209802}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3793531326533812, &quot;val&quot;: 0.25526209229142427}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6575420949233242, &quot;val&quot;: 0.5706578171378992}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8241468789944201, &quot;val&quot;: 0.09556769621159733}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2973895329722255, &quot;val&quot;: 0.8893647978393693}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9836620868245374, &quot;val&quot;: 0.36223089105132933}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.0003457756441056503, &quot;val&quot;: 0.5945632832014816}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4079965141830172, &quot;val&quot;: 0.6009094650691443}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6554982026540104, &quot;val&quot;: 0.3983745042412793}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9685172433370552, &quot;val&quot;: 0.7120262395750697}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5123053493193435, &quot;val&quot;: 0.01849775499233397}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5092410051472946, &quot;val&quot;: 0.9440932599226737}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7171568435875886, &quot;val&quot;: 0.8476456364223801}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4943179424074823, &quot;val&quot;: 0.46146799834348606}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8370213869916282, &quot;val&quot;: 0.5266798958068012}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8890478392149975, &quot;val&quot;: 0.10962580439871106}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.1901476209260844, &quot;val&quot;: 0.529373608311336}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.963671549376199, &quot;val&quot;: 0.899261910791784}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7742469986029235, &quot;val&quot;: 0.5560433461296311}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.09127009204491177, &quot;val&quot;: 0.19146945736792886}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4975737864902229, &quot;val&quot;: 0.22050631820514766}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.06376704002345435, &quot;val&quot;: 0.031503484909320645}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4528858449434421, &quot;val&quot;: 0.36414267320539784}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3620007371206365, &quot;val&quot;: 0.5594723802755543}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6599101435823046, &quot;val&quot;: 0.09730121331329467}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.20400664485489906, &quot;val&quot;: 0.46347399159229097}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.37861555314691275, &quot;val&quot;: 0.057416902551267635}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.25397242357187744, &quot;val&quot;: 0.31728411355951136}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.09110913241262009, &quot;val&quot;: 0.14641011728487408}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.1891545575851683, &quot;val&quot;: 0.9944789734901512}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2738612037939532, &quot;val&quot;: 0.09502430845722243}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12428877671724248, &quot;val&quot;: 0.5578038927943126}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8067024963466729, &quot;val&quot;: 0.8305204672263344}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10053158974694165, &quot;val&quot;: 0.7896222716971311}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9333680594911881, &quot;val&quot;: 0.6353695714671692}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.35970099573946634, &quot;val&quot;: 0.8026221568703705}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.36469016765089435, &quot;val&quot;: 0.8834670128712104}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14875682613402919, &quot;val&quot;: 0.4301542638440722}]}], &quot;height&quot;: 250, &quot;legends&quot;: [], &quot;marks&quot;: [{&quot;from&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;transform&quot;: [{&quot;keys&quot;: [&quot;data.col&quot;], &quot;type&quot;: &quot;facet&quot;}]}, &quot;marks&quot;: [{&quot;properties&quot;: {&quot;enter&quot;: {&quot;fill&quot;: {&quot;field&quot;: &quot;data.col&quot;, &quot;scale&quot;: &quot;color&quot;}, &quot;size&quot;: {&quot;value&quot;: 100}, &quot;x&quot;: {&quot;field&quot;: &quot;data.idx&quot;, &quot;scale&quot;: &quot;x&quot;}, &quot;y&quot;: {&quot;field&quot;: &quot;data.val&quot;, &quot;scale&quot;: &quot;y&quot;}}}, &quot;type&quot;: &quot;symbol&quot;}], &quot;type&quot;: &quot;group&quot;}], &quot;padding&quot;: &quot;auto&quot;, &quot;scales&quot;: [{&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.idx&quot;}, &quot;name&quot;: &quot;x&quot;, &quot;range&quot;: &quot;width&quot;, &quot;type&quot;: &quot;linear&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.val&quot;}, &quot;name&quot;: &quot;y&quot;, &quot;nice&quot;: true, &quot;range&quot;: &quot;height&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.col&quot;}, &quot;name&quot;: &quot;color&quot;, &quot;range&quot;: &quot;category20&quot;, &quot;type&quot;: &quot;ordinal&quot;}], &quot;width&quot;: 420},vega_cded15a3ffd2c987d320c477e95450b9);
+            vega_parse({&quot;axes&quot;: [{&quot;scale&quot;: &quot;x&quot;, &quot;type&quot;: &quot;x&quot;}, {&quot;scale&quot;: &quot;y&quot;, &quot;type&quot;: &quot;y&quot;}], &quot;data&quot;: [{&quot;name&quot;: &quot;table&quot;, &quot;values&quot;: [{&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.524736600627452, &quot;val&quot;: 0.12734039625064375}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9154932608548287, &quot;val&quot;: 0.6865099492191586}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4539445113255116, &quot;val&quot;: 0.6848541290750272}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10198241566308675, &quot;val&quot;: 0.47800487658440816}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.18995418078697268, &quot;val&quot;: 0.6413808434820931}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6022115356267965, &quot;val&quot;: 0.17979873895196896}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7728993800292786, &quot;val&quot;: 0.08607305201122295}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.456525576029275, &quot;val&quot;: 0.21209897502625064}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.43690810781353395, &quot;val&quot;: 0.674819641450393}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2528051717415388, &quot;val&quot;: 0.020402838021503666}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4749525166055041, &quot;val&quot;: 0.8823464686770615}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9222774238005844, &quot;val&quot;: 0.6628021943878553}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.173693686057805, &quot;val&quot;: 0.3958989331856846}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14043911680606658, &quot;val&quot;: 0.8096667831475071}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5712140725564908, &quot;val&quot;: 0.9933665807283276}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.09487671649945184, &quot;val&quot;: 0.30545530937817644}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7710960685649627, &quot;val&quot;: 0.09279229898303165}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.14688171011518003, &quot;val&quot;: 0.803716358072417}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7111845392951155, &quot;val&quot;: 0.2774288718822491}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.25064988865321614, &quot;val&quot;: 0.8391551268528473}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.18752863642091733, &quot;val&quot;: 0.9903260500153475}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8484557275104208, &quot;val&quot;: 0.36126534025304835}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5001995272555918, &quot;val&quot;: 0.039439538544511876}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.11452243495184422, &quot;val&quot;: 0.7126990319485135}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6365875476627473, &quot;val&quot;: 0.47238943851784776}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7962419364166841, &quot;val&quot;: 0.6374521131576207}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8179498729088417, &quot;val&quot;: 0.4220611679712719}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9504982732321027, &quot;val&quot;: 0.9734970917318518}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5390487424291067, &quot;val&quot;: 0.38661413707182113}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.05062900486200772, &quot;val&quot;: 0.2502308118091474}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.1654223738299896, &quot;val&quot;: 0.971338939793251}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.44492348335511633, &quot;val&quot;: 0.516258277905493}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.757372737861282, &quot;val&quot;: 0.7522368693373988}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.06862407675482074, &quot;val&quot;: 0.940230541348284}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10054739998677753, &quot;val&quot;: 0.7306659648529468}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6062018284603635, &quot;val&quot;: 0.8647877610321048}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.38137881936934903, &quot;val&quot;: 0.7031401055868156}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12241177785236257, &quot;val&quot;: 0.06008786703221969}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2165439943287848, &quot;val&quot;: 0.5766045795799319}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3264433679996491, &quot;val&quot;: 0.8332154102041245}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.12924171095406634, &quot;val&quot;: 0.8633192081599426}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.585878146979731, &quot;val&quot;: 0.5027021880111342}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6006158497394911, &quot;val&quot;: 0.23662771284834028}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4726963576917168, &quot;val&quot;: 0.5207030515266409}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4309156482855526, &quot;val&quot;: 0.5639141654527953}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9581656511870589, &quot;val&quot;: 0.4016381495399949}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.523405982348373, &quot;val&quot;: 0.9477719630963451}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7326875456975331, &quot;val&quot;: 0.3640809801416801}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5395658276264009, &quot;val&quot;: 0.13418008098699974}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6382373757640676, &quot;val&quot;: 0.7837976679551857}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.15406041802197978, &quot;val&quot;: 0.7014751451341702}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.06421563507571004, &quot;val&quot;: 0.7390248407145082}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.16654389432066763, &quot;val&quot;: 0.5941129666993751}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9687529649354027, &quot;val&quot;: 0.7997306834033464}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5183622448424557, &quot;val&quot;: 0.24304837615019725}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.324070472614447, &quot;val&quot;: 0.6357349865145375}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9378924641042171, &quot;val&quot;: 0.8602106819112333}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6904576762708461, &quot;val&quot;: 0.6078551058389214}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2198463588999845, &quot;val&quot;: 0.07967833924829326}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.04391310857872066, &quot;val&quot;: 0.6957513599555625}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3970067199205747, &quot;val&quot;: 0.6320985963628887}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.07984792826084308, &quot;val&quot;: 0.04013430912935301}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.22447872711909722, &quot;val&quot;: 0.7542521866688572}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4041468424153932, &quot;val&quot;: 0.8361983410057156}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.04984975010127246, &quot;val&quot;: 0.025801984413112322}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.34643833175229943, &quot;val&quot;: 0.49443379567436185}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7269857402392863, &quot;val&quot;: 0.0014345882969332147}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5640491710303619, &quot;val&quot;: 0.8997477312718448}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7991221323830935, &quot;val&quot;: 0.61646699961805}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2549541078413733, &quot;val&quot;: 0.43240166768942556}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8099373085206252, &quot;val&quot;: 0.9213962765989316}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.03815407422859296, &quot;val&quot;: 0.3246718429460904}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2664671891289352, &quot;val&quot;: 0.5277005133323524}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.7630328009532023, &quot;val&quot;: 0.2871712721075721}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.32006893952240356, &quot;val&quot;: 0.1722064287915469}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.07410091844838917, &quot;val&quot;: 0.14170793937286952}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8542168076493438, &quot;val&quot;: 0.7587875559466952}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6004613544245181, &quot;val&quot;: 0.5550365257760255}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8144654349312873, &quot;val&quot;: 0.46071825721024673}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.6521901383890748, &quot;val&quot;: 0.8986695984487134}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.4541374396702933, &quot;val&quot;: 0.2902769145684658}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9624898850356354, &quot;val&quot;: 0.7645265604197581}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5406475957191129, &quot;val&quot;: 0.8044217524160897}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.10593260950559014, &quot;val&quot;: 0.10020512623700661}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.34898019639038136, &quot;val&quot;: 0.7637431220828643}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5025815051287139, &quot;val&quot;: 0.9537330357437142}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.11296055952024886, &quot;val&quot;: 0.16795914409493296}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.43263287876790757, &quot;val&quot;: 0.7908351527605683}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.9855652078738248, &quot;val&quot;: 0.5887768985384696}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5634237947160519, &quot;val&quot;: 0.16527704793640086}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.514859279085794, &quot;val&quot;: 0.579367894120932}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.5312539708521746, &quot;val&quot;: 0.840601014690691}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3228275876036195, &quot;val&quot;: 0.018128172004988508}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.77479461487938, &quot;val&quot;: 0.6736044759543095}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.8080365562928009, &quot;val&quot;: 0.052413906198359395}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2439561297441879, &quot;val&quot;: 0.3588781440015385}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.3830031825646957, &quot;val&quot;: 0.03504761591102634}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2247796086347208, &quot;val&quot;: 0.6755316287815146}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.34134765255787225, &quot;val&quot;: 0.5462443385374876}, {&quot;col&quot;: &quot;y&quot;, &quot;idx&quot;: 0.2162723833700304, &quot;val&quot;: 0.9778799934497914}]}], &quot;height&quot;: 250, &quot;legends&quot;: [], &quot;marks&quot;: [{&quot;from&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;transform&quot;: [{&quot;keys&quot;: [&quot;data.col&quot;], &quot;type&quot;: &quot;facet&quot;}]}, &quot;marks&quot;: [{&quot;properties&quot;: {&quot;enter&quot;: {&quot;fill&quot;: {&quot;field&quot;: &quot;data.col&quot;, &quot;scale&quot;: &quot;color&quot;}, &quot;size&quot;: {&quot;value&quot;: 100}, &quot;x&quot;: {&quot;field&quot;: &quot;data.idx&quot;, &quot;scale&quot;: &quot;x&quot;}, &quot;y&quot;: {&quot;field&quot;: &quot;data.val&quot;, &quot;scale&quot;: &quot;y&quot;}}}, &quot;type&quot;: &quot;symbol&quot;}], &quot;type&quot;: &quot;group&quot;}], &quot;padding&quot;: &quot;auto&quot;, &quot;scales&quot;: [{&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.idx&quot;}, &quot;name&quot;: &quot;x&quot;, &quot;range&quot;: &quot;width&quot;, &quot;type&quot;: &quot;linear&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.val&quot;}, &quot;name&quot;: &quot;y&quot;, &quot;nice&quot;: true, &quot;range&quot;: &quot;height&quot;}, {&quot;domain&quot;: {&quot;data&quot;: &quot;table&quot;, &quot;field&quot;: &quot;data.col&quot;}, &quot;name&quot;: &quot;color&quot;, &quot;range&quot;: &quot;category20&quot;, &quot;type&quot;: &quot;ordinal&quot;}], &quot;width&quot;: 420},vega_fa4838754e78fdee339ab9e5f40fddc1);
 
 &lt;/script&gt;
 &lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
@@ -1871,9 +1873,9 @@
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1881,7 +1883,7 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.0</div>
+Folium version 1.1.0</div>
       
         <div class="footer-item">
 
@@ -1903,7 +1905,7 @@ Folium version 1.0.0</div>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
@@ -1915,7 +1917,7 @@ Folium version 1.0.0</div>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
