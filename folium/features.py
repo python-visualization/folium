@@ -1184,7 +1184,7 @@ class TopoJson(JSCSSMixin, Layer):
         if "read" in dir(data):
             self.embed = True
             self.data = json.load(data)
-        elif type(data) is dict:
+        elif isinstance(data, dict):
             self.embed = True
             self.data = data
         elif isinstance(data, str):

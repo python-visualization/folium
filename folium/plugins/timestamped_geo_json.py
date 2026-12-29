@@ -282,7 +282,7 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
             if isinstance(content, str):
                 content = content.lstrip("﻿")
             self.data = _to_escaped_json(json.loads(content))
-        elif type(data) is dict:
+        elif isinstance(data, dict):
             self.embed = True
             self.data = _to_escaped_json(data)
         else:
