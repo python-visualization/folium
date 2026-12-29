@@ -7,6 +7,7 @@ Test TimestampedGeoJson
 import json
 import shutil
 import subprocess
+from collections import OrderedDict
 
 import numpy as np
 import pytest
@@ -241,6 +242,29 @@ def test_timestamped_geo_json_escapes_script_tags():
 
     assert payload not in out
     assert json.loads(tgj.data) == data
+
+
+@pytest.mark.parametrize("convert", [json.dumps, OrderedDict, lambda data: [data]])
+def test_timestamped_geo_json_other_types_escape_script_tags(convert):
+    payload = "<!-- </script><script>alert(1)</script>"
+    data = {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": [0, 0]},
+        "properties": {"times": ["2017-06-02"], "name": payload},
+    }
+    m = folium.Map()
+    plugins.TimestampedGeoJson(convert(data)).add_to(m)
+    out = m.get_root().render()
+
+    assert "</script><script>alert" not in out
+    assert "<!--" not in out
+
+
+def test_timestamped_geo_json_javascript_expression():
+    m = folium.Map()
+    plugins.TimestampedGeoJson("get_data('a < b')").add_to(m)
+
+    assert "L.geoJson(get_data('a < b'), {" in m.get_root().render()
 
 
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])

@@ -8,7 +8,13 @@ import pytest
 from branca.element import Element
 
 from folium import JsCode
-from folium.template import Environment, Template, _to_escaped_json, tojavascript
+from folium.template import (
+    Environment,
+    Template,
+    _to_escaped_json,
+    escape_script_tags,
+    tojavascript,
+)
 
 
 def test_tojavascript_with_jscode():
@@ -117,6 +123,14 @@ def test_to_escaped_json_decimal():
 def test_to_escaped_json_unsupported_type():
     with pytest.raises(TypeError, match="object is not JSON serializable"):
         _to_escaped_json(object())
+
+
+def test_escape_script_tags():
+    data = {"name": "</script></SCRIPT ><!--<b>&'"}
+    result = escape_script_tags(json.dumps(data))
+    assert "</script" not in result.lower()
+    assert "<!--" not in result
+    assert json.loads(result) == data
 
 
 def test_tojavascript_with_numpy_values():

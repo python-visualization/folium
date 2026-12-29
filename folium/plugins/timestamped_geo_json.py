@@ -109,7 +109,7 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
             );
             {{this._parent.get_name()}}.addControl(this.timeDimensionControl);
 
-            var geoJsonLayer = L.geoJson({{this.data}}, {
+            var geoJsonLayer = L.geoJson({{ this.data|escape_script_tags }}, {
                     pointToLayer: function (feature, latLng) {
                         if (feature.properties.icon == 'marker') {
                             if(feature.properties.iconstyle){

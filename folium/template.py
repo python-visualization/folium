@@ -65,6 +65,15 @@ def _to_escaped_json(obj: TypeJsonValue) -> str:
     )
 
 
+def escape_script_tags(code: Any) -> str:
+    """Keep text in Javascript code from ending the script element it is in.
+
+    Only strings in the code can hold such text, and their values don't change.
+    """
+    code = re.sub("<(?=/script)", r"<\\", str(code), flags=re.IGNORECASE)
+    return code.replace("<!--", r"<\u0021--")
+
+
 def with_url_placeholders(options: dict[Any, Any], url: str) -> dict[Any, Any]:
     """Return options that also have the names of the placeholders in a tile URL.
 
@@ -87,6 +96,7 @@ class Environment(jinja2.Environment):
         super().__init__(*args, **kwargs)
         self.filters["tojavascript"] = tojavascript
         self.filters["escape_backticks"] = escape_backticks
+        self.filters["escape_script_tags"] = escape_script_tags
         self.filters["with_url_placeholders"] = with_url_placeholders
         self.policies["json.dumps_kwargs"] = {
             **self.policies["json.dumps_kwargs"],
