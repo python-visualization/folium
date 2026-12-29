@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from folium import Map
+from folium import FeatureGroup, Map
 from folium.template import tojavascript
 from folium.utilities import JsCode, get_bounds, normalize
 from folium.vector_layers import (
@@ -423,3 +423,11 @@ def test_circle_bounds_include_the_radius():
     # A radius only known in the browser is left out.
     circle = Circle(location=[1, 2], radius=JsCode("5"))
     assert circle.get_bounds() == [[1, 2], [1, 2]]
+
+
+def test_circle_bounds_with_simple_crs():
+    """The radius is in map units on a map that is not of the Earth."""
+    m = Map([500, 500], crs="Simple", tiles=None)
+    group = FeatureGroup().add_to(m)
+    Circle([500, 500], radius=100).add_to(group)
+    assert m.get_bounds() == [[400, 400], [600, 600]]

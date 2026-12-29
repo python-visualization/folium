@@ -358,13 +358,22 @@ class Circle(Marker):
         self.options = path_options(line=False, radius=radius, **kwargs)
 
     def _get_self_bounds(self) -> list[list[float | None]]:
-        """Compute the bounds of the circle, which has a radius in meters."""
+        """Compute the bounds of the circle, including its radius."""
         assert self.location is not None
         lat, lng = self.location
-        # Angular radius on a sphere with the Earth radius Leaflet uses.
         radius = self.options.get("radius")
         # A JsCode radius is only known in the browser, so leave it out.
-        angle = (radius if isinstance(radius, Real) else 0) / 6371000
+        radius = float(radius) if isinstance(radius, Real) else 0.0
+
+        parent = self._parent
+        while parent is not None and not hasattr(parent, "crs"):
+            parent = parent._parent
+        if parent is not None and parent.crs == "Simple":
+            # Leaflet takes the radius in map units here, not in meters.
+            return [[lat - radius, lng - radius], [lat + radius, lng + radius]]
+
+        # Angular radius on a sphere with the Earth radius Leaflet uses.
+        angle = radius / 6371000
         south = max(lat - math.degrees(angle), -90)
         north = min(lat + math.degrees(angle), 90)
         if abs(lat) + math.degrees(angle) >= 90:
