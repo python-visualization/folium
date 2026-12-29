@@ -228,6 +228,30 @@ def test_highlight_sparse_data(highlight_script):
     subprocess.run(["node"], input=highlight_script + check, text=True, check=True)
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+def test_click_zooms_the_map_when_added_to_a_feature_group():
+    data = {"type": "FeatureCollection", "features": []}
+    plugin = TimeSliderChoropleth(data, {"a": {"0": {}}}, highlight=True)
+    group = folium.FeatureGroup().add_to(folium.Map())
+    plugin.add_to(group)
+    script = plugin._template.module.script(plugin)
+    handlers = script[
+        script.index("let onEachFeature") : script.index(f"var {plugin.get_name()} =")
+    ]
+    check = f"""
+        const assert = require("assert");
+        const styledict = {{}};
+        const {group.get_name()} = {{}};  // a layer group has no fitBounds
+        const zoomed = [];
+        const _map = {{fitBounds: bounds => zoomed.push(bounds)}};
+        onEachFeature({{id: "a"}}, {{on(events) {{
+            events.click({{target: {{_map, getBounds: () => "bounds"}}}});
+        }}}});
+        assert.deepStrictEqual(zoomed, ["bounds"]);
+    """
+    subprocess.run(["node"], input=handlers + check, text=True, check=True)
+
+
 @pytest.mark.parametrize(
     "kwargs, expected",
     [
