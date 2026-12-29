@@ -141,7 +141,7 @@ def validate_multi_locations(
     # A numeric string is a single coordinate, even though it is iterable.
     first = next(iter(next(iter(locations))), None)
     if isinstance(first, Iterable) and not isinstance(first, (str, bytes)):
-        return [validate_locations(lst) for lst in locations]  # type: ignore
+        return [validate_multi_locations(lst) for lst in locations]  # type: ignore
     return [validate_location(coord_pair) for coord_pair in locations]  # type: ignore
 
 
