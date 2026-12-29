@@ -6,6 +6,7 @@ from branca.element import Element, Figure, MacroElement
 from folium.elements import EventHandler, JSCSSMixin
 from folium.folium import Map
 from folium.map import Layer, LayerControl
+from folium.raster_layers import TileLayer
 from folium.template import Template
 from folium.utilities import JsCode, TypeBoundsReturn, deep_copy, none_max, none_min
 
@@ -77,6 +78,7 @@ class DualMap(JSCSSMixin, MacroElement):
             )
         width = "50%" if layout == "horizontal" else "100%"
         height = "100%" if layout == "horizontal" else "50%"
+        self._copies_for_m2 = {}
         self.m1 = Map(
             location=location,
             width=width,
@@ -86,6 +88,9 @@ class DualMap(JSCSSMixin, MacroElement):
             position="absolute",
             **kwargs,
         )
+        if isinstance(kwargs.get("tiles"), TileLayer):
+            # A layer can only be on one map, so the second map gets a copy.
+            kwargs["tiles"] = deep_copy(kwargs["tiles"], self._copies_for_m2)
         self.m2 = Map(
             location=location,
             width=width,
@@ -102,7 +107,6 @@ class DualMap(JSCSSMixin, MacroElement):
         figure.add_child(self)
         self.children_for_m2 = []
         self.children_for_m2_copied = []  # list with ids
-        self._copies_for_m2 = {}
 
     def _repr_html_(self, **kwargs: Any) -> str:
         """Displays the HTML Map in a Jupyter notebook."""
@@ -145,6 +149,11 @@ class DualMap(JSCSSMixin, MacroElement):
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         super().render(**kwargs)
+
+        for layer, layer_copy in self._copies_for_m2.items():
+            if isinstance(layer, Layer) and isinstance(layer_copy, Layer):
+                # Another control may have taken the layer after it was copied.
+                layer_copy.control = layer.control
 
         for child, name, index in self.children_for_m2:
             if child._id in self.children_for_m2_copied:
