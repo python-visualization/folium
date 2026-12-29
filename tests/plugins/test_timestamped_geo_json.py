@@ -291,6 +291,19 @@ def test_timestamped_geo_json_from_file_escapes_script_tags(tmp_path, encoding):
     assert json.loads(tgj.data) == data
 
 
+def test_timestamped_geo_json_from_dict_subclass():
+    text = """{
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": [4, 50]},
+        "properties": {"times": ["2017-06-02"], "popup": null}
+    }"""
+    data = json.loads(text, object_pairs_hook=OrderedDict)
+    layer = plugins.TimestampedGeoJson(data)
+
+    assert json.loads(layer.data) == json.loads(text)
+    assert layer.get_bounds() == [[50, 4], [50, 4]]
+
+
 def test_timestamped_geo_json_date_options_with_quotes():
     m = folium.Map()
     data = {"type": "FeatureCollection", "features": []}

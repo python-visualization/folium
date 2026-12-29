@@ -9,6 +9,7 @@ import datetime
 import json
 import os
 import warnings
+from collections import OrderedDict
 from decimal import Decimal
 
 import numpy as np
@@ -226,6 +227,18 @@ def test_topojson_get_bounds_without_transform():
 
     assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
     assert map_.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+
+
+def test_topojson_get_bounds_from_dict_subclass():
+    topology = OrderedDict(
+        type="Topology",
+        objects={"trail": {"type": "LineString", "arcs": [0]}},
+        arcs=[[[4, 50], [5, 51]]],
+    )
+
+    topojson = folium.TopoJson(topology, "objects.trail")
+
+    assert topojson.get_bounds() == [[50, 4], [51, 5]]
 
 
 def test_topojson_get_bounds_with_transform():
