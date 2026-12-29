@@ -44,6 +44,38 @@ def test_dual_map_add_child_returns_self():
     assert len(m.children_for_m2) == 3
 
 
+def test_dual_map_tile_layer():
+    """Each map gets a tile layer of its own if a TileLayer is passed as tiles."""
+    tiles = folium.TileLayer("OpenStreetMap")
+    m = folium.plugins.DualMap((0, 0), tiles=tiles)
+    control = folium.LayerControl().add_to(m)
+    folium.plugins.GroupedLayerControl({}, base_layers=[tiles]).add_to(m)
+
+    out = normalize(m.get_root().render())
+    # The layer is in the grouped control, so not in the regular one.
+    assert control.base_layers == {}
+    assert m._copies_for_m2[control].base_layers == {}
+    layers = [next(iter(side._children.values())) for side in (m.m1, m.m2)]
+    assert layers[0] is tiles
+    assert layers[1] is not tiles
+    for side, layer in zip((m.m1, m.m2), layers):
+        name = layer.get_name()
+        assert out.count(f"var {name} = L.tileLayer(") == 1
+        assert out.count(f"{name}.addTo({side.get_name()});") == 1
+        assert out.index(f"var {side.get_name()} = L.map(") < out.index(f"var {name} =")
+        # The control of each map uses the layer of that map.
+        assert f'"openstreetmap" : {name},' in out
+
+
+def test_dual_map_tile_layer_control_on_second_map():
+    m = folium.plugins.DualMap((0, 0), tiles=folium.TileLayer("OpenStreetMap"))
+    control = folium.LayerControl().add_to(m.m2)
+    m.get_root().render()
+
+    layer = next(iter(m.m2._children.values()))
+    assert control.base_layers == {"openstreetmap": layer.get_name()}
+
+
 def test_dual_map_bounds():
     m = folium.plugins.DualMap(tiles=None)
     assert m.get_bounds() == [[None, None], [None, None]]
