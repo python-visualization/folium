@@ -440,3 +440,45 @@ def test_image_overlay_mercator_resampling_invalid():
             mercator_project=True,
             mercator_resampling="cubic",  # type: ignore[arg-type]
         )
+
+
+@pytest.mark.parametrize("mercator_project", [True, False])
+@pytest.mark.parametrize("resampling", [None, "linear", "nearest"])
+def test_image_overlay_preserves_positional_arguments(mercator_project, resampling):
+    image = np.arange(8, dtype=np.uint8).reshape(4, 2)
+    bounds = [[0, 10], [80, 40]]
+    options = {} if resampling is None else {"mercator_resampling": resampling}
+    positional = folium.raster_layers.ImageOverlay(
+        image,
+        bounds,
+        "lower",
+        None,
+        mercator_project,
+        False,
+        "Raster",
+        False,
+        False,
+        False,
+        **options,
+    )
+    keyword = folium.raster_layers.ImageOverlay(
+        image,
+        bounds,
+        origin="lower",
+        colormap=None,
+        mercator_project=mercator_project,
+        pixelated=False,
+        name="Raster",
+        overlay=False,
+        control=False,
+        show=False,
+        **options,
+    )
+
+    assert positional.url == keyword.url
+    assert positional.pixelated is False
+    assert positional.layer_name == "Raster"
+    assert positional.overlay is False
+    assert positional.control is False
+    assert positional.show is False
+    assert positional.options == keyword.options
