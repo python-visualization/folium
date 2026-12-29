@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from folium import Map
+from folium import FeatureGroup, Map
 from folium.template import tojavascript
 from folium.utilities import JsCode, get_bounds, normalize
 from folium.vector_layers import (
@@ -67,7 +67,10 @@ def test_circle():
 
     rendered = circle._template.module.script(circle)
     assert normalize(rendered) == normalize(expected_rendered)
-    assert circle.get_bounds() == [location, location]
+    # The 10 km radius is part of the bounds.
+    (south, west), (north, east) = circle.get_bounds()
+    assert south < location[0] < north
+    assert west < location[1] < east
     assert json.dumps(circle.to_dict()) == circle.to_json()
     assert circle.location == [-27.551667, -48.478889]
     assert circle.options == expected_options
@@ -404,3 +407,27 @@ def test_polygon_with_multiple_polygons_and_holes(coordinate_type, as_iterator):
     assert polygon.locations == locations
     assert polygon.get_bounds() == [[0, 0], [12, 12]]
     assert json.dumps(polygon.locations) in polygon.get_root().render()
+
+
+def test_circle_bounds_include_the_radius():
+    """The radius is in meters, so fit_bounds must show the whole circle."""
+    (south, west), (north, east) = Circle(location=[0, 10], radius=111195).get_bounds()
+    assert [south, west, north, east] == pytest.approx([-1, 9, 1, 11], abs=1e-3)
+    # A degree of longitude is shorter away from the equator.
+    assert Circle(location=[60, 0], radius=111195).get_bounds()[0][1] < -1.9
+    # A circle around a pole spans all longitudes.
+    (south, west), (north, east) = Circle(
+        location=[89.5, 0], radius=100000
+    ).get_bounds()
+    assert (west, north, east) == (-180, 90, 180)
+    # A radius only known in the browser is left out.
+    circle = Circle(location=[1, 2], radius=JsCode("5"))
+    assert circle.get_bounds() == [[1, 2], [1, 2]]
+
+
+def test_circle_bounds_with_simple_crs():
+    """The radius is in map units on a map that is not of the Earth."""
+    m = Map([500, 500], crs="Simple", tiles=None)
+    group = FeatureGroup().add_to(m)
+    Circle([500, 500], radius=100).add_to(group)
+    assert m.get_bounds() == [[400, 400], [600, 600]]

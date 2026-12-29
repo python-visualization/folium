@@ -3,7 +3,9 @@ Wraps leaflet Polyline, Polygon, Rectangle, Circle, and CircleMarker
 
 """
 
+import math
 from collections.abc import Sequence
+from numbers import Real
 from typing import Any
 
 from branca.element import MacroElement
@@ -354,6 +356,35 @@ class Circle(Marker):
         super().__init__(location, popup=popup, tooltip=tooltip)
         self._name = "circle"
         self.options = path_options(line=False, radius=radius, **kwargs)
+
+    def _get_self_bounds(self) -> list[list[float | None]]:
+        """Compute the bounds of the circle, including its radius."""
+        assert self.location is not None
+        lat, lng = self.location
+        radius = self.options.get("radius")
+        # A JsCode radius is only known in the browser, so leave it out.
+        radius = float(radius) if isinstance(radius, Real) else 0.0
+
+        parent = self._parent
+        while parent is not None and not hasattr(parent, "crs"):
+            parent = parent._parent
+        if parent is not None and parent.crs == "Simple":
+            # Leaflet takes the radius in map units here, not in meters.
+            return [[lat - radius, lng - radius], [lat + radius, lng + radius]]
+
+        # Angular radius on a sphere with the Earth radius Leaflet uses.
+        angle = radius / 6371000
+        south = max(lat - math.degrees(angle), -90)
+        north = min(lat + math.degrees(angle), 90)
+        if abs(lat) + math.degrees(angle) >= 90:
+            # The circle holds a pole, so it spans all longitudes.
+            west, east = -180.0, 180.0
+        else:
+            half_width = math.degrees(
+                math.asin(math.sin(angle) / math.cos(math.radians(lat)))
+            )
+            west, east = lng - half_width, lng + half_width
+        return [[south, west], [north, east]]
 
 
 class CircleMarker(Marker):
