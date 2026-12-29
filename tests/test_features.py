@@ -109,6 +109,41 @@ def test_topojson_style_does_not_change_input_data(properties):
     assert topology == original
 
 
+@pytest.mark.parametrize(
+    "geometries, transform",
+    [
+        (
+            [
+                {"type": "Point", "coordinates": [4.0, 50.0]},
+                {"type": "MultiPoint", "coordinates": [[5.0, 51.0], [4.5, 50.5]]},
+            ],
+            None,
+        ),
+        (
+            [
+                {"type": "Point", "coordinates": [0, 0]},
+                {"type": "MultiPoint", "coordinates": [[10, 10], [5, 5]]},
+            ],
+            {"scale": [0.1, 0.1], "translate": [4, 50]},
+        ),
+    ],
+)
+def test_topojson_get_bounds_points(geometries, transform):
+    """Points have no arcs, but they still count for the bounds."""
+    topology = {
+        "type": "Topology",
+        "objects": {"places": {"type": "GeometryCollection", "geometries": geometries}},
+        "arcs": [],
+    }
+    if transform is not None:
+        topology["transform"] = transform
+    map_ = folium.Map()
+    topojson = folium.TopoJson(topology, "objects.places").add_to(map_)
+
+    assert topojson.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+    assert map_.get_bounds() == [[50.0, 4.0], [51.0, 5.0]]
+
+
 @pytest.mark.parametrize("detail_type", [folium.GeoJsonPopup, folium.GeoJsonTooltip])
 def test_topojson_non_collection_geometry_detail(detail_type):
     """TopoJson popup and tooltip fields support non-collection geometries."""
@@ -1474,3 +1509,17 @@ def test_choropleth_fewer_than_three_bins(bins, expected):
         for feature in geojson_data["features"]
     ]
     assert colors == expected
+
+
+def test_topojson_get_bounds_ignores_points_of_other_objects():
+    """Only the object at object_path is drawn."""
+    topology = {
+        "type": "Topology",
+        "objects": {
+            "near": {"type": "MultiPoint", "coordinates": [[4, 50], [5, 51]]},
+            "far": {"type": "Point", "coordinates": [100, -40]},
+        },
+        "arcs": [],
+    }
+    topojson = folium.TopoJson(topology, "objects.near")
+    assert topojson.get_bounds() == [[50, 4], [51, 5]]

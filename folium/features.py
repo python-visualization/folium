@@ -1277,15 +1277,33 @@ class TopoJson(JSCSSMixin, Layer):
 
         xmin, xmax, ymin, ymax = None, None, None, None
 
+        positions = []
         for arc in self.data["arcs"]:
             x, y = 0, 0
             for dx, dy, *_ in arc:
                 x = x + dx if is_quantized else dx
                 y = y + dy if is_quantized else dy
-                xmin = none_min(x, xmin)
-                xmax = none_max(x, xmax)
-                ymin = none_min(y, ymin)
-                ymax = none_max(y, ymax)
+                positions.append((x, y))
+
+        # Points hold their own (quantized) position instead of referring to arcs.
+        def collect_points(geometry: dict[str, Any]) -> None:
+            if geometry.get("type") == "Point":
+                positions.append(tuple(geometry["coordinates"][:2]))
+            elif geometry.get("type") == "MultiPoint":
+                positions.extend(tuple(c[:2]) for c in geometry["coordinates"])
+            for child in geometry.get("geometries", ()):
+                collect_points(child)
+
+        for geometry in self._get_geometries():
+            collect_points(geometry)
+
+        for x, y in positions:
+            xmin = none_min(x, xmin)
+            xmax = none_max(x, xmax)
+            ymin = none_min(y, ymin)
+            ymax = none_max(y, ymax)
+        if xmin is None:
+            return [[None, None], [None, None]]
         return [
             [translate[1] + scale[1] * ymin, translate[0] + scale[0] * xmin],
             [translate[1] + scale[1] * ymax, translate[0] + scale[0] * xmax],
