@@ -292,12 +292,15 @@ def mercator_transform(
     mask = np.ma.getmaskarray(array) if masked else np.zeros(array.shape, bool)
     array = np.ma.getdata(array)
 
-    y_in = mercator(lats)
-    closest = np.rint(np.interp(latslats, y_in, np.arange(height))).astype(int)
+    # Project the row boundaries: halfway between projected centers is not
+    # generally the projection of the boundary between two source pixels.
+    edges = np.linspace(*lat_bounds, height + 1)[1:-1]
+    closest = np.searchsorted(mercator(edges), latslats)
     out: np.ndarray
     if resampling == "nearest":
         out = array[closest, :, :]
     else:
+        y_in = mercator(lats)
         out = np.zeros((height_out, width, nblayers))
         for i in range(width):
             for j in range(nblayers):
