@@ -326,7 +326,7 @@ def iter_coords(obj: Any) -> Iterator[tuple[float, ...]]:
     Returns all the coordinate tuples from a geometry or feature.
 
     """
-    if isinstance(obj, (tuple, list)):
+    if isinstance(obj, (tuple, list, np.ndarray)):
         coords = obj
     elif "features" in obj:
         coords = obj["features"]

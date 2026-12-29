@@ -200,6 +200,13 @@ def test_get_bounds_numpy_scalars(dtype):
     assert get_bounds(line, lonlat=True) == [[48, 4], [52, 11]]
 
 
+def test_get_bounds_numpy_coordinate_arrays():
+    line = np.array([[4, 52], [11, 48]])
+    assert get_bounds(line) == [[4, 48], [11, 52]]
+    geometry = {"type": "LineString", "coordinates": line}
+    assert get_bounds(geometry, lonlat=True) == [[48, 4], [52, 11]]
+
+
 def test_mercator_transform_keeps_integer_dtype():
     # A uint8 image must stay uint8, otherwise write_png treats the result as
     # float data and stretches every channel to its maximum.
