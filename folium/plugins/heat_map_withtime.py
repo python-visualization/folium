@@ -6,6 +6,7 @@ from branca.element import Element
 from folium.elements import JSCSSMixin
 from folium.folium import Map
 from folium.map import Layer
+from folium.plugins.heat_map import _validate_weight
 from folium.template import Template
 from folium.utilities import (
     TypePosition,
@@ -321,7 +322,7 @@ class HeatMapWithTime(JSCSSMixin, Layer):
         # Plain floats and strings, so that numpy and pandas input renders as JSON.
         self.data = [
             [
-                validate_location(point[:2]) + [float(w) for w in point[2:]]
+                validate_location(point[:2]) + [_validate_weight(w) for w in point[2:]]
                 for point in map(list, if_pandas_df_convert_to_numpy(frame))
             ]
             for frame in data

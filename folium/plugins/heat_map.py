@@ -16,6 +16,13 @@ from folium.utilities import (
 _GradientKeyT = TypeVar("_GradientKeyT", bound=float | str)
 
 
+def _validate_weight(value: SupportsFloat) -> float:
+    weight = float(value)
+    if not math.isfinite(weight):
+        raise ValueError("Heat map weights must be finite (no NaNs or infinities).")
+    return weight
+
+
 class HeatMap(JSCSSMixin, Layer):
     """
     Create a Heatmap layer
@@ -87,7 +94,7 @@ class HeatMap(JSCSSMixin, Layer):
         weights: dict[float, float] = {}
 
         def convert_weight(value: SupportsFloat) -> float:
-            weight = float(value)
+            weight = _validate_weight(value)
             # Keep negative zero distinct from positive zero in the output.
             if weight == 0.0 and math.copysign(1.0, weight) < 0:
                 return weight
@@ -102,8 +109,6 @@ class HeatMap(JSCSSMixin, Layer):
         widths = {len(row) for row in self.data}
         if not widths <= {2, 3}:
             raise ValueError("Expected [lat, lng] or [lat, lng, weight] points.")
-        if any(math.isnan(value) for row in self.data for value in row):
-            raise ValueError("data may not contain NaNs.")
         if kwargs.pop("max_val", None):
             warnings.warn(
                 "The `max_val` parameter is no longer necessary. "
