@@ -44,9 +44,33 @@ def test_beautify_icon():
 
     # We verify that the Beautiful Icons are rendered correctly.
     tmpl = Template("""
-                var {{this.get_name()}} = new L.BeautifyIcon.icon({{ this.options|tojavascript }})
-                {{this._parent.get_name()}}.setIcon({{this.get_name()}});
+                var {{this.get_name()}} = new L.BeautifyIcon.icon({{ this.options|tojavascript }});
             """)  # noqa
 
     assert normalize(tmpl.render(this=ic1)) in out
     assert normalize(tmpl.render(this=ic2)) in out
+    assert f"{bm1.get_name()}.setIcon({ic1.get_name()});" in out
+    assert f"{bm2.get_name()}.setIcon({ic2.get_name()});" in out
+
+
+def test_beautify_icon_shared_by_markers():
+    m = folium.Map()
+    icon = plugins.BeautifyIcon(number=1)
+    markers = [folium.Marker([i, i], icon=icon).add_to(m) for i in range(2)]
+
+    out = normalize(m.get_root().render())
+
+    for marker in markers:
+        set_icon = f"{marker.get_name()}.setIcon({icon.get_name()});"
+        assert out.count(set_icon) == 1
+        assert out.index(f"var {marker.get_name()} =") < out.index(set_icon)
+
+
+def test_beautify_icon_add_to_marker():
+    m = folium.Map()
+    marker = folium.Marker([0, 0]).add_to(m)
+    icon = plugins.BeautifyIcon(icon="plane").add_to(marker)
+
+    out = normalize(m.get_root().render())
+
+    assert out.count(f"{marker.get_name()}.setIcon({icon.get_name()});") == 1

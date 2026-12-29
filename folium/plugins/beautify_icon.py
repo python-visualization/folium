@@ -1,13 +1,12 @@
 from typing import Any
 
-from branca.element import MacroElement
-
 from folium.elements import JSCSSMixin
+from folium.map import Icon
 from folium.template import Template
 from folium.utilities import TypeJsonValue, remove_empty
 
 
-class BeautifyIcon(JSCSSMixin, MacroElement):
+class BeautifyIcon(JSCSSMixin, Icon):
     """
     Create a BeautifyIcon that can be added to a Marker
 
@@ -59,8 +58,7 @@ class BeautifyIcon(JSCSSMixin, MacroElement):
         {% macro script(this, kwargs) %}
             var {{ this.get_name() }} = new L.BeautifyIcon.icon(
                 {{ this.options|tojavascript }}
-            )
-            {{ this._parent.get_name() }}.setIcon({{ this.get_name() }});
+            );
         {% endmacro %}
         """)
     ICON_SHAPE_TYPES = [
@@ -100,7 +98,7 @@ class BeautifyIcon(JSCSSMixin, MacroElement):
         number: int | None = None,
         **kwargs: TypeJsonValue,
     ):
-        super().__init__()
+        super(Icon, self).__init__()
         self._name = "BeautifyIcon"
 
         self.options = remove_empty(
