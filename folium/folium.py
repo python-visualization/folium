@@ -495,6 +495,8 @@ class Map(JSCSSMixin, Evented):
         ----------
         bounds: list of (latitude, longitude) points
             Bounding box specified as two points [southwest, northeast]
+            Empty bounds, as `get_bounds()` returns when there is no data,
+            leave the view of the map as it is.
         padding_top_left: (x, y) point, default None
             Padding in the top left corner. Useful if some elements in
             the corner, such as controls, might obscure objects you're zooming
