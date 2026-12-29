@@ -712,7 +712,7 @@ class Popup(MacroElement):
             var {{ this.get_name() }}_content = document.createElement('div');
         {% endif %}
         {% for name, element in this.html._children.items() %}
-            var {{ name }} = $(`{{ element.render(**kwargs).replace('\\n',' ')|escape_backticks }}`)[0];
+            var {{ name }} = $(`{{ element.render(**kwargs)|escape_backticks }}`)[0];
             {% if multiple %}
                 if ({{ name }}) {
                     {{ this.get_name() }}_content.appendChild({{ name }});
