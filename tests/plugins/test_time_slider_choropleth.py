@@ -312,6 +312,14 @@ def test_style_with_optional_properties(properties):
     subprocess.run(["node"], input=check, text=True, check=True)
 
 
+def test_shared_timestamp_with_integer_and_string_keys():
+    data = {"type": "FeatureCollection", "features": []}
+    styles = {"a": {10: {}, 2.0: {}}, "b": {"10": {}}}
+    plugin = TimeSliderChoropleth(data, styles, init_timestamp=-1)
+    assert list(map(str, plugin.timestamps)) == ["2.0", "10"]
+    assert plugin.init_timestamp == 1
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
 @pytest.mark.parametrize("timestamp", ["1577836800", 1577836800, 1577836800.0])
 def test_timestamp_types(timestamp):

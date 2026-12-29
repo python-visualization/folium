@@ -237,14 +237,16 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                     f"Each item in styledict must be a dictionary, got {val!r}"
                 )
 
-        # Make set of timestamps.
-        timestamps_set = set()
-        for feature in styledict.values():
-            timestamps_set.update(set(feature.keys()))
+        # Match the string keys in the serialized style dictionary before deduplication.
+        by_key = {
+            str(timestamp): timestamp
+            for feature in styledict.values()
+            for timestamp in feature
+        }
         try:
-            timestamps = sorted(timestamps_set, key=int)
+            timestamps = sorted(by_key.values(), key=int)
         except (TypeError, ValueError):
-            timestamps = sorted(timestamps_set)
+            timestamps = sorted(by_key.values(), key=str)
 
         self.timestamps = timestamps
         self.styledict = styledict
