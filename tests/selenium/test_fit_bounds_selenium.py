@@ -38,3 +38,25 @@ def test_fit_bounds_on_hidden_map(driver):
         )
         assert driver.execute_script(get_zoom) == expected_zoom
         driver.verify_js_logs()
+
+
+def test_fit_bounds_without_data(driver):
+    """fit_bounds must not stop the script of the page if there is no data.
+
+    `get_bounds` returns bounds with only None values then, for example after
+    filtering a dataset down to nothing.
+    """
+    m = folium.Map([41.9, 12.5], zoom_start=12)
+    folium.GeoJson({"type": "FeatureCollection", "features": []}).add_to(m)
+    bounds = m.get_bounds()
+    assert bounds == [[None, None], [None, None]]
+    m.fit_bounds(bounds)
+    folium.LayerControl().add_to(m)
+
+    html = m.get_root().render()
+    with temp_html_filepath(html) as filepath:
+        driver.get_file(filepath)
+        # The layer control comes after fit_bounds in the script.
+        driver.wait_until(".leaflet-control-layers")
+        driver.verify_js_logs()
+        assert driver.execute_script(f"return {m.get_name()}.getZoom();") == 12

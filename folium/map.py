@@ -868,6 +868,8 @@ class FitBounds(MacroElement):
     ----------
     bounds: list of (latitude, longitude) points
         Bounding box specified as two points [southwest, northeast]
+        Empty bounds, as `get_bounds()` returns when there is no data, leave
+        the view of the map as it is.
     padding_top_left: (x, y) point, default None
         Padding in the top left corner. Useful if some elements in
         the corner, such as controls, might obscure objects you're zooming
@@ -884,6 +886,12 @@ class FitBounds(MacroElement):
     _template = Template("""
         {% macro script(this, kwargs) %}
             (function (map) {
+                // Without any points, e.g. when the data on the map is empty,
+                // there is nothing to fit. fitBounds would throw an error and
+                // stop the script that draws the rest of the map.
+                if (!L.latLngBounds({{ this.bounds|tojson }}).isValid()) {
+                    return;
+                }
                 function fit() {
                     map.fitBounds(
                         {{ this.bounds|tojson }},
