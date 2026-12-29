@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API reference &#8212; Folium 1.0.1.dev192+gb30bf68d3 documentation</title>
+    <title>API reference &#8212; Folium 1.0.1.dev194+g168a0c44c documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112">
 <link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112">
 
-    <script src="_static/documentation_options.js?v=bcd0012e"></script>
+    <script src="_static/documentation_options.js?v=29e32cba"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev192+gb30bf68d3" />
+  <meta name="docsearch:version" content="1.0.1.dev194+g168a0c44c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -4635,8 +4635,11 @@ different timestamps using a slider.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> (<em>str</em><em> or </em><em>dict</em>) – geojson string or dict</p></li>
 <li><p><strong>styledict</strong> (<em>dict</em>) – A dictionary where the keys are the geojson feature ids and the values are
-dicts of <cite>{time: style_options_dict}</cite></p></li>
-<li><p><strong>date_options</strong> (<em>str</em><em>, </em><em>default &quot;ddd MMM DD YYYY&quot;</em>) – A format string to render the currently active time in the control.</p></li>
+dicts of <cite>{time: style_options_dict}</cite>, with the time in seconds since the
+epoch.</p></li>
+<li><p><strong>date_options</strong> (<em>str</em><em>, </em><em>default &quot;ddd MMM DD YYYY&quot;</em>) – A format string to render the currently active time in the control.
+Dates without a time (all at midnight UTC) are the same for every reader,
+other times are shown in the time zone of the reader.</p></li>
 <li><p><strong>highlight</strong> (<em>bool</em><em>, </em><em>default False</em>) – Whether to show a visual effect on mouse hover and click.</p></li>
 <li><p><strong>name</strong> (<em>string</em><em>, </em><em>default None</em>) – The name of the Layer, as it will appear in LayerControls.</p></li>
 <li><p><strong>overlay</strong> (<em>bool</em><em>, </em><em>default True</em>) – Adds the layer as an optional overlay (True) or the base layer (False).</p></li>
@@ -6262,7 +6265,7 @@ Use this to parse the response and update markers/layers.</p></li>
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev192+gb30bf68d3</div>
+Folium version 1.0.1.dev194+g168a0c44c</div>
       
         <div class="footer-item">
 

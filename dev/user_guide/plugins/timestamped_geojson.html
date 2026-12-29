@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>TimestampedGeoJson &#8212; Folium 1.0.1.dev192+gb30bf68d3 documentation</title>
+    <title>TimestampedGeoJson &#8212; Folium 1.0.1.dev194+g168a0c44c documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112">
 
-    <script src="../../_static/documentation_options.js?v=bcd0012e"></script>
+    <script src="../../_static/documentation_options.js?v=29e32cba"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.1.dev192+gb30bf68d3" />
+  <meta name="docsearch:version" content="1.0.1.dev194+g168a0c44c" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -588,7 +588,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_f8bce1396cb585f656a9ccbcc5ffdfb1 {
+                #map_d47c208cfb0ebe5b7d7f6eacd30379d5 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -838,14 +838,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_f8bce1396cb585f656a9ccbcc5ffdfb1&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_d47c208cfb0ebe5b7d7f6eacd30379d5&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_f8bce1396cb585f656a9ccbcc5ffdfb1 = L.map(
-                &quot;map_f8bce1396cb585f656a9ccbcc5ffdfb1&quot;,
+            var map_d47c208cfb0ebe5b7d7f6eacd30379d5 = L.map(
+                &quot;map_d47c208cfb0ebe5b7d7f6eacd30379d5&quot;,
                 {
                     center: [0.0, 0.0],
                     crs: L.CRS.EPSG3857,
@@ -862,7 +862,7 @@
 
 
 
-            var tile_layer_85716be3beec02163dcd13a4a67b862d = L.tileLayer(
+            var tile_layer_c4301f9e8c7efdb5baf4bba6ae385bc4 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -879,7 +879,7 @@
             );
 
 
-            tile_layer_85716be3beec02163dcd13a4a67b862d.addTo(map_f8bce1396cb585f656a9ccbcc5ffdfb1);
+            tile_layer_c4301f9e8c7efdb5baf4bba6ae385bc4.addTo(map_d47c208cfb0ebe5b7d7f6eacd30379d5);
 
 
             L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
@@ -888,7 +888,7 @@
                     return newdate.format(&quot;YYYY-MM-DD HH:mm:ss&quot;);
                 }
             });
-            map_f8bce1396cb585f656a9ccbcc5ffdfb1.timeDimension = L.timeDimension(
+            map_d47c208cfb0ebe5b7d7f6eacd30379d5.timeDimension = L.timeDimension(
                 {
                     period: &quot;P1D&quot;,
                 }
@@ -909,7 +909,7 @@
 },
 }
             );
-            map_f8bce1396cb585f656a9ccbcc5ffdfb1.addControl(this.timeDimensionControl);
+            map_d47c208cfb0ebe5b7d7f6eacd30379d5.addControl(this.timeDimensionControl);
 
             var geoJsonLayer = L.geoJson({&quot;type&quot;: &quot;FeatureCollection&quot;, &quot;features&quot;: [{&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[0, 0], [1, 1]]}, &quot;properties&quot;: {&quot;times&quot;: [&quot;2025-01-01&quot;, &quot;2025-01-02&quot;]}}]}, {
                     pointToLayer: function (feature, latLng) {
@@ -957,7 +957,7 @@
                     }
                 })
 
-            var timestamped_geo_json_5bbd67aa4d067a8e1dc515832e84d34e = L.timeDimension.layer.geoJson(
+            var timestamped_geo_json_41fe3728287f5e1b3291f65f061f67b4 = L.timeDimension.layer.geoJson(
                 geoJsonLayer,
                 {
                     updateTimeDimension: true,
@@ -967,7 +967,7 @@
             );
             // Without a duration Leaflet.TimeDimension starts at time 0, which
             // hides features whose times are all before 1970.
-            timestamped_geo_json_5bbd67aa4d067a8e1dc515832e84d34e._getFeatureBetweenDates = function(feature, minTime, maxTime) {
+            timestamped_geo_json_41fe3728287f5e1b3291f65f061f67b4._getFeatureBetweenDates = function(feature, minTime, maxTime) {
                 if (!this._duration) {
                     minTime = -Infinity;
                 }
@@ -984,7 +984,7 @@
                 }
                 return visible;
             };
-            timestamped_geo_json_5bbd67aa4d067a8e1dc515832e84d34e.addTo(map_f8bce1396cb585f656a9ccbcc5ffdfb1);
+            timestamped_geo_json_41fe3728287f5e1b3291f65f061f67b4.addTo(map_d47c208cfb0ebe5b7d7f6eacd30379d5);
 
 
 &lt;/script&gt;
@@ -1102,7 +1102,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_e314add78b015def27b508dbd2c5b7e3 {
+                #map_8f73621038c3c27f8f250035c70581ee {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1351,14 +1351,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_e314add78b015def27b508dbd2c5b7e3&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_8f73621038c3c27f8f250035c70581ee&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_e314add78b015def27b508dbd2c5b7e3 = L.map(
-                &quot;map_e314add78b015def27b508dbd2c5b7e3&quot;,
+            var map_8f73621038c3c27f8f250035c70581ee = L.map(
+                &quot;map_8f73621038c3c27f8f250035c70581ee&quot;,
                 {
                     center: [35.68159659061569, 139.76451516151428],
                     crs: L.CRS.EPSG3857,
@@ -1375,7 +1375,7 @@
 
 
 
-            var tile_layer_85491d2c3233f41c754a5fa31d000f72 = L.tileLayer(
+            var tile_layer_db3337bc6fa580da972911e726584665 = L.tileLayer(
                 &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1392,7 +1392,7 @@
             );
 
 
-            tile_layer_85491d2c3233f41c754a5fa31d000f72.addTo(map_e314add78b015def27b508dbd2c5b7e3);
+            tile_layer_db3337bc6fa580da972911e726584665.addTo(map_8f73621038c3c27f8f250035c70581ee);
 
 
             L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
@@ -1401,7 +1401,7 @@
                     return newdate.format(&quot;YYYY-MM-DD HH:mm:ss&quot;);
                 }
             });
-            map_e314add78b015def27b508dbd2c5b7e3.timeDimension = L.timeDimension(
+            map_8f73621038c3c27f8f250035c70581ee.timeDimension = L.timeDimension(
                 {
                     period: &quot;PT1M&quot;,
                 }
@@ -1422,7 +1422,7 @@
 },
 }
             );
-            map_e314add78b015def27b508dbd2c5b7e3.addControl(this.timeDimensionControl);
+            map_8f73621038c3c27f8f250035c70581ee.addControl(this.timeDimensionControl);
 
             var geoJsonLayer = L.geoJson({&quot;type&quot;: &quot;FeatureCollection&quot;, &quot;features&quot;: [{&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[139.76451516151428, 35.68159659061569], [139.75964426994324, 35.682590062684206]]}, &quot;properties&quot;: {&quot;times&quot;: [&quot;2017-06-02T00:00:00&quot;, &quot;2017-06-02T00:10:00&quot;], &quot;style&quot;: {&quot;color&quot;: &quot;red&quot;, &quot;weight&quot;: 5}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[139.75964426994324, 35.682590062684206], [139.7575843334198, 35.679505030038506]]}, &quot;properties&quot;: {&quot;times&quot;: [&quot;2017-06-02T00:10:00&quot;, &quot;2017-06-02T00:20:00&quot;], &quot;style&quot;: {&quot;color&quot;: &quot;blue&quot;, &quot;weight&quot;: 5}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[139.7575843334198, 35.679505030038506], [139.76337790489197, 35.678040905014065]]}, &quot;properties&quot;: {&quot;times&quot;: [&quot;2017-06-02T00:20:00&quot;, &quot;2017-06-02T00:30:00&quot;], &quot;style&quot;: {&quot;color&quot;: &quot;green&quot;, &quot;weight&quot;: 15}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[139.76337790489197, 35.678040905014065], [139.76451516151428, 35.68159659061569]]}, &quot;properties&quot;: {&quot;times&quot;: [&quot;2017-06-02T00:30:00&quot;, &quot;2017-06-02T00:40:00&quot;], &quot;style&quot;: {&quot;color&quot;: &quot;#FFFFFF&quot;, &quot;weight&quot;: 5}}}]}, {
                     pointToLayer: function (feature, latLng) {
@@ -1459,7 +1459,7 @@
                     }
                 })
 
-            var timestamped_geo_json_a10c22ee40e22fcb2f7dfdedb8b21628 = L.timeDimension.layer.geoJson(
+            var timestamped_geo_json_5e1305181111bc7f8b48f3d446b5a00d = L.timeDimension.layer.geoJson(
                 geoJsonLayer,
                 {
                     updateTimeDimension: true,
@@ -1469,7 +1469,7 @@
             );
             // Without a duration Leaflet.TimeDimension starts at time 0, which
             // hides features whose times are all before 1970.
-            timestamped_geo_json_a10c22ee40e22fcb2f7dfdedb8b21628._getFeatureBetweenDates = function(feature, minTime, maxTime) {
+            timestamped_geo_json_5e1305181111bc7f8b48f3d446b5a00d._getFeatureBetweenDates = function(feature, minTime, maxTime) {
                 if (!this._duration) {
                     minTime = -Infinity;
                 }
@@ -1486,7 +1486,7 @@
                 }
                 return visible;
             };
-            timestamped_geo_json_a10c22ee40e22fcb2f7dfdedb8b21628.addTo(map_e314add78b015def27b508dbd2c5b7e3);
+            timestamped_geo_json_5e1305181111bc7f8b48f3d446b5a00d.addTo(map_8f73621038c3c27f8f250035c70581ee);
 
 
 &lt;/script&gt;
@@ -1654,7 +1654,7 @@
             &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
             &lt;style&gt;
-                #map_d863ec17a49b4a7867be5fc5305f0cce {
+                #map_84b68191a218ba08bc12b3f2a1f52526 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -1903,14 +1903,14 @@
 &lt;body&gt;
 
 
-            &lt;div class=&quot;folium-map&quot; id=&quot;map_d863ec17a49b4a7867be5fc5305f0cce&quot; &gt;&lt;/div&gt;
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_84b68191a218ba08bc12b3f2a1f52526&quot; &gt;&lt;/div&gt;
 
 &lt;/body&gt;
 &lt;script&gt;
 
 
-            var map_d863ec17a49b4a7867be5fc5305f0cce = L.map(
-                &quot;map_d863ec17a49b4a7867be5fc5305f0cce&quot;,
+            var map_84b68191a218ba08bc12b3f2a1f52526 = L.map(
+                &quot;map_84b68191a218ba08bc12b3f2a1f52526&quot;,
                 {
                     center: [56.096555, -3.64746],
                     crs: L.CRS.EPSG3857,
@@ -1927,7 +1927,7 @@
 
 
 
-            var tile_layer_7a7d3f621402c9df9099d059cbef76fd = L.tileLayer(
+            var tile_layer_1d5c309405e3ca83aea2353a9c17ed40 = L.tileLayer(
                 &quot;https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png&quot;,
                 {
   &quot;minZoom&quot;: 0,
@@ -1944,7 +1944,7 @@
             );
 
 
-            tile_layer_7a7d3f621402c9df9099d059cbef76fd.addTo(map_d863ec17a49b4a7867be5fc5305f0cce);
+            tile_layer_1d5c309405e3ca83aea2353a9c17ed40.addTo(map_84b68191a218ba08bc12b3f2a1f52526);
 
 
             L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
@@ -1953,7 +1953,7 @@
                     return newdate.format(&quot;YYYY/MM/DD&quot;);
                 }
             });
-            map_d863ec17a49b4a7867be5fc5305f0cce.timeDimension = L.timeDimension(
+            map_84b68191a218ba08bc12b3f2a1f52526.timeDimension = L.timeDimension(
                 {
                     period: &quot;P1M&quot;,
                 }
@@ -1974,7 +1974,7 @@
 },
 }
             );
-            map_d863ec17a49b4a7867be5fc5305f0cce.addControl(this.timeDimensionControl);
+            map_84b68191a218ba08bc12b3f2a1f52526.addControl(this.timeDimensionControl);
 
             var geoJsonLayer = L.geoJson({&quot;type&quot;: &quot;FeatureCollection&quot;, &quot;features&quot;: [{&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-2.548828, 51.467697]}, &quot;properties&quot;: {&quot;time&quot;: &quot;2017-06-02&quot;, &quot;popup&quot;: &quot;\u003ch1\u003eaddress1\u003c/h1\u003e&quot;, &quot;id&quot;: &quot;house&quot;, &quot;icon&quot;: &quot;marker&quot;, &quot;iconstyle&quot;: {&quot;iconUrl&quot;: &quot;https://leafletjs.com/examples/geojson/baseball-marker.png&quot;, &quot;iconSize&quot;: [20, 20]}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-0.087891, 51.536086]}, &quot;properties&quot;: {&quot;time&quot;: &quot;2017-07-02&quot;, &quot;popup&quot;: &quot;\u003ch2 style=\u0027color:blue;\u0027\u003eaddress2\u003ch2\u003e&quot;, &quot;id&quot;: &quot;house&quot;, &quot;icon&quot;: &quot;marker&quot;, &quot;iconstyle&quot;: {&quot;iconUrl&quot;: &quot;https://leafletjs.com/examples/geojson/baseball-marker.png&quot;, &quot;iconSize&quot;: [20, 20]}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-6.240234, 53.383328]}, &quot;properties&quot;: {&quot;time&quot;: &quot;2017-08-02&quot;, &quot;popup&quot;: &quot;\u003ch2 style=\u0027color:orange;\u0027\u003eaddress3\u003ch2\u003e&quot;, &quot;id&quot;: &quot;house&quot;, &quot;icon&quot;: &quot;marker&quot;, &quot;iconstyle&quot;: {&quot;iconUrl&quot;: &quot;https://leafletjs.com/examples/geojson/baseball-marker.png&quot;, &quot;iconSize&quot;: [20, 20]}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-1.40625, 60.261617]}, &quot;properties&quot;: {&quot;time&quot;: &quot;2017-09-02&quot;, &quot;popup&quot;: &quot;\u003ch2 style=\u0027color:green;\u0027\u003eaddress4\u003ch2\u003e&quot;, &quot;id&quot;: &quot;house&quot;, &quot;icon&quot;: &quot;marker&quot;, &quot;iconstyle&quot;: {&quot;iconUrl&quot;: &quot;https://leafletjs.com/examples/geojson/baseball-marker.png&quot;, &quot;iconSize&quot;: [20, 20]}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-1.516113, 53.800651]}, &quot;properties&quot;: {&quot;time&quot;: &quot;2017-10-02&quot;, &quot;popup&quot;: &quot;\u003ctable style=\u0027width:100%\u0027\u003e\n  \u003ctr\u003e\n    \u003cth\u003eFirstname\u003c/th\u003e\n    \u003cth\u003eLastname\u003c/th\u003e\n    \u003cth\u003eAge\u003c/th\u003e\n  \u003c/tr\u003e\n  \u003ctr\u003e\n    \u003ctd\u003eJill\u003c/td\u003e\n    \u003ctd\u003eSmith\u003c/td\u003e\n    \u003ctd\u003e50\u003c/td\u003e\n  \u003c/tr\u003e\n  \u003ctr\u003e\n    \u003ctd\u003eEve\u003c/td\u003e\n    \u003ctd\u003eJackson\u003c/td\u003e\n    \u003ctd\u003e94\u003c/td\u003e\n  \u003c/tr\u003e\n\u003c/table\u003e\n&quot;, &quot;id&quot;: &quot;house&quot;, &quot;icon&quot;: &quot;marker&quot;, &quot;iconstyle&quot;: {&quot;iconUrl&quot;: &quot;https://leafletjs.com/examples/geojson/baseball-marker.png&quot;, &quot;iconSize&quot;: [20, 20]}}}, {&quot;type&quot;: &quot;Feature&quot;, &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[-2.548828, 51.467697], [-0.087891, 51.536086], [-6.240234, 53.383328], [-1.40625, 60.261617], [-1.516113, 53.800651]]}, &quot;properties&quot;: {&quot;popup&quot;: &quot;Current address&quot;, &quot;times&quot;: [&quot;2017-06-02&quot;, &quot;2017-07-02&quot;, &quot;2017-08-02&quot;, &quot;2017-09-02&quot;, &quot;2017-10-02&quot;], &quot;icon&quot;: &quot;circle&quot;, &quot;iconstyle&quot;: {&quot;fillColor&quot;: &quot;green&quot;, &quot;fillOpacity&quot;: 0.6, &quot;stroke&quot;: &quot;false&quot;, &quot;radius&quot;: 13}, &quot;style&quot;: {&quot;weight&quot;: 0}, &quot;id&quot;: &quot;man&quot;}}]}, {
                     pointToLayer: function (feature, latLng) {
@@ -2011,7 +2011,7 @@
                     }
                 })
 
-            var timestamped_geo_json_469e5a9330eb19852713f0606078ec41 = L.timeDimension.layer.geoJson(
+            var timestamped_geo_json_a0135637997411f145dcc290eda0717f = L.timeDimension.layer.geoJson(
                 geoJsonLayer,
                 {
                     updateTimeDimension: true,
@@ -2021,7 +2021,7 @@
             );
             // Without a duration Leaflet.TimeDimension starts at time 0, which
             // hides features whose times are all before 1970.
-            timestamped_geo_json_469e5a9330eb19852713f0606078ec41._getFeatureBetweenDates = function(feature, minTime, maxTime) {
+            timestamped_geo_json_a0135637997411f145dcc290eda0717f._getFeatureBetweenDates = function(feature, minTime, maxTime) {
                 if (!this._duration) {
                     minTime = -Infinity;
                 }
@@ -2038,7 +2038,7 @@
                 }
                 return visible;
             };
-            timestamped_geo_json_469e5a9330eb19852713f0606078ec41.addTo(map_d863ec17a49b4a7867be5fc5305f0cce);
+            timestamped_geo_json_a0135637997411f145dcc290eda0717f.addTo(map_84b68191a218ba08bc12b3f2a1f52526);
 
 
 &lt;/script&gt;
@@ -2133,7 +2133,7 @@
     <div class="footer-items__start">
       
         <div class="footer-item"><!-- This will display the version of the docs -->
-Folium version 1.0.1.dev192+gb30bf68d3</div>
+Folium version 1.0.1.dev194+g168a0c44c</div>
       
         <div class="footer-item">
 
