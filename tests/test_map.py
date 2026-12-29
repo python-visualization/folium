@@ -455,6 +455,30 @@ def test_icon_hex_marker_color():
     assert "background-color: #00A6A6;" in header
 
 
+@pytest.mark.parametrize(
+    "angle, expected",
+    [
+        (0, 0),
+        (45, 45),
+        # as computed or read with numpy and pandas
+        (45.0, 45),
+        (np.float64(30.6), 31),
+        (359.7, 0),
+        # as returned by atan2
+        (-45, 315),
+        (-0.2, 0),
+        (405, 45),
+        # a missing direction
+        (None, 0),
+        (np.nan, 0),
+    ],
+)
+def test_icon_angle(angle, expected):
+    icon = Icon(angle=angle)
+    # leaflet.awesome.rotate.css has classes for whole degrees up to 360
+    assert icon.options["extra_classes"] == f"fa-rotate-{expected}"
+
+
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_icon_invalid_marker_colors():
     pytest.warns(UserWarning, Icon, color="lila")

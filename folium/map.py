@@ -3,6 +3,7 @@ Classes for drawing maps.
 
 """
 
+import math
 import warnings
 from collections import OrderedDict, defaultdict
 from collections.abc import Callable, Sequence
@@ -27,6 +28,7 @@ from folium.utilities import (
     TypeJsonValueNoNone,
     escape_backticks,
     get_obj_in_upper_tree,
+    missing_to_nan,
     parse_options,
     remove_empty,
     validate_location,
@@ -413,8 +415,9 @@ class Icon(MacroElement):
         See Font-Awesome website to choose yours.
         Warning : depending on the icon you choose you may need to adapt
         the `prefix` as well.
-    angle : int, default 0
-        The icon will be rotated by this amount of degrees.
+    angle : int or float, default 0
+        The icon will be rotated by this amount of degrees, clockwise and
+        rounded to whole degrees. Negative values rotate counterclockwise.
     prefix : str, default 'glyphicon'
         The prefix states the source of the icon. 'fa' for font-awesome or
         'glyphicon' for bootstrap 3. Font Awesome brand icons (for example
@@ -490,7 +493,7 @@ class Icon(MacroElement):
         color: str = "blue",
         icon_color: str = "white",
         icon: str = "info-sign",
-        angle: int = 0,
+        angle: float = 0,
         prefix: str = "glyphicon",
         **kwargs: TypeJsonValue,
     ):
@@ -513,7 +516,11 @@ class Icon(MacroElement):
                 stacklevel=2,
             )
 
-        # 4. Pass the stripped color_name to the JavaScript options
+        # 4. The stylesheet only has classes for whole degrees up to 360
+        angle = float(missing_to_nan(angle))
+        angle = round(angle) % 360 if math.isfinite(angle) else 0
+
+        # 5. Pass the stripped color_name to the JavaScript options
         self.options = remove_empty(
             marker_color=self.color_name,
             icon_color=icon_color,
