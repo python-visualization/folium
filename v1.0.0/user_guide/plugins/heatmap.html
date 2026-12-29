@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Heatmap &#8212; Folium 1.0.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../../_static/styles/theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=b2045a2756e7bc63a112" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/nbsphinx-code-cells.css?v=2aa19091" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=924e9346" />
+  
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=b2045a2756e7bc63a112"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112">
+
+    <script src="../../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/plugins/heatmap';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://python-visualization.github.io/folium/dev/_static/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.0.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="HeatMapWithTime" href="heatmap_with_time.html" />
+    <link rel="prev" title="GroupedLayerControl" href="grouped_layer_control.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.0.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/folium_logo.png" class="logo__image only-light" alt=""/>
+    <img src="../../_static/folium_logo.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Folium</p>
+  
+</a></div>
+    
+      <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Documentation version: Choose version"
+  >
+    Choose version  <!-- this text may get changed later by JavaScript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by JavaScript on page load -->
+  </div>
+</div></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../index.html">
+    Home
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user_guide.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../advanced_guide.html">
+    Advanced guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference.html">
+    API reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/python-visualization/folium" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../index.html">
+    Home
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user_guide.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../advanced_guide.html">
+    Advanced guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference.html">
+    API reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/python-visualization/folium" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../map.html">Map</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ui_elements.html">UI elements</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../ui_elements/layer_control.html">LayerControl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ui_elements/control.html">Controls</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ui_elements/popups.html">Popups</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ui_elements/icons.html">Icons</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../raster_layers.html">Raster layers</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../raster_layers/tiles.html">Tiles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../raster_layers/image_overlay.html">ImageOverlay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../raster_layers/video_overlay.html">VideoOverlay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../raster_layers/wms_tile_layer.html">WmsTileLayer</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../vector_layers.html">Vector layers</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../vector_layers/circle_and_circle_marker.html">Circle and CircleMarker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vector_layers/polyline.html">PolyLine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vector_layers/rectangle.html">Rectangle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vector_layers/polygon.html">Polygon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vector_layers/colorline.html">ColorLine</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../geojson.html">GeoJSON and choropleth</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson.html">Using <code class="docutils literal notranslate"><span class="pre">GeoJson</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../geojson/choropleth.html">Using <code class="docutils literal notranslate"><span class="pre">Choropleth</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson_marker.html">GeoJSON point features with markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson_popup_and_tooltip.html">GeoJSON popup and tooltip</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../geojson/geojson_advanced_on_each_feature.html">Advanced GeoJSON Customization with on_each_feature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../geojson/geopandas_and_geo_interface.html">Using GeoPandas.GeoDataFrame in folium</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../geojson/smoothing.html">Smoothing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../features.html">Features</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../features/fit_overlays.html">FitOverlays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../features/click_related_classes.html">Click-related classes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../plugins.html">Plugins</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="antpath.html">Antpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="boat_marker.html">BoatMarker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beautify_icon.html">BeautifyIcon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="draw.html">Draw</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dual_map.html">DualMap plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="featuregroup_subgroup.html">FeatureGroupSubGroup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="float_image.html">FloatImage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fullscreen.html">Fullscreen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geocoder.html">Geocoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geoman.html">Geoman</a></li>
+<li class="toctree-l2"><a class="reference internal" href="grouped_layer_control.html">GroupedLayerControl</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Heatmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="heatmap_with_time.html">HeatMapWithTime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="locate_control.html">LocateControl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marker_cluster.html">MarkerCluster</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mini_map.html">MiniMap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="measure_control.html">MeasureControl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mouse_position.html">MousePosition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overlapping_marker_spiderfier.html">OverlappingMarkerSpiderfier</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pattern.html">Pattern plugins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="polygon_encoded.html">PolygonFromEncoded</a></li>
+<li class="toctree-l2"><a class="reference internal" href="polyline_encoded.html">PolyLineFromEncoded</a></li>
+<li class="toctree-l2"><a class="reference internal" href="polyline_decorator.html">PolyLineDecorator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="polyline_offset.html">PolylineOffset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="polyline_textpath.html">PolyLineTextPath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scroll_zoom_toggler.html">ScrollZoomToggler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="search.html">Search</a></li>
+<li class="toctree-l2"><a class="reference internal" href="semi_circle.html">SemiCircle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="side_by_side_layers.html">SideBySideLayers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tag_filter_button.html">TagFilterButton</a></li>
+<li class="toctree-l2"><a class="reference internal" href="terminator.html">Terminator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timeline.html">Timeline and TimelineSlider</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timeslider_choropleth.html">TimeSliderChoropleth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timestamped_geojson.html">TimestampedGeoJson</a></li>
+<li class="toctree-l2"><a class="reference internal" href="treelayercontrol.html">TreeLayerControl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vector_tiles.html">Vector tiles using VectorGridProtobuf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="webgl_earth.html">WebGL Earth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="WmsTimeDimension.html">TimestampedWmsTileLayers</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../user_guide.html" class="nav-link">User guide</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="../plugins.html" class="nav-link">Plugins</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Heatmap</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="Heatmap">
+<h1>Heatmap<a class="headerlink" href="#Heatmap" title="Link to this heading">#</a></h1>
+<p>This plugin allows you to create a heat map to visualize the density of some feature on the map. Pass the data as a list of <code class="docutils literal notranslate"><span class="pre">[latitude,</span> <span class="pre">longitude]</span></code> pairs in the first argument.</p>
+<p>As an example let us create a <code class="docutils literal notranslate"><span class="pre">HeatMap</span></code> of pizzerias in Rome using data from OpenStreetMap (2026).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">folium</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">folium.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeatMap</span>
+
+<span class="c1"># List of latitude, longitude coordinates of pizza restaurants in Rome (acquired from OpenStreetMap)</span>
+<span class="n">pizzeria_coords</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">41.8883</span><span class="p">,</span> <span class="mf">12.4738</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.897</span><span class="p">,</span> <span class="mf">12.5127</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8821</span><span class="p">,</span> <span class="mf">12.4762</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8741</span><span class="p">,</span> <span class="mf">12.5135</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8983</span><span class="p">,</span> <span class="mf">12.4704</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8742</span><span class="p">,</span> <span class="mf">12.5171</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9067</span><span class="p">,</span> <span class="mf">12.4467</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8995</span><span class="p">,</span> <span class="mf">12.4762</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8876</span><span class="p">,</span> <span class="mf">12.4717</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9091</span><span class="p">,</span> <span class="mf">12.4573</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9142</span><span class="p">,</span> <span class="mf">12.4501</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8762</span><span class="p">,</span> <span class="mf">12.517</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9103</span><span class="p">,</span> <span class="mf">12.448</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8792</span><span class="p">,</span> <span class="mf">12.4514</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9077</span><span class="p">,</span> <span class="mf">12.4466</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9202</span><span class="p">,</span> <span class="mf">12.4415</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9059</span><span class="p">,</span> <span class="mf">12.5052</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8989</span><span class="p">,</span> <span class="mf">12.4926</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8896</span><span class="p">,</span> <span class="mf">12.4955</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9126</span><span class="p">,</span> <span class="mf">12.4542</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8931</span><span class="p">,</span> <span class="mf">12.4882</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9008</span><span class="p">,</span> <span class="mf">12.5145</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8995</span><span class="p">,</span> <span class="mf">12.5168</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8908</span><span class="p">,</span> <span class="mf">12.4707</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9</span><span class="p">,</span> <span class="mf">12.5002</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9036</span><span class="p">,</span> <span class="mf">12.462</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8984</span><span class="p">,</span> <span class="mf">12.4754</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9117</span><span class="p">,</span> <span class="mf">12.4416</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8926</span><span class="p">,</span> <span class="mf">12.5057</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8974</span><span class="p">,</span> <span class="mf">12.5128</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.908</span><span class="p">,</span> <span class="mf">12.4584</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8762</span><span class="p">,</span> <span class="mf">12.5059</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8884</span><span class="p">,</span> <span class="mf">12.4705</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9065</span><span class="p">,</span> <span class="mf">12.5009</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8989</span><span class="p">,</span> <span class="mf">12.4988</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.896</span><span class="p">,</span> <span class="mf">12.4995</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9135</span><span class="p">,</span> <span class="mf">12.4415</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9091</span><span class="p">,</span> <span class="mf">12.4554</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8932</span><span class="p">,</span> <span class="mf">12.4752</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8957</span><span class="p">,</span> <span class="mf">12.5131</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8999</span><span class="p">,</span> <span class="mf">12.4798</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8948</span><span class="p">,</span> <span class="mf">12.4767</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9003</span><span class="p">,</span> <span class="mf">12.4695</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9001</span><span class="p">,</span> <span class="mf">12.4711</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9057</span><span class="p">,</span> <span class="mf">12.4457</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9169</span><span class="p">,</span> <span class="mf">12.4582</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8976</span><span class="p">,</span> <span class="mf">12.4708</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8887</span><span class="p">,</span> <span class="mf">12.4978</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9006</span><span class="p">,</span> <span class="mf">12.4836</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.91</span><span class="p">,</span> <span class="mf">12.5014</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9084</span><span class="p">,</span> <span class="mf">12.4571</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8756</span><span class="p">,</span> <span class="mf">12.4476</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9013</span><span class="p">,</span> <span class="mf">12.4846</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8737</span><span class="p">,</span> <span class="mf">12.4475</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8734</span><span class="p">,</span> <span class="mf">12.4478</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8738</span><span class="p">,</span> <span class="mf">12.4654</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.899</span><span class="p">,</span> <span class="mf">12.4959</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8818</span><span class="p">,</span> <span class="mf">12.4585</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8963</span><span class="p">,</span> <span class="mf">12.5133</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8974</span><span class="p">,</span> <span class="mf">12.4965</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8976</span><span class="p">,</span> <span class="mf">12.496</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.88</span><span class="p">,</span> <span class="mf">12.4757</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8868</span><span class="p">,</span> <span class="mf">12.4719</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9076</span><span class="p">,</span> <span class="mf">12.4978</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9047</span><span class="p">,</span> <span class="mf">12.458</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.889</span><span class="p">,</span> <span class="mf">12.4977</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9085</span><span class="p">,</span> <span class="mf">12.4612</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9062</span><span class="p">,</span> <span class="mf">12.4631</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9137</span><span class="p">,</span> <span class="mf">12.4413</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.898</span><span class="p">,</span> <span class="mf">12.4719</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8995</span><span class="p">,</span> <span class="mf">12.4542</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8914</span><span class="p">,</span> <span class="mf">12.4686</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9004</span><span class="p">,</span> <span class="mf">12.4665</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8961</span><span class="p">,</span> <span class="mf">12.4779</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8781</span><span class="p">,</span> <span class="mf">12.5073</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9172</span><span class="p">,</span> <span class="mf">12.501</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8859</span><span class="p">,</span> <span class="mf">12.4725</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8996</span><span class="p">,</span> <span class="mf">12.4988</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8998</span><span class="p">,</span> <span class="mf">12.5012</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9</span><span class="p">,</span> <span class="mf">12.5011</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8956</span><span class="p">,</span> <span class="mf">12.5001</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.907</span><span class="p">,</span> <span class="mf">12.4608</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8983</span><span class="p">,</span> <span class="mf">12.5144</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9126</span><span class="p">,</span> <span class="mf">12.4757</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.911</span><span class="p">,</span> <span class="mf">12.4665</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9152</span><span class="p">,</span> <span class="mf">12.4748</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8963</span><span class="p">,</span> <span class="mf">12.4941</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.883</span><span class="p">,</span> <span class="mf">12.5143</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9018</span><span class="p">,</span> <span class="mf">12.4855</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8962</span><span class="p">,</span> <span class="mf">12.4729</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9107</span><span class="p">,</span> <span class="mf">12.503</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8743</span><span class="p">,</span> <span class="mf">12.4498</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8814</span><span class="p">,</span> <span class="mf">12.5134</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9065</span><span class="p">,</span> <span class="mf">12.4804</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8919</span><span class="p">,</span> <span class="mf">12.5088</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8805</span><span class="p">,</span> <span class="mf">12.506</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9083</span><span class="p">,</span> <span class="mf">12.4678</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9122</span><span class="p">,</span> <span class="mf">12.4756</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9069</span><span class="p">,</span> <span class="mf">12.5006</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9101</span><span class="p">,</span> <span class="mf">12.502</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8957</span><span class="p">,</span> <span class="mf">12.4931</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9264</span><span class="p">,</span> <span class="mf">12.5156</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8784</span><span class="p">,</span> <span class="mf">12.4781</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9124</span><span class="p">,</span> <span class="mf">12.5013</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9101</span><span class="p">,</span> <span class="mf">12.4966</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8821</span><span class="p">,</span> <span class="mf">12.4766</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8919</span><span class="p">,</span> <span class="mf">12.4686</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8723</span><span class="p">,</span> <span class="mf">12.4786</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8719</span><span class="p">,</span> <span class="mf">12.4793</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8715</span><span class="p">,</span> <span class="mf">12.4797</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.877</span><span class="p">,</span> <span class="mf">12.468</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8803</span><span class="p">,</span> <span class="mf">12.4689</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.913</span><span class="p">,</span> <span class="mf">12.5071</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8989</span><span class="p">,</span> <span class="mf">12.5155</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9046</span><span class="p">,</span> <span class="mf">12.5049</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8975</span><span class="p">,</span> <span class="mf">12.4791</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9056</span><span class="p">,</span> <span class="mf">12.4537</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9048</span><span class="p">,</span> <span class="mf">12.4458</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9256</span><span class="p">,</span> <span class="mf">12.4872</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.91</span><span class="p">,</span> <span class="mf">12.5015</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9021</span><span class="p">,</span> <span class="mf">12.4623</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8839</span><span class="p">,</span> <span class="mf">12.5089</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9087</span><span class="p">,</span> <span class="mf">12.4882</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.913</span><span class="p">,</span> <span class="mf">12.4975</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9038</span><span class="p">,</span> <span class="mf">12.494</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9172</span><span class="p">,</span> <span class="mf">12.4983</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8982</span><span class="p">,</span> <span class="mf">12.5172</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8947</span><span class="p">,</span> <span class="mf">12.4917</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8818</span><span class="p">,</span> <span class="mf">12.4767</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9074</span><span class="p">,</span> <span class="mf">12.4541</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9085</span><span class="p">,</span> <span class="mf">12.4987</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8721</span><span class="p">,</span> <span class="mf">12.4709</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8799</span><span class="p">,</span> <span class="mf">12.4768</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.892</span><span class="p">,</span> <span class="mf">12.4685</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9051</span><span class="p">,</span> <span class="mf">12.4775</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8738</span><span class="p">,</span> <span class="mf">12.4807</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9005</span><span class="p">,</span> <span class="mf">12.4756</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.896</span><span class="p">,</span> <span class="mf">12.4722</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8946</span><span class="p">,</span> <span class="mf">12.5019</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8974</span><span class="p">,</span> <span class="mf">12.4682</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8821</span><span class="p">,</span> <span class="mf">12.5089</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8804</span><span class="p">,</span> <span class="mf">12.4777</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8958</span><span class="p">,</span> <span class="mf">12.514</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8857</span><span class="p">,</span> <span class="mf">12.51</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.893</span><span class="p">,</span> <span class="mf">12.4776</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8921</span><span class="p">,</span> <span class="mf">12.502</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.892</span><span class="p">,</span> <span class="mf">12.5018</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.875</span><span class="p">,</span> <span class="mf">12.4579</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9262</span><span class="p">,</span> <span class="mf">12.4638</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8827</span><span class="p">,</span> <span class="mf">12.4566</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8764</span><span class="p">,</span> <span class="mf">12.4672</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8808</span><span class="p">,</span> <span class="mf">12.5028</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9109</span><span class="p">,</span> <span class="mf">12.5012</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8794</span><span class="p">,</span> <span class="mf">12.4784</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.88</span><span class="p">,</span> <span class="mf">12.4618</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8721</span><span class="p">,</span> <span class="mf">12.4799</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8827</span><span class="p">,</span> <span class="mf">12.4865</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9023</span><span class="p">,</span> <span class="mf">12.4941</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9023</span><span class="p">,</span> <span class="mf">12.4939</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9017</span><span class="p">,</span> <span class="mf">12.5035</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9053</span><span class="p">,</span> <span class="mf">12.4998</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9038</span><span class="p">,</span> <span class="mf">12.5033</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9039</span><span class="p">,</span> <span class="mf">12.5005</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9046</span><span class="p">,</span> <span class="mf">12.5007</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8898</span><span class="p">,</span> <span class="mf">12.495</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8954</span><span class="p">,</span> <span class="mf">12.4727</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9085</span><span class="p">,</span> <span class="mf">12.4893</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9098</span><span class="p">,</span> <span class="mf">12.4911</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9097</span><span class="p">,</span> <span class="mf">12.4968</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.906</span><span class="p">,</span> <span class="mf">12.4958</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8728</span><span class="p">,</span> <span class="mf">12.4845</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.893</span><span class="p">,</span> <span class="mf">12.5012</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8724</span><span class="p">,</span> <span class="mf">12.5123</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9007</span><span class="p">,</span> <span class="mf">12.5022</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8994</span><span class="p">,</span> <span class="mf">12.4919</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8986</span><span class="p">,</span> <span class="mf">12.501</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8952</span><span class="p">,</span> <span class="mf">12.4905</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9086</span><span class="p">,</span> <span class="mf">12.4625</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9119</span><span class="p">,</span> <span class="mf">12.4564</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9128</span><span class="p">,</span> <span class="mf">12.4756</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9105</span><span class="p">,</span> <span class="mf">12.5003</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.911</span><span class="p">,</span> <span class="mf">12.5011</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8999</span><span class="p">,</span> <span class="mf">12.453</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9066</span><span class="p">,</span> <span class="mf">12.5168</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9067</span><span class="p">,</span> <span class="mf">12.5163</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9079</span><span class="p">,</span> <span class="mf">12.5167</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8771</span><span class="p">,</span> <span class="mf">12.5162</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9117</span><span class="p">,</span> <span class="mf">12.4989</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8997</span><span class="p">,</span> <span class="mf">12.484</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9037</span><span class="p">,</span> <span class="mf">12.4878</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8791</span><span class="p">,</span> <span class="mf">12.5035</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9038</span><span class="p">,</span> <span class="mf">12.4814</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8939</span><span class="p">,</span> <span class="mf">12.4882</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.909</span><span class="p">,</span> <span class="mf">12.4498</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.908</span><span class="p">,</span> <span class="mf">12.4541</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8807</span><span class="p">,</span> <span class="mf">12.5134</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9014</span><span class="p">,</span> <span class="mf">12.5017</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8944</span><span class="p">,</span> <span class="mf">12.4737</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8776</span><span class="p">,</span> <span class="mf">12.4736</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8828</span><span class="p">,</span> <span class="mf">12.5147</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8778</span><span class="p">,</span> <span class="mf">12.4739</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8739</span><span class="p">,</span> <span class="mf">12.4801</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9111</span><span class="p">,</span> <span class="mf">12.5166</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8779</span><span class="p">,</span> <span class="mf">12.5053</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.871</span><span class="p">,</span> <span class="mf">12.5157</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8777</span><span class="p">,</span> <span class="mf">12.5085</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8764</span><span class="p">,</span> <span class="mf">12.5093</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8981</span><span class="p">,</span> <span class="mf">12.5153</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9099</span><span class="p">,</span> <span class="mf">12.4522</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8976</span><span class="p">,</span> <span class="mf">12.4568</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8886</span><span class="p">,</span> <span class="mf">12.471</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9018</span><span class="p">,</span> <span class="mf">12.4751</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9031</span><span class="p">,</span> <span class="mf">12.4832</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8741</span><span class="p">,</span> <span class="mf">12.4478</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8846</span><span class="p">,</span> <span class="mf">12.4607</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.9214</span><span class="p">,</span> <span class="mf">12.5035</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8987</span><span class="p">,</span> <span class="mf">12.4773</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.8988</span><span class="p">,</span> <span class="mf">12.4773</span><span class="p">],</span> <span class="p">[</span><span class="mf">41.914</span><span class="p">,</span> <span class="mf">12.4748</span><span class="p">]]</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="o">.</span><span class="n">Map</span><span class="p">([</span><span class="mf">41.9</span><span class="p">,</span> <span class="mf">12.5</span><span class="p">],</span> <span class="n">zoom_start</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+
+<span class="n">HeatMap</span><span class="p">(</span><span class="n">pizzeria_coords</span><span class="p">)</span><span class="o">.</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+<span class="n">m</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -> Trust Notebook</span><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+
+    &lt;meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/&gt;
+
+            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+            &lt;style&gt;
+                #map_21b038e88ef3af3057f047e0efe6c95a {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            &lt;/style&gt;
+
+            &lt;style&gt;html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            &lt;/style&gt;
+
+            &lt;style&gt;/*
+ * Glyphicons Halflings -- the icon font used by folium&#x27;s default Awesome Markers
+ * (Icon(prefix=&quot;glyphicon&quot;)). Extracted from Bootstrap 3&#x27;s glyphicon rules only.
+ *
+ * folium previously loaded netdna&#x27;s bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:&#x27;Glyphicons Halflings&#x27;;src:url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot&#x27;);src:url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix&#x27;) format(&#x27;embedded-opentype&#x27;),url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff&#x27;) format(&#x27;woff&#x27;),url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf&#x27;) format(&#x27;truetype&#x27;),url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular&#x27;) format(&#x27;svg&#x27;);}.glyphicon{position:relative;top:1px;display:inline-block;font-family:&#x27;Glyphicons Halflings&#x27;;font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:&quot;\2a&quot;;}
+.glyphicon-plus:before{content:&quot;\2b&quot;;}
+.glyphicon-euro:before{content:&quot;\20ac&quot;;}
+.glyphicon-minus:before{content:&quot;\2212&quot;;}
+.glyphicon-cloud:before{content:&quot;\2601&quot;;}
+.glyphicon-envelope:before{content:&quot;\2709&quot;;}
+.glyphicon-pencil:before{content:&quot;\270f&quot;;}
+.glyphicon-glass:before{content:&quot;\e001&quot;;}
+.glyphicon-music:before{content:&quot;\e002&quot;;}
+.glyphicon-search:before{content:&quot;\e003&quot;;}
+.glyphicon-heart:before{content:&quot;\e005&quot;;}
+.glyphicon-star:before{content:&quot;\e006&quot;;}
+.glyphicon-star-empty:before{content:&quot;\e007&quot;;}
+.glyphicon-user:before{content:&quot;\e008&quot;;}
+.glyphicon-film:before{content:&quot;\e009&quot;;}
+.glyphicon-th-large:before{content:&quot;\e010&quot;;}
+.glyphicon-th:before{content:&quot;\e011&quot;;}
+.glyphicon-th-list:before{content:&quot;\e012&quot;;}
+.glyphicon-ok:before{content:&quot;\e013&quot;;}
+.glyphicon-remove:before{content:&quot;\e014&quot;;}
+.glyphicon-zoom-in:before{content:&quot;\e015&quot;;}
+.glyphicon-zoom-out:before{content:&quot;\e016&quot;;}
+.glyphicon-off:before{content:&quot;\e017&quot;;}
+.glyphicon-signal:before{content:&quot;\e018&quot;;}
+.glyphicon-cog:before{content:&quot;\e019&quot;;}
+.glyphicon-trash:before{content:&quot;\e020&quot;;}
+.glyphicon-home:before{content:&quot;\e021&quot;;}
+.glyphicon-file:before{content:&quot;\e022&quot;;}
+.glyphicon-time:before{content:&quot;\e023&quot;;}
+.glyphicon-road:before{content:&quot;\e024&quot;;}
+.glyphicon-download-alt:before{content:&quot;\e025&quot;;}
+.glyphicon-download:before{content:&quot;\e026&quot;;}
+.glyphicon-upload:before{content:&quot;\e027&quot;;}
+.glyphicon-inbox:before{content:&quot;\e028&quot;;}
+.glyphicon-play-circle:before{content:&quot;\e029&quot;;}
+.glyphicon-repeat:before{content:&quot;\e030&quot;;}
+.glyphicon-refresh:before{content:&quot;\e031&quot;;}
+.glyphicon-list-alt:before{content:&quot;\e032&quot;;}
+.glyphicon-flag:before{content:&quot;\e034&quot;;}
+.glyphicon-headphones:before{content:&quot;\e035&quot;;}
+.glyphicon-volume-off:before{content:&quot;\e036&quot;;}
+.glyphicon-volume-down:before{content:&quot;\e037&quot;;}
+.glyphicon-volume-up:before{content:&quot;\e038&quot;;}
+.glyphicon-qrcode:before{content:&quot;\e039&quot;;}
+.glyphicon-barcode:before{content:&quot;\e040&quot;;}
+.glyphicon-tag:before{content:&quot;\e041&quot;;}
+.glyphicon-tags:before{content:&quot;\e042&quot;;}
+.glyphicon-book:before{content:&quot;\e043&quot;;}
+.glyphicon-print:before{content:&quot;\e045&quot;;}
+.glyphicon-font:before{content:&quot;\e047&quot;;}
+.glyphicon-bold:before{content:&quot;\e048&quot;;}
+.glyphicon-italic:before{content:&quot;\e049&quot;;}
+.glyphicon-text-height:before{content:&quot;\e050&quot;;}
+.glyphicon-text-width:before{content:&quot;\e051&quot;;}
+.glyphicon-align-left:before{content:&quot;\e052&quot;;}
+.glyphicon-align-center:before{content:&quot;\e053&quot;;}
+.glyphicon-align-right:before{content:&quot;\e054&quot;;}
+.glyphicon-align-justify:before{content:&quot;\e055&quot;;}
+.glyphicon-list:before{content:&quot;\e056&quot;;}
+.glyphicon-indent-left:before{content:&quot;\e057&quot;;}
+.glyphicon-indent-right:before{content:&quot;\e058&quot;;}
+.glyphicon-facetime-video:before{content:&quot;\e059&quot;;}
+.glyphicon-picture:before{content:&quot;\e060&quot;;}
+.glyphicon-map-marker:before{content:&quot;\e062&quot;;}
+.glyphicon-adjust:before{content:&quot;\e063&quot;;}
+.glyphicon-tint:before{content:&quot;\e064&quot;;}
+.glyphicon-edit:before{content:&quot;\e065&quot;;}
+.glyphicon-share:before{content:&quot;\e066&quot;;}
+.glyphicon-check:before{content:&quot;\e067&quot;;}
+.glyphicon-move:before{content:&quot;\e068&quot;;}
+.glyphicon-step-backward:before{content:&quot;\e069&quot;;}
+.glyphicon-fast-backward:before{content:&quot;\e070&quot;;}
+.glyphicon-backward:before{content:&quot;\e071&quot;;}
+.glyphicon-play:before{content:&quot;\e072&quot;;}
+.glyphicon-pause:before{content:&quot;\e073&quot;;}
+.glyphicon-stop:before{content:&quot;\e074&quot;;}
+.glyphicon-forward:before{content:&quot;\e075&quot;;}
+.glyphicon-fast-forward:before{content:&quot;\e076&quot;;}
+.glyphicon-step-forward:before{content:&quot;\e077&quot;;}
+.glyphicon-eject:before{content:&quot;\e078&quot;;}
+.glyphicon-chevron-left:before{content:&quot;\e079&quot;;}
+.glyphicon-chevron-right:before{content:&quot;\e080&quot;;}
+.glyphicon-plus-sign:before{content:&quot;\e081&quot;;}
+.glyphicon-minus-sign:before{content:&quot;\e082&quot;;}
+.glyphicon-remove-sign:before{content:&quot;\e083&quot;;}
+.glyphicon-ok-sign:before{content:&quot;\e084&quot;;}
+.glyphicon-question-sign:before{content:&quot;\e085&quot;;}
+.glyphicon-info-sign:before{content:&quot;\e086&quot;;}
+.glyphicon-screenshot:before{content:&quot;\e087&quot;;}
+.glyphicon-remove-circle:before{content:&quot;\e088&quot;;}
+.glyphicon-ok-circle:before{content:&quot;\e089&quot;;}
+.glyphicon-ban-circle:before{content:&quot;\e090&quot;;}
+.glyphicon-arrow-left:before{content:&quot;\e091&quot;;}
+.glyphicon-arrow-right:before{content:&quot;\e092&quot;;}
+.glyphicon-arrow-up:before{content:&quot;\e093&quot;;}
+.glyphicon-arrow-down:before{content:&quot;\e094&quot;;}
+.glyphicon-share-alt:before{content:&quot;\e095&quot;;}
+.glyphicon-resize-full:before{content:&quot;\e096&quot;;}
+.glyphicon-resize-small:before{content:&quot;\e097&quot;;}
+.glyphicon-exclamation-sign:before{content:&quot;\e101&quot;;}
+.glyphicon-gift:before{content:&quot;\e102&quot;;}
+.glyphicon-leaf:before{content:&quot;\e103&quot;;}
+.glyphicon-eye-open:before{content:&quot;\e105&quot;;}
+.glyphicon-eye-close:before{content:&quot;\e106&quot;;}
+.glyphicon-warning-sign:before{content:&quot;\e107&quot;;}
+.glyphicon-plane:before{content:&quot;\e108&quot;;}
+.glyphicon-random:before{content:&quot;\e110&quot;;}
+.glyphicon-comment:before{content:&quot;\e111&quot;;}
+.glyphicon-magnet:before{content:&quot;\e112&quot;;}
+.glyphicon-chevron-up:before{content:&quot;\e113&quot;;}
+.glyphicon-chevron-down:before{content:&quot;\e114&quot;;}
+.glyphicon-retweet:before{content:&quot;\e115&quot;;}
+.glyphicon-shopping-cart:before{content:&quot;\e116&quot;;}
+.glyphicon-folder-close:before{content:&quot;\e117&quot;;}
+.glyphicon-folder-open:before{content:&quot;\e118&quot;;}
+.glyphicon-resize-vertical:before{content:&quot;\e119&quot;;}
+.glyphicon-resize-horizontal:before{content:&quot;\e120&quot;;}
+.glyphicon-hdd:before{content:&quot;\e121&quot;;}
+.glyphicon-bullhorn:before{content:&quot;\e122&quot;;}
+.glyphicon-certificate:before{content:&quot;\e124&quot;;}
+.glyphicon-thumbs-up:before{content:&quot;\e125&quot;;}
+.glyphicon-thumbs-down:before{content:&quot;\e126&quot;;}
+.glyphicon-hand-right:before{content:&quot;\e127&quot;;}
+.glyphicon-hand-left:before{content:&quot;\e128&quot;;}
+.glyphicon-hand-up:before{content:&quot;\e129&quot;;}
+.glyphicon-hand-down:before{content:&quot;\e130&quot;;}
+.glyphicon-circle-arrow-right:before{content:&quot;\e131&quot;;}
+.glyphicon-circle-arrow-left:before{content:&quot;\e132&quot;;}
+.glyphicon-circle-arrow-up:before{content:&quot;\e133&quot;;}
+.glyphicon-circle-arrow-down:before{content:&quot;\e134&quot;;}
+.glyphicon-globe:before{content:&quot;\e135&quot;;}
+.glyphicon-tasks:before{content:&quot;\e137&quot;;}
+.glyphicon-filter:before{content:&quot;\e138&quot;;}
+.glyphicon-fullscreen:before{content:&quot;\e140&quot;;}
+.glyphicon-dashboard:before{content:&quot;\e141&quot;;}
+.glyphicon-heart-empty:before{content:&quot;\e143&quot;;}
+.glyphicon-link:before{content:&quot;\e144&quot;;}
+.glyphicon-phone:before{content:&quot;\e145&quot;;}
+.glyphicon-usd:before{content:&quot;\e148&quot;;}
+.glyphicon-gbp:before{content:&quot;\e149&quot;;}
+.glyphicon-sort:before{content:&quot;\e150&quot;;}
+.glyphicon-sort-by-alphabet:before{content:&quot;\e151&quot;;}
+.glyphicon-sort-by-alphabet-alt:before{content:&quot;\e152&quot;;}
+.glyphicon-sort-by-order:before{content:&quot;\e153&quot;;}
+.glyphicon-sort-by-order-alt:before{content:&quot;\e154&quot;;}
+.glyphicon-sort-by-attributes:before{content:&quot;\e155&quot;;}
+.glyphicon-sort-by-attributes-alt:before{content:&quot;\e156&quot;;}
+.glyphicon-unchecked:before{content:&quot;\e157&quot;;}
+.glyphicon-expand:before{content:&quot;\e158&quot;;}
+.glyphicon-collapse-down:before{content:&quot;\e159&quot;;}
+.glyphicon-collapse-up:before{content:&quot;\e160&quot;;}
+.glyphicon-log-in:before{content:&quot;\e161&quot;;}
+.glyphicon-flash:before{content:&quot;\e162&quot;;}
+.glyphicon-log-out:before{content:&quot;\e163&quot;;}
+.glyphicon-new-window:before{content:&quot;\e164&quot;;}
+.glyphicon-record:before{content:&quot;\e165&quot;;}
+.glyphicon-save:before{content:&quot;\e166&quot;;}
+.glyphicon-open:before{content:&quot;\e167&quot;;}
+.glyphicon-saved:before{content:&quot;\e168&quot;;}
+.glyphicon-import:before{content:&quot;\e169&quot;;}
+.glyphicon-export:before{content:&quot;\e170&quot;;}
+.glyphicon-send:before{content:&quot;\e171&quot;;}
+.glyphicon-floppy-disk:before{content:&quot;\e172&quot;;}
+.glyphicon-floppy-saved:before{content:&quot;\e173&quot;;}
+.glyphicon-floppy-remove:before{content:&quot;\e174&quot;;}
+.glyphicon-floppy-save:before{content:&quot;\e175&quot;;}
+.glyphicon-floppy-open:before{content:&quot;\e176&quot;;}
+.glyphicon-credit-card:before{content:&quot;\e177&quot;;}
+.glyphicon-transfer:before{content:&quot;\e178&quot;;}
+.glyphicon-cutlery:before{content:&quot;\e179&quot;;}
+.glyphicon-header:before{content:&quot;\e180&quot;;}
+.glyphicon-compressed:before{content:&quot;\e181&quot;;}
+.glyphicon-earphone:before{content:&quot;\e182&quot;;}
+.glyphicon-phone-alt:before{content:&quot;\e183&quot;;}
+.glyphicon-tower:before{content:&quot;\e184&quot;;}
+.glyphicon-stats:before{content:&quot;\e185&quot;;}
+.glyphicon-sd-video:before{content:&quot;\e186&quot;;}
+.glyphicon-hd-video:before{content:&quot;\e187&quot;;}
+.glyphicon-subtitles:before{content:&quot;\e188&quot;;}
+.glyphicon-sound-stereo:before{content:&quot;\e189&quot;;}
+.glyphicon-sound-dolby:before{content:&quot;\e190&quot;;}
+.glyphicon-sound-5-1:before{content:&quot;\e191&quot;;}
+.glyphicon-sound-6-1:before{content:&quot;\e192&quot;;}
+.glyphicon-sound-7-1:before{content:&quot;\e193&quot;;}
+.glyphicon-copyright-mark:before{content:&quot;\e194&quot;;}
+.glyphicon-registration-mark:before{content:&quot;\e195&quot;;}
+.glyphicon-cloud-download:before{content:&quot;\e197&quot;;}
+.glyphicon-cloud-upload:before{content:&quot;\e198&quot;;}
+.glyphicon-tree-conifer:before{content:&quot;\e199&quot;;}
+.glyphicon-tree-deciduous:before{content:&quot;\e200&quot;;}
+.glyphicon-briefcase:before{content:&quot;\1f4bc&quot;;}
+.glyphicon-calendar:before{content:&quot;\1f4c5&quot;;}
+.glyphicon-pushpin:before{content:&quot;\1f4cc&quot;;}
+.glyphicon-paperclip:before{content:&quot;\1f4ce&quot;;}
+.glyphicon-camera:before{content:&quot;\1f4f7&quot;;}
+.glyphicon-lock:before{content:&quot;\1f512&quot;;}
+.glyphicon-bell:before{content:&quot;\1f514&quot;;}
+.glyphicon-bookmark:before{content:&quot;\1f516&quot;;}
+.glyphicon-fire:before{content:&quot;\1f525&quot;;}
+.glyphicon-wrench:before{content:&quot;\1f527&quot;;}
+&lt;/style&gt;
+
+            &lt;script&gt;
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            &lt;/script&gt;
+
+
+    &lt;script src=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium@main/folium/templates/leaflet_heat.min.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_21b038e88ef3af3057f047e0efe6c95a&quot; &gt;&lt;/div&gt;
+
+&lt;/body&gt;
+&lt;script&gt;
+
+
+            var map_21b038e88ef3af3057f047e0efe6c95a = L.map(
+                &quot;map_21b038e88ef3af3057f047e0efe6c95a&quot;,
+                {
+                    center: [41.9, 12.5],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  &quot;zoom&quot;: 12,
+  &quot;zoomControl&quot;: true,
+  &quot;preferCanvas&quot;: false,
+}
+
+                }
+            );
+
+
+
+
+
+            var tile_layer_a4f0618f466cff347d80c0bca432eab1 = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {
+  &quot;minZoom&quot;: 0,
+  &quot;maxZoom&quot;: 19,
+  &quot;maxNativeZoom&quot;: 19,
+  &quot;noWrap&quot;: false,
+  &quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;,
+  &quot;subdomains&quot;: &quot;abc&quot;,
+  &quot;detectRetina&quot;: false,
+  &quot;tms&quot;: false,
+  &quot;opacity&quot;: 1,
+}
+
+            );
+
+
+            tile_layer_a4f0618f466cff347d80c0bca432eab1.addTo(map_21b038e88ef3af3057f047e0efe6c95a);
+
+
+            var heat_map_444a7938cc14d8e4d8ea6be9e10b884b = L.heatLayer(
+                [[41.8883, 12.4738], [41.897, 12.5127], [41.8821, 12.4762], [41.8741, 12.5135], [41.8983, 12.4704], [41.8742, 12.5171], [41.9067, 12.4467], [41.8995, 12.4762], [41.8876, 12.4717], [41.9091, 12.4573], [41.9142, 12.4501], [41.8762, 12.517], [41.9103, 12.448], [41.8792, 12.4514], [41.9077, 12.4466], [41.9202, 12.4415], [41.9059, 12.5052], [41.8989, 12.4926], [41.8896, 12.4955], [41.9126, 12.4542], [41.8931, 12.4882], [41.9008, 12.5145], [41.8995, 12.5168], [41.8908, 12.4707], [41.9, 12.5002], [41.9036, 12.462], [41.8984, 12.4754], [41.9117, 12.4416], [41.8926, 12.5057], [41.8974, 12.5128], [41.908, 12.4584], [41.8762, 12.5059], [41.8884, 12.4705], [41.9065, 12.5009], [41.8989, 12.4988], [41.896, 12.4995], [41.9135, 12.4415], [41.9091, 12.4554], [41.8932, 12.4752], [41.8957, 12.5131], [41.8999, 12.4798], [41.8948, 12.4767], [41.9003, 12.4695], [41.9001, 12.4711], [41.9057, 12.4457], [41.9169, 12.4582], [41.8976, 12.4708], [41.8887, 12.4978], [41.9006, 12.4836], [41.91, 12.5014], [41.9084, 12.4571], [41.8756, 12.4476], [41.9013, 12.4846], [41.8737, 12.4475], [41.8734, 12.4478], [41.8738, 12.4654], [41.899, 12.4959], [41.8818, 12.4585], [41.8963, 12.5133], [41.8974, 12.4965], [41.8976, 12.496], [41.88, 12.4757], [41.8868, 12.4719], [41.9076, 12.4978], [41.9047, 12.458], [41.889, 12.4977], [41.9085, 12.4612], [41.9062, 12.4631], [41.9137, 12.4413], [41.898, 12.4719], [41.8995, 12.4542], [41.8914, 12.4686], [41.9004, 12.4665], [41.8961, 12.4779], [41.8781, 12.5073], [41.9172, 12.501], [41.8859, 12.4725], [41.8996, 12.4988], [41.8998, 12.5012], [41.9, 12.5011], [41.8956, 12.5001], [41.907, 12.4608], [41.8983, 12.5144], [41.9126, 12.4757], [41.911, 12.4665], [41.9152, 12.4748], [41.8963, 12.4941], [41.883, 12.5143], [41.9018, 12.4855], [41.8962, 12.4729], [41.9107, 12.503], [41.8743, 12.4498], [41.8814, 12.5134], [41.9065, 12.4804], [41.8919, 12.5088], [41.8805, 12.506], [41.9083, 12.4678], [41.9122, 12.4756], [41.9069, 12.5006], [41.9101, 12.502], [41.8957, 12.4931], [41.9264, 12.5156], [41.8784, 12.4781], [41.9124, 12.5013], [41.9101, 12.4966], [41.8821, 12.4766], [41.8919, 12.4686], [41.8723, 12.4786], [41.8719, 12.4793], [41.8715, 12.4797], [41.877, 12.468], [41.8803, 12.4689], [41.913, 12.5071], [41.8989, 12.5155], [41.9046, 12.5049], [41.8975, 12.4791], [41.9056, 12.4537], [41.9048, 12.4458], [41.9256, 12.4872], [41.91, 12.5015], [41.9021, 12.4623], [41.8839, 12.5089], [41.9087, 12.4882], [41.913, 12.4975], [41.9038, 12.494], [41.9172, 12.4983], [41.8982, 12.5172], [41.8947, 12.4917], [41.8818, 12.4767], [41.9074, 12.4541], [41.9085, 12.4987], [41.8721, 12.4709], [41.8799, 12.4768], [41.892, 12.4685], [41.9051, 12.4775], [41.8738, 12.4807], [41.9005, 12.4756], [41.896, 12.4722], [41.8946, 12.5019], [41.8974, 12.4682], [41.8821, 12.5089], [41.8804, 12.4777], [41.8958, 12.514], [41.8857, 12.51], [41.893, 12.4776], [41.8921, 12.502], [41.892, 12.5018], [41.875, 12.4579], [41.9262, 12.4638], [41.8827, 12.4566], [41.8764, 12.4672], [41.8808, 12.5028], [41.9109, 12.5012], [41.8794, 12.4784], [41.88, 12.4618], [41.8721, 12.4799], [41.8827, 12.4865], [41.9023, 12.4941], [41.9023, 12.4939], [41.9017, 12.5035], [41.9053, 12.4998], [41.9038, 12.5033], [41.9039, 12.5005], [41.9046, 12.5007], [41.8898, 12.495], [41.8954, 12.4727], [41.9085, 12.4893], [41.9098, 12.4911], [41.9097, 12.4968], [41.906, 12.4958], [41.8728, 12.4845], [41.893, 12.5012], [41.8724, 12.5123], [41.9007, 12.5022], [41.8994, 12.4919], [41.8986, 12.501], [41.8952, 12.4905], [41.9086, 12.4625], [41.9119, 12.4564], [41.9128, 12.4756], [41.9105, 12.5003], [41.911, 12.5011], [41.8999, 12.453], [41.9066, 12.5168], [41.9067, 12.5163], [41.9079, 12.5167], [41.8771, 12.5162], [41.9117, 12.4989], [41.8997, 12.484], [41.9037, 12.4878], [41.8791, 12.5035], [41.9038, 12.4814], [41.8939, 12.4882], [41.909, 12.4498], [41.908, 12.4541], [41.8807, 12.5134], [41.9014, 12.5017], [41.8944, 12.4737], [41.8776, 12.4736], [41.8828, 12.5147], [41.8778, 12.4739], [41.8739, 12.4801], [41.9111, 12.5166], [41.8779, 12.5053], [41.871, 12.5157], [41.8777, 12.5085], [41.8764, 12.5093], [41.8981, 12.5153], [41.9099, 12.4522], [41.8976, 12.4568], [41.8886, 12.471], [41.9018, 12.4751], [41.9031, 12.4832], [41.8741, 12.4478], [41.8846, 12.4607], [41.9214, 12.5035], [41.8987, 12.4773], [41.8988, 12.4773], [41.914, 12.4748]],
+                {
+  &quot;minOpacity&quot;: 0.5,
+  &quot;maxZoom&quot;: 18,
+  &quot;radius&quot;: 25,
+  &quot;blur&quot;: 15,
+}
+            );
+
+
+            heat_map_444a7938cc14d8e4d8ea6be9e10b884b.addTo(map_21b038e88ef3af3057f047e0efe6c95a);
+
+&lt;/script&gt;
+&lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
+</div>
+<p>One can also set a weight for each coordinate by passing the data as a list of <code class="docutils literal notranslate"><span class="pre">[latitude,</span> <span class="pre">longitude,</span> <span class="pre">weight]</span></code> triples. Below is an example for this case using random data. See the API reference for more options.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># Generate some random data</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">48</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="o">.</span><span class="n">Map</span><span class="p">([</span><span class="mf">48.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="n">zoom_start</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+
+<span class="n">HeatMap</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+
+<span class="n">m</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -> Trust Notebook</span><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+
+    &lt;meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/&gt;
+
+            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+            &lt;style&gt;
+                #map_b40f78c43b424aca2b13e84f3037d241 {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            &lt;/style&gt;
+
+            &lt;style&gt;html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            &lt;/style&gt;
+
+            &lt;style&gt;/*
+ * Glyphicons Halflings -- the icon font used by folium&#x27;s default Awesome Markers
+ * (Icon(prefix=&quot;glyphicon&quot;)). Extracted from Bootstrap 3&#x27;s glyphicon rules only.
+ *
+ * folium previously loaded netdna&#x27;s bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:&#x27;Glyphicons Halflings&#x27;;src:url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot&#x27;);src:url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix&#x27;) format(&#x27;embedded-opentype&#x27;),url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff&#x27;) format(&#x27;woff&#x27;),url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf&#x27;) format(&#x27;truetype&#x27;),url(&#x27;https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular&#x27;) format(&#x27;svg&#x27;);}.glyphicon{position:relative;top:1px;display:inline-block;font-family:&#x27;Glyphicons Halflings&#x27;;font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:&quot;\2a&quot;;}
+.glyphicon-plus:before{content:&quot;\2b&quot;;}
+.glyphicon-euro:before{content:&quot;\20ac&quot;;}
+.glyphicon-minus:before{content:&quot;\2212&quot;;}
+.glyphicon-cloud:before{content:&quot;\2601&quot;;}
+.glyphicon-envelope:before{content:&quot;\2709&quot;;}
+.glyphicon-pencil:before{content:&quot;\270f&quot;;}
+.glyphicon-glass:before{content:&quot;\e001&quot;;}
+.glyphicon-music:before{content:&quot;\e002&quot;;}
+.glyphicon-search:before{content:&quot;\e003&quot;;}
+.glyphicon-heart:before{content:&quot;\e005&quot;;}
+.glyphicon-star:before{content:&quot;\e006&quot;;}
+.glyphicon-star-empty:before{content:&quot;\e007&quot;;}
+.glyphicon-user:before{content:&quot;\e008&quot;;}
+.glyphicon-film:before{content:&quot;\e009&quot;;}
+.glyphicon-th-large:before{content:&quot;\e010&quot;;}
+.glyphicon-th:before{content:&quot;\e011&quot;;}
+.glyphicon-th-list:before{content:&quot;\e012&quot;;}
+.glyphicon-ok:before{content:&quot;\e013&quot;;}
+.glyphicon-remove:before{content:&quot;\e014&quot;;}
+.glyphicon-zoom-in:before{content:&quot;\e015&quot;;}
+.glyphicon-zoom-out:before{content:&quot;\e016&quot;;}
+.glyphicon-off:before{content:&quot;\e017&quot;;}
+.glyphicon-signal:before{content:&quot;\e018&quot;;}
+.glyphicon-cog:before{content:&quot;\e019&quot;;}
+.glyphicon-trash:before{content:&quot;\e020&quot;;}
+.glyphicon-home:before{content:&quot;\e021&quot;;}
+.glyphicon-file:before{content:&quot;\e022&quot;;}
+.glyphicon-time:before{content:&quot;\e023&quot;;}
+.glyphicon-road:before{content:&quot;\e024&quot;;}
+.glyphicon-download-alt:before{content:&quot;\e025&quot;;}
+.glyphicon-download:before{content:&quot;\e026&quot;;}
+.glyphicon-upload:before{content:&quot;\e027&quot;;}
+.glyphicon-inbox:before{content:&quot;\e028&quot;;}
+.glyphicon-play-circle:before{content:&quot;\e029&quot;;}
+.glyphicon-repeat:before{content:&quot;\e030&quot;;}
+.glyphicon-refresh:before{content:&quot;\e031&quot;;}
+.glyphicon-list-alt:before{content:&quot;\e032&quot;;}
+.glyphicon-flag:before{content:&quot;\e034&quot;;}
+.glyphicon-headphones:before{content:&quot;\e035&quot;;}
+.glyphicon-volume-off:before{content:&quot;\e036&quot;;}
+.glyphicon-volume-down:before{content:&quot;\e037&quot;;}
+.glyphicon-volume-up:before{content:&quot;\e038&quot;;}
+.glyphicon-qrcode:before{content:&quot;\e039&quot;;}
+.glyphicon-barcode:before{content:&quot;\e040&quot;;}
+.glyphicon-tag:before{content:&quot;\e041&quot;;}
+.glyphicon-tags:before{content:&quot;\e042&quot;;}
+.glyphicon-book:before{content:&quot;\e043&quot;;}
+.glyphicon-print:before{content:&quot;\e045&quot;;}
+.glyphicon-font:before{content:&quot;\e047&quot;;}
+.glyphicon-bold:before{content:&quot;\e048&quot;;}
+.glyphicon-italic:before{content:&quot;\e049&quot;;}
+.glyphicon-text-height:before{content:&quot;\e050&quot;;}
+.glyphicon-text-width:before{content:&quot;\e051&quot;;}
+.glyphicon-align-left:before{content:&quot;\e052&quot;;}
+.glyphicon-align-center:before{content:&quot;\e053&quot;;}
+.glyphicon-align-right:before{content:&quot;\e054&quot;;}
+.glyphicon-align-justify:before{content:&quot;\e055&quot;;}
+.glyphicon-list:before{content:&quot;\e056&quot;;}
+.glyphicon-indent-left:before{content:&quot;\e057&quot;;}
+.glyphicon-indent-right:before{content:&quot;\e058&quot;;}
+.glyphicon-facetime-video:before{content:&quot;\e059&quot;;}
+.glyphicon-picture:before{content:&quot;\e060&quot;;}
+.glyphicon-map-marker:before{content:&quot;\e062&quot;;}
+.glyphicon-adjust:before{content:&quot;\e063&quot;;}
+.glyphicon-tint:before{content:&quot;\e064&quot;;}
+.glyphicon-edit:before{content:&quot;\e065&quot;;}
+.glyphicon-share:before{content:&quot;\e066&quot;;}
+.glyphicon-check:before{content:&quot;\e067&quot;;}
+.glyphicon-move:before{content:&quot;\e068&quot;;}
+.glyphicon-step-backward:before{content:&quot;\e069&quot;;}
+.glyphicon-fast-backward:before{content:&quot;\e070&quot;;}
+.glyphicon-backward:before{content:&quot;\e071&quot;;}
+.glyphicon-play:before{content:&quot;\e072&quot;;}
+.glyphicon-pause:before{content:&quot;\e073&quot;;}
+.glyphicon-stop:before{content:&quot;\e074&quot;;}
+.glyphicon-forward:before{content:&quot;\e075&quot;;}
+.glyphicon-fast-forward:before{content:&quot;\e076&quot;;}
+.glyphicon-step-forward:before{content:&quot;\e077&quot;;}
+.glyphicon-eject:before{content:&quot;\e078&quot;;}
+.glyphicon-chevron-left:before{content:&quot;\e079&quot;;}
+.glyphicon-chevron-right:before{content:&quot;\e080&quot;;}
+.glyphicon-plus-sign:before{content:&quot;\e081&quot;;}
+.glyphicon-minus-sign:before{content:&quot;\e082&quot;;}
+.glyphicon-remove-sign:before{content:&quot;\e083&quot;;}
+.glyphicon-ok-sign:before{content:&quot;\e084&quot;;}
+.glyphicon-question-sign:before{content:&quot;\e085&quot;;}
+.glyphicon-info-sign:before{content:&quot;\e086&quot;;}
+.glyphicon-screenshot:before{content:&quot;\e087&quot;;}
+.glyphicon-remove-circle:before{content:&quot;\e088&quot;;}
+.glyphicon-ok-circle:before{content:&quot;\e089&quot;;}
+.glyphicon-ban-circle:before{content:&quot;\e090&quot;;}
+.glyphicon-arrow-left:before{content:&quot;\e091&quot;;}
+.glyphicon-arrow-right:before{content:&quot;\e092&quot;;}
+.glyphicon-arrow-up:before{content:&quot;\e093&quot;;}
+.glyphicon-arrow-down:before{content:&quot;\e094&quot;;}
+.glyphicon-share-alt:before{content:&quot;\e095&quot;;}
+.glyphicon-resize-full:before{content:&quot;\e096&quot;;}
+.glyphicon-resize-small:before{content:&quot;\e097&quot;;}
+.glyphicon-exclamation-sign:before{content:&quot;\e101&quot;;}
+.glyphicon-gift:before{content:&quot;\e102&quot;;}
+.glyphicon-leaf:before{content:&quot;\e103&quot;;}
+.glyphicon-eye-open:before{content:&quot;\e105&quot;;}
+.glyphicon-eye-close:before{content:&quot;\e106&quot;;}
+.glyphicon-warning-sign:before{content:&quot;\e107&quot;;}
+.glyphicon-plane:before{content:&quot;\e108&quot;;}
+.glyphicon-random:before{content:&quot;\e110&quot;;}
+.glyphicon-comment:before{content:&quot;\e111&quot;;}
+.glyphicon-magnet:before{content:&quot;\e112&quot;;}
+.glyphicon-chevron-up:before{content:&quot;\e113&quot;;}
+.glyphicon-chevron-down:before{content:&quot;\e114&quot;;}
+.glyphicon-retweet:before{content:&quot;\e115&quot;;}
+.glyphicon-shopping-cart:before{content:&quot;\e116&quot;;}
+.glyphicon-folder-close:before{content:&quot;\e117&quot;;}
+.glyphicon-folder-open:before{content:&quot;\e118&quot;;}
+.glyphicon-resize-vertical:before{content:&quot;\e119&quot;;}
+.glyphicon-resize-horizontal:before{content:&quot;\e120&quot;;}
+.glyphicon-hdd:before{content:&quot;\e121&quot;;}
+.glyphicon-bullhorn:before{content:&quot;\e122&quot;;}
+.glyphicon-certificate:before{content:&quot;\e124&quot;;}
+.glyphicon-thumbs-up:before{content:&quot;\e125&quot;;}
+.glyphicon-thumbs-down:before{content:&quot;\e126&quot;;}
+.glyphicon-hand-right:before{content:&quot;\e127&quot;;}
+.glyphicon-hand-left:before{content:&quot;\e128&quot;;}
+.glyphicon-hand-up:before{content:&quot;\e129&quot;;}
+.glyphicon-hand-down:before{content:&quot;\e130&quot;;}
+.glyphicon-circle-arrow-right:before{content:&quot;\e131&quot;;}
+.glyphicon-circle-arrow-left:before{content:&quot;\e132&quot;;}
+.glyphicon-circle-arrow-up:before{content:&quot;\e133&quot;;}
+.glyphicon-circle-arrow-down:before{content:&quot;\e134&quot;;}
+.glyphicon-globe:before{content:&quot;\e135&quot;;}
+.glyphicon-tasks:before{content:&quot;\e137&quot;;}
+.glyphicon-filter:before{content:&quot;\e138&quot;;}
+.glyphicon-fullscreen:before{content:&quot;\e140&quot;;}
+.glyphicon-dashboard:before{content:&quot;\e141&quot;;}
+.glyphicon-heart-empty:before{content:&quot;\e143&quot;;}
+.glyphicon-link:before{content:&quot;\e144&quot;;}
+.glyphicon-phone:before{content:&quot;\e145&quot;;}
+.glyphicon-usd:before{content:&quot;\e148&quot;;}
+.glyphicon-gbp:before{content:&quot;\e149&quot;;}
+.glyphicon-sort:before{content:&quot;\e150&quot;;}
+.glyphicon-sort-by-alphabet:before{content:&quot;\e151&quot;;}
+.glyphicon-sort-by-alphabet-alt:before{content:&quot;\e152&quot;;}
+.glyphicon-sort-by-order:before{content:&quot;\e153&quot;;}
+.glyphicon-sort-by-order-alt:before{content:&quot;\e154&quot;;}
+.glyphicon-sort-by-attributes:before{content:&quot;\e155&quot;;}
+.glyphicon-sort-by-attributes-alt:before{content:&quot;\e156&quot;;}
+.glyphicon-unchecked:before{content:&quot;\e157&quot;;}
+.glyphicon-expand:before{content:&quot;\e158&quot;;}
+.glyphicon-collapse-down:before{content:&quot;\e159&quot;;}
+.glyphicon-collapse-up:before{content:&quot;\e160&quot;;}
+.glyphicon-log-in:before{content:&quot;\e161&quot;;}
+.glyphicon-flash:before{content:&quot;\e162&quot;;}
+.glyphicon-log-out:before{content:&quot;\e163&quot;;}
+.glyphicon-new-window:before{content:&quot;\e164&quot;;}
+.glyphicon-record:before{content:&quot;\e165&quot;;}
+.glyphicon-save:before{content:&quot;\e166&quot;;}
+.glyphicon-open:before{content:&quot;\e167&quot;;}
+.glyphicon-saved:before{content:&quot;\e168&quot;;}
+.glyphicon-import:before{content:&quot;\e169&quot;;}
+.glyphicon-export:before{content:&quot;\e170&quot;;}
+.glyphicon-send:before{content:&quot;\e171&quot;;}
+.glyphicon-floppy-disk:before{content:&quot;\e172&quot;;}
+.glyphicon-floppy-saved:before{content:&quot;\e173&quot;;}
+.glyphicon-floppy-remove:before{content:&quot;\e174&quot;;}
+.glyphicon-floppy-save:before{content:&quot;\e175&quot;;}
+.glyphicon-floppy-open:before{content:&quot;\e176&quot;;}
+.glyphicon-credit-card:before{content:&quot;\e177&quot;;}
+.glyphicon-transfer:before{content:&quot;\e178&quot;;}
+.glyphicon-cutlery:before{content:&quot;\e179&quot;;}
+.glyphicon-header:before{content:&quot;\e180&quot;;}
+.glyphicon-compressed:before{content:&quot;\e181&quot;;}
+.glyphicon-earphone:before{content:&quot;\e182&quot;;}
+.glyphicon-phone-alt:before{content:&quot;\e183&quot;;}
+.glyphicon-tower:before{content:&quot;\e184&quot;;}
+.glyphicon-stats:before{content:&quot;\e185&quot;;}
+.glyphicon-sd-video:before{content:&quot;\e186&quot;;}
+.glyphicon-hd-video:before{content:&quot;\e187&quot;;}
+.glyphicon-subtitles:before{content:&quot;\e188&quot;;}
+.glyphicon-sound-stereo:before{content:&quot;\e189&quot;;}
+.glyphicon-sound-dolby:before{content:&quot;\e190&quot;;}
+.glyphicon-sound-5-1:before{content:&quot;\e191&quot;;}
+.glyphicon-sound-6-1:before{content:&quot;\e192&quot;;}
+.glyphicon-sound-7-1:before{content:&quot;\e193&quot;;}
+.glyphicon-copyright-mark:before{content:&quot;\e194&quot;;}
+.glyphicon-registration-mark:before{content:&quot;\e195&quot;;}
+.glyphicon-cloud-download:before{content:&quot;\e197&quot;;}
+.glyphicon-cloud-upload:before{content:&quot;\e198&quot;;}
+.glyphicon-tree-conifer:before{content:&quot;\e199&quot;;}
+.glyphicon-tree-deciduous:before{content:&quot;\e200&quot;;}
+.glyphicon-briefcase:before{content:&quot;\1f4bc&quot;;}
+.glyphicon-calendar:before{content:&quot;\1f4c5&quot;;}
+.glyphicon-pushpin:before{content:&quot;\1f4cc&quot;;}
+.glyphicon-paperclip:before{content:&quot;\1f4ce&quot;;}
+.glyphicon-camera:before{content:&quot;\1f4f7&quot;;}
+.glyphicon-lock:before{content:&quot;\1f512&quot;;}
+.glyphicon-bell:before{content:&quot;\1f514&quot;;}
+.glyphicon-bookmark:before{content:&quot;\1f516&quot;;}
+.glyphicon-fire:before{content:&quot;\1f525&quot;;}
+.glyphicon-wrench:before{content:&quot;\1f527&quot;;}
+&lt;/style&gt;
+
+            &lt;script&gt;
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            &lt;/script&gt;
+
+
+    &lt;script src=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium@main/folium/templates/leaflet_heat.min.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_b40f78c43b424aca2b13e84f3037d241&quot; &gt;&lt;/div&gt;
+
+&lt;/body&gt;
+&lt;script&gt;
+
+
+            var map_b40f78c43b424aca2b13e84f3037d241 = L.map(
+                &quot;map_b40f78c43b424aca2b13e84f3037d241&quot;,
+                {
+                    center: [48.0, 5.0],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  &quot;zoom&quot;: 6,
+  &quot;zoomControl&quot;: true,
+  &quot;preferCanvas&quot;: false,
+}
+
+                }
+            );
+
+
+
+
+
+            var tile_layer_8cc5f365c711470ada2709f0e808000d = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {
+  &quot;minZoom&quot;: 0,
+  &quot;maxZoom&quot;: 19,
+  &quot;maxNativeZoom&quot;: 19,
+  &quot;noWrap&quot;: false,
+  &quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;,
+  &quot;subdomains&quot;: &quot;abc&quot;,
+  &quot;detectRetina&quot;: false,
+  &quot;tms&quot;: false,
+  &quot;opacity&quot;: 1,
+}
+
+            );
+
+
+            tile_layer_8cc5f365c711470ada2709f0e808000d.addTo(map_b40f78c43b424aca2b13e84f3037d241);
+
+
+            var heat_map_c950f1533b3f6a4e620c8eef3e0a1233 = L.heatLayer(
+                [[48.2750552361568, 7.149415443238119, 1.5686040452094203], [49.11922280439994, 5.400532182725376, -0.40161808597038084], [49.12621558207329, 4.1552621734722, -0.2676060299959271], [47.84429087767489, 4.5572146812990315, 1.5468945461721089], [46.45786459906144, 4.805489849149581, 0.2540688299272097], [47.54909018401623, 5.009542379056544, 0.9755644051484716], [47.774624137203524, 6.028564227354409, 1.1119467094505195], [46.31407228551552, 7.020062246385525, 1.549400281457202], [48.39899397940918, 4.813067861646012, 0.8489593128943447], [49.06299168473935, 6.106386570369172, 0.7303243402914323], [47.933003699106926, 5.73109036606242, 1.6262199309258132], [49.380876516277475, 4.418424921578264, -0.6749304203347828], [48.227095413236356, 5.666085659556278, 4.186375708293377], [48.10414848898135, 5.985631938192483, -0.22226087940734063], [48.403385068130824, 3.0067373512618714, 1.6193055875072324], [48.64029222184548, 2.971655211529005, -0.5222365663423385], [47.935028078663215, 7.303158135090412, 0.5667995494675966], [47.626913549831855, 4.656866528479884, 1.1013393951000991], [49.21389117024616, 4.74380318286718, 1.995670586089044], [47.72770492322753, 4.662953991140429, 1.429586190156571], [48.112515016690324, 6.5075077581483916, 2.134846161909633], [47.20242311788165, 5.990127366039466, 2.2476210737621463], [47.8713121958272, 3.484457460539677, 1.6822533353709876], [47.091134337994596, 4.635627723693912, 2.5964716372292296], [46.729708812766184, 5.012917800399691, -1.1436624588084516], [47.694732482369716, 5.043972206512388, 1.6369155266237034], [48.777589540805806, 4.661408777762049, 1.679900340128102], [47.907639161846824, 4.039129981518968, -0.34474906762860025], [47.28505425163418, 5.265288982968507, 2.7666334821569527], [46.959835373719976, 4.515728917880857, -0.2791320507673021], [50.542718168347925, 4.345107434309036, 1.2512970659077052], [47.58480860574451, 6.495613208399572, 1.07182472632533], [47.05387946501026, 3.3433250232618055, -0.3090992007362803], [48.47806388745582, 7.155035593236429, 1.4213238921096125], [46.593278457344866, 6.3221241751323785, 1.951873803728417], [47.964022340194, 5.815788105423577, 1.5399093996586954], [46.774118437356414, 4.704168095402622, 1.2522907256621298], [46.09068229262158, 5.322730393997493, 1.6478614560043015], [47.23963734541777, 6.517697267241662, 2.7763356587282786], [47.61120297650345, 4.3356855606791544, 2.9145226967836555], [47.51239019897349, 2.5261609801057863, 0.8843881909530441], [49.245563708768685, 4.59513260610854, -0.7951783138414064], [46.810097390836916, 5.141273948373369, 2.976669414450355], [48.452066096316244, 4.347828284391405, 0.6506269584828395], [49.287662985703655, 6.2206897612635315, 0.5328411299080167], [48.8651915422333, 6.0752797834426815, 1.6646337248205234], [47.29655837855447, 4.300390415091419, 0.8795692613101385], [47.171786711186236, 4.985399814350012, 3.8152412193869085], [49.55678151220185, 4.225668294068697, -0.7075901011615311], [48.404239231459464, 5.876825714856425, 1.3336668358751662], [47.03831889692714, 4.0540467291325655, 1.5964510694735539], [46.522615524828886, 3.9222829133363337, 1.589710910700691], [48.296524676840335, 5.607679446785896, 1.272582019574138], [48.03600784507225, 4.977842839485025, 1.1090332683771762], [48.04841167646503, 2.390067218030644, -0.16410847250462357], [47.98296306401489, 6.705627930602341, -0.8527688141036489], [47.995240292293026, 5.419744295655946, 1.4971693394748173], [49.17948513547578, 5.673093019683353, 2.6783520818857904], [47.31158020738034, 3.4975283990402883, 0.02502728575591351], [47.82133260582214, 5.9818393392106515, 0.37081176127869353], [46.79683023952003, 6.224889208844115, 0.07287359653860037], [49.856683595386464, 5.30385670357731, 1.2928241863729704], [45.741560214910564, 5.051185655303076, 1.1847986531230512], [48.40123533478319, 5.845997193107604, 0.9767863226749082], [47.43458201333789, 3.653522939178174, 0.05383052180858716], [47.485911304148814, 6.490716633311095, 1.364485755385421], [47.169562641457674, 5.162985923477674, -0.4246088902612497], [46.94009328986309, 5.566411780423194, 0.934413365834945], [48.871572391419825, 5.383780841721735, 0.5977717871459072], [48.3643449220634, 4.487531634563822, 1.2976766989995565], [49.08204932076122, 4.614877869065499, 0.3065415469702112], [46.518906149430286, 3.8148423087140277, 2.4379272625182553], [49.66110821937443, 4.581011108334538, 0.26187718374000646], [48.54569503160158, 5.5291130372795365, 1.1669813826514206], [49.88216504559364, 4.574382546683365, 1.9346912693129803], [48.55904835755575, 4.544997548014028, 1.3483482561221254], [50.30158925999872, 3.704359338054413, 2.120785907524339], [47.18363976801854, 4.381675745623637, 2.162136589382351], [46.812057902274844, 4.981186678204897, 1.5314115669119157], [48.1910070692786, 6.3351877802298, -0.469587400782165], [49.11709321437946, 4.212986659471222, 1.440124675298216], [48.98387654271193, 3.921600592999231, 1.1397402543816038], [48.78745637348164, 7.639557776446606, -0.716532606967623], [48.374786940342126, 4.127866754105209, 0.1996921946168424], [46.94958649294909, 6.760338686886005, -0.12256613692259521], [48.66134106910874, 6.5811834803328395, 1.0352386802767164], [47.0452020343911, 6.250395170577935, 2.012645824624253], [48.25838511273167, 5.509989940418933, 1.4681580780645458], [47.89760210083524, 5.460644793784281, 2.122846291489261], [48.52803955763904, 4.4820711567375895, 0.839436465836578], [46.68972864876382, 3.898678337176187, -0.10899015506420562], [46.20462285025799, 3.417807264391726, -0.5653389524891379], [50.15426813125001, 6.022194193216104, 0.7313072541378931], [47.37261014388231, 6.51212203527561, 0.14258736108502523], [47.49403869797229, 4.613895764049714, 0.9051488749599597], [47.162583969324004, 4.268055630419063, 0.817249980404681], [48.03318107298733, 5.470657155821012, 0.2406402382266174], [49.087255923623324, 5.136591847523848, 1.8304588229087688], [47.367936672535095, 4.656496551601398, 2.049693782928023], [46.84115066092514, 5.225862611523397, 1.3008082764994215]],
+                {
+  &quot;minOpacity&quot;: 0.5,
+  &quot;maxZoom&quot;: 18,
+  &quot;radius&quot;: 25,
+  &quot;blur&quot;: 15,
+}
+            );
+
+
+            heat_map_c950f1533b3f6a4e620c8eef3e0a1233.addTo(map_b40f78c43b424aca2b13e84f3037d241);
+
+&lt;/script&gt;
+&lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
+</div>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="grouped_layer_control.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">GroupedLayerControl</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="heatmap_with_time.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">HeatMapWithTime</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/user_guide/plugins/heatmap.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=b2045a2756e7bc63a112"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=b2045a2756e7bc63a112"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item"><!-- This will display the version of the docs -->
+Folium version 1.0.0</div>
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2013-2026, Rob Story.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
+</p></div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
