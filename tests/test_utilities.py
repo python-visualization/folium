@@ -126,6 +126,15 @@ def test_validate_multi_locations_numeric_strings(locations):
     assert validate_multi_locations(locations) == [[51, 13], [52, 14]]
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_validate_multi_locations_mixed_point_iterators(reverse):
+    points = [(51, 13), iter([52, 14])]
+    if reverse:
+        points.reverse()
+    expected = [[51, 13], [52, 14]]
+    assert validate_multi_locations(points) == (expected[::-1] if reverse else expected)
+
+
 @pytest.mark.parametrize("outer_iterator", [False, True])
 def test_validate_multi_locations_iterators(outer_iterator):
     lines = [[[0, 5], [1, 6], [2, 7]], [[3, 8], [4, 9]]]
