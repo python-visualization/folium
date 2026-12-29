@@ -274,3 +274,17 @@ def test_dual_map_js_code_parameters():
         group_copy, marker_copy = side._children.values()
         handler_copy = next(iter(marker_copy._children.values())).handler
         assert handler_copy.js_code == f"() => {group_copy.get_name()}.remove()"
+
+
+@pytest.mark.parametrize("method", ["on", "once"])
+def test_dual_map_handler_uses_marker_on_same_map(method):
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    marker = folium.Marker((0, 0), popup="here").add_to(m)
+    getattr(m, method)(click=JsCode("() => %(pin)s.openPopup()", pin=marker))
+
+    for _ in range(2):
+        html = normalize(m.get_root().render())
+        for side in (m.m1, m.m2):
+            pin, _ = side._children.values()
+            callback = f"() => {pin.get_name()}.openPopup()"
+            assert html.count(f'{side.get_name()}.{method}("click",{callback});') == 1
