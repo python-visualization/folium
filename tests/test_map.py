@@ -273,6 +273,14 @@ def test_include_once():
     assert rendered.count(abc) == 1, "Includes should happen only once per class"
 
 
+@pytest.mark.parametrize("value", [0, 2.5])
+def test_popup_number(value):
+    popup = Popup(value)
+    Marker([0, 0], popup=popup).add_to(Map())
+    rendered = popup._template.render(this=popup, kwargs={})
+    assert f">{value}</div>" in rendered
+
+
 def test_popup_backticks():
     m = Map()
     popup = Popup("back`tick`tick").add_to(m)

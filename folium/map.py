@@ -686,7 +686,8 @@ class Popup(MacroElement):
     Parameters
     ----------
     html: string or Element
-        Content of the Popup.
+        Content of the Popup. If the argument is of a different type it will be
+        converted to str.
     parse_html: bool, default False
         True if the popup is a template that needs to the rendered first.
     max_width: int for pixels or text for percentages, default '100%'
@@ -774,8 +775,8 @@ class Popup(MacroElement):
 
         if isinstance(html, Element):
             self.html.add_child(html)
-        elif isinstance(html, str):
-            self.html.add_child(Html(html, script=script))
+        elif html is not None:
+            self.html.add_child(Html(str(html), script=script))
 
         self.show = show
         self.lazy = lazy
