@@ -63,5 +63,11 @@ def test_semicircle():
     assert normalize(tmpl_sc1.render(this=sc1)) in out
     assert normalize(tmpl_sc2.render(this=sc2)) in out
 
-    bounds = m.get_bounds()
-    assert bounds == [[34, -43], [46, -30]], bounds
+
+def test_semicircle_bounds_include_the_radius():
+    """Like Leaflet, use the bounds of the whole circle."""
+    semicircle = plugins.SemiCircle(
+        [10, 20], radius=500000, start_angle=0, stop_angle=90
+    )
+    circle = folium.Circle([10, 20], radius=500000)
+    assert semicircle.get_bounds() == circle.get_bounds()
