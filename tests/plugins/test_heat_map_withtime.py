@@ -108,6 +108,9 @@ def test_heat_map_with_time_bounds():
         [[[np.nan, 5.0]]],
         [[[48.0, 5.0]], [[49.0, 6.0], [50.0, np.inf, 0.5]]],
         [[[48.0]]],
+        [[[48.0, 5.0]], [[49.0, 6.0, np.nan]]],
+        [[[48.0, 5.0, np.inf]]],
+        [[[48.0, 5.0, -np.inf]]],
     ],
 )
 def test_heat_map_with_time_invalid_location(data):

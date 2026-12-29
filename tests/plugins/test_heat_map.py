@@ -84,6 +84,12 @@ def test_heat_map_rejects_extra_columns(points):
         HeatMap(points)
 
 
+@pytest.mark.parametrize("weight", [np.inf, -np.inf])
+def test_heat_map_rejects_infinite_weight(weight):
+    with pytest.raises(ValueError, match="finite"):
+        HeatMap([[48, 5], [49, 6, weight]])
+
+
 def test_heat_map_empty():
     assert HeatMap([]).data == []
 
