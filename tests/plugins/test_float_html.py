@@ -18,6 +18,17 @@ def test_float_html_renders_content_and_position():
     assert "width: 200px" in output
 
 
+def test_float_html_css_property_names():
+    m = folium.Map()
+    kwargs = {"background_color": "white", "border-radius": "8px"}
+    FloatHtml("Map notes", **kwargs).add_to(m)
+    output = m.get_root().render()
+
+    assert "background-color: white;" in output
+    assert "border-radius: 8px;" in output
+    assert "background_color" not in output
+
+
 def test_float_html_panels_have_independent_positions():
     m = folium.Map()
     first = FloatHtml("First", bottom=5, left=10).add_to(m)
