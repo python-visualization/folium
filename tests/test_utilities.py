@@ -486,6 +486,23 @@ def test_mercator_transform_nearest_preserves_values(origin, dtype):
 
 
 @pytest.mark.parametrize("origin", ["upper", "lower"])
+def test_mercator_transform_uses_source_row_boundaries(origin):
+    # The middle output row maps to 76.48 degrees north, inside the
+    # northernmost source row (76 to 84), even though it is closer to
+    # the projected center of the middle row.
+    data = np.ma.masked_equal([[1, -1], [2, 2], [3, 3]], -1)
+    if origin == "lower":
+        data = data[::-1]
+
+    out = mercator_transform(data, (60, 84), origin=origin, resampling="nearest")
+    assert out[1, 0, 0] == 1
+    assert out.mask[1, 1, 0]
+
+    linear = mercator_transform(data, (60, 84), origin=origin)
+    assert linear.mask[1, 1, 0]
+
+
+@pytest.mark.parametrize("origin", ["upper", "lower"])
 def test_mercator_transform_nearest_keeps_mask(origin):
     raw = np.array([[10, -9999], [50, -9999], [100, -9999], [200, -9999]])
     data = np.ma.masked_equal(raw, -9999)
