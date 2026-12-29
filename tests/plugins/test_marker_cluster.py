@@ -99,3 +99,10 @@ def test_marker_cluster_popup_array_without_icons():
 def test_marker_cluster_requires_one_option_per_location(options):
     with pytest.raises(ValueError, match="zip"):
         plugins.MarkerCluster([[1, 2], [3, 4]], **options)
+
+
+def test_marker_cluster_icon_create_function_jscode():
+    m = folium.Map()
+    icon = folium.JsCode("function(cluster) { return 'my-icon'; }")
+    plugins.MarkerCluster([[1, 1]], icon_create_function=icon).add_to(m)
+    assert "return 'my-icon';" in m.get_root().render()

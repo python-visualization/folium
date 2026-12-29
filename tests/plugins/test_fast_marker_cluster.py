@@ -92,3 +92,10 @@ def test_fast_marker_cluster_data(case):
         assert len(data[i]) == 3
         assert data[i][0] == float(i)
         assert data[i][1] == float(i + 5)
+
+
+def test_fast_marker_cluster_icon_create_function_jscode():
+    m = folium.Map()
+    icon = folium.JsCode("function(cluster) { return 'my-icon'; }")
+    FastMarkerCluster([[1, 1]], icon_create_function=icon).add_to(m)
+    assert "return 'my-icon';" in m.get_root().render()

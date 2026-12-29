@@ -4,6 +4,7 @@ from typing import Any
 from folium.plugins.marker_cluster import MarkerCluster
 from folium.template import Template
 from folium.utilities import (
+    JsCode,
     get_bounds,
     if_pandas_df_convert_to_numpy,
     validate_location,
@@ -40,7 +41,7 @@ class FastMarkerCluster(MarkerCluster):
         Whether the Layer will be included in LayerControls.
     show: bool, default True
         Whether the layer will be shown on opening.
-    icon_create_function : string, default None
+    icon_create_function : string or JsCode, default None
         Override the default behaviour, making possible to customize
         markers colors and sizes.
     **kwargs
@@ -83,7 +84,7 @@ class FastMarkerCluster(MarkerCluster):
         overlay: bool = True,
         control: bool = True,
         show: bool = True,
-        icon_create_function: str | None = None,
+        icon_create_function: str | JsCode | None = None,
         **kwargs: Any,
     ):
         if options is not None:
