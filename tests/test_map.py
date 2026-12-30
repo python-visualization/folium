@@ -10,7 +10,7 @@ import warnings
 import numpy as np
 import pytest
 from branca.colormap import LinearColormap
-from branca.element import Figure
+from branca.element import Element, Figure
 
 import folium
 from folium import GeoJson, Map, TileLayer, VegaLite
@@ -287,6 +287,49 @@ def test_include_once():
     Class._includes.clear()
 
     assert rendered.count(abc) == 1, "Includes should happen only once per class"
+
+
+def _assert_included_before(html, layer):
+    include = "L.TileLayer.include("
+    assert html.count(include) == 1
+    assert html.index(include) < html.index(f"var {layer.get_name()} =")
+
+
+def test_include_before_first_layer():
+    m = Map(tiles=None)
+    first = TileLayer("OpenStreetMap").add_to(m)
+    Marker([0, 0]).add_to(m)
+    TileLayer("OpenStreetMap").add_to(m)
+    TileLayer.include(abc="MY BEAUTIFUL SENTINEL")
+    # Render twice, like showing a map in a notebook and then saving it.
+    rendered = [m.get_root().render() for _ in range(2)]
+    Class._includes.clear()
+
+    for html in rendered:
+        _assert_included_before(html, first)
+
+
+def test_include_after_first_render():
+    m = Map(tiles=None)
+    first = TileLayer("OpenStreetMap").add_to(m)
+    Marker([0, 0]).add_to(m)
+    m.get_root().render()
+    TileLayer.include(abc="MY BEAUTIFUL SENTINEL")
+    rendered = m.get_root().render()
+    Class._includes.clear()
+
+    _assert_included_before(rendered, first)
+
+
+def test_include_after_own_script():
+    m = Map(tiles=None)
+    TileLayer("OpenStreetMap").add_to(m)
+    m.get_root().script.add_child(Element("const my_function = () => {};"))
+    TileLayer.include(abc=JsCode("my_function"))
+    rendered = m.get_root().render()
+    Class._includes.clear()
+
+    assert rendered.index("const my_function") < rendered.index("L.TileLayer.include(")
 
 
 @pytest.mark.parametrize(
