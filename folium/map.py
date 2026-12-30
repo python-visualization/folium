@@ -800,12 +800,12 @@ class Popup(MacroElement):
 
         self.show = show
         self.lazy = lazy
-        self.options = remove_empty(
-            max_width=max_width,
-            autoClose=False if show or sticky else None,
-            closeOnClick=False if sticky else None,
-            **kwargs,
-        )
+        default_options: dict[str, TypeJsonValue] = {
+            "max_width": max_width,
+            "autoClose": False if show or sticky else None,
+            "closeOnClick": False if sticky else None,
+        }
+        self.options = remove_empty(**{**default_options, **kwargs})
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         """Renders the HTML representation of the element."""

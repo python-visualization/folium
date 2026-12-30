@@ -211,6 +211,17 @@ def test_popup_show():
     assert normalize(rendered) == normalize(expected)
 
 
+def test_popup_lower_camel_case_options():
+    """The names of Leaflet are accepted, also for options that Popup sets itself."""
+    popup = Popup("Some text.", autoClose=False, closeOnClick=False)
+    assert popup.options["autoClose"] is False
+    assert popup.options["closeOnClick"] is False
+    # They take precedence over the values that follow from `show` and `sticky`.
+    popup = Popup("Some text.", sticky=True, autoClose=True)
+    assert popup.options["autoClose"] is True
+    assert popup.options["closeOnClick"] is False
+
+
 def test_include():
     create_tile = """
         function(coords, done) {
