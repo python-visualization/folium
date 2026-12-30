@@ -10,6 +10,7 @@ import tempfile
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypeVar, cast
 from urllib.parse import urlparse, uses_netloc, uses_params, uses_relative
 
@@ -350,7 +351,7 @@ def iter_coords(obj: Any) -> Iterator[tuple[float, ...]]:
     else:
         coords = obj.get("coordinates", obj)
     for coord in coords:
-        if isinstance(coord, numbers.Real):
+        if isinstance(coord, (numbers.Real, Decimal)):
             if isinstance(coords, np.ndarray):
                 coords = coords.tolist()
             yield tuple(coords)
@@ -382,7 +383,10 @@ def get_bounds(
         ]
     if lonlat:
         bounds = _locations_mirror(bounds)
-    return bounds
+    # Match GeoJson rendering without converting every coordinate in the geometry.
+    return [
+        [float(x) if isinstance(x, Decimal) else x for x in point] for point in bounds
+    ]
 
 
 def normalize_bounds_type(bounds: TypeBounds) -> TypeBoundsReturn:
