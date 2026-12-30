@@ -4,7 +4,7 @@ from typing import Any
 from branca.element import MacroElement
 
 from folium.elements import JSCSSMixin
-from folium.raster_layers import TileLayer
+from folium.raster_layers import TileLayer, include_tile_headers
 from folium.template import Template
 from folium.utilities import TypeJsonValue, TypePosition, remove_empty
 
@@ -134,3 +134,7 @@ class MiniMap(JSCSSMixin, MacroElement):
             minimized=minimized,
             **kwargs,
         )
+
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        include_tile_headers(self, self.tile_layer.options)
+        super().render(**kwargs)

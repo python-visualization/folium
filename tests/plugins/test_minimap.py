@@ -66,6 +66,17 @@ def test_minimap_tile_layer_url_placeholder_names():
     assert '"access_token": "abc"' in out
 
 
+def test_minimap_tile_layer_headers():
+    m = folium.Map(tiles=None)
+    tile_layer = folium.TileLayer(headers={"X-Requested-With": "my-app"})
+    plugins.MiniMap(tile_layer=tile_layer).add_to(m)
+
+    out = m._parent.render()
+
+    assert '["X-Requested-With", "my-app"]' in out
+    assert out.index("L.TileLayer.include(") < out.index("L.tileLayer(")
+
+
 def test_minimap_keeps_tile_layer_of_map():
     """A tile layer shared with the map must not be declared a second time."""
     m = folium.Map(tiles=None)
