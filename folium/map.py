@@ -838,7 +838,8 @@ class Tooltip(MacroElement):
     _template = Template("""
         {% macro script(this, kwargs) %}
             {{ this._parent.get_name() }}.bindTooltip(
-                `<div{% if this.style %} style={{ this.style|tojson }}{% endif %}>
+                {# A double quote would end the style attribute. #}
+                `<div{% if this.style %} style={{ this.style|replace('"', "&quot;")|tojson }}{% endif %}>
                      {{ this.text }}
                  </div>`,
                 {{ this.options|tojavascript }}

@@ -404,6 +404,31 @@ def test_tooltip_backslashes_and_backticks():
     assert normalize(rendered) == normalize(expected)
 
 
+@pytest.mark.parametrize(
+    "style, expected",
+    [
+        (
+            'font-family: "Courier New"; color: red',
+            r"font-family: \u0026quot;Courier New\u0026quot;; color: red",
+        ),
+        (
+            "font-family: 'Courier New'; color: red",
+            r"font-family: \u0027Courier New\u0027; color: red",
+        ),
+        (
+            "font-family: &quot;Courier New&quot;; color: red",
+            r"font-family: \u0026quot;Courier New\u0026quot;; color: red",
+        ),
+    ],
+)
+def test_tooltip_style_with_quotes(style, expected):
+    m = Map()
+    marker = Marker([0, 0]).add_to(m)
+    tooltip = Tooltip("text", style=style).add_to(marker)
+    rendered = tooltip._template.module.script(this=tooltip, kwargs={})
+    assert f'<div style="{expected}">' in rendered
+
+
 def test_icon_valid_marker_colors():
     assert len(Icon.color_options) == 19
     with warnings.catch_warnings():
