@@ -970,9 +970,26 @@ class FitOverlays(MacroElement):
         {% macro script(this, kwargs) %}
         function {{ this.get_name() }}_customFlyToBounds() {
             let bounds = L.latLngBounds([]);
-            {{ this._parent.get_name() }}.eachLayer(function(layer) {
-                if (typeof layer.getBounds === 'function') {
+            function extendBounds(layer) {
+                // A cluster knows its bounds, also of markers it doesn't show.
+                const isCluster = L.MarkerClusterGroup
+                    && layer instanceof L.MarkerClusterGroup;
+                if (layer instanceof L.LayerGroup && !isCluster) {
+                    // Not all groups have getBounds, and it throws an error if a
+                    // layer in the group has no position, such as a HeatMap.
+                    layer.eachLayer(extendBounds);
+                } else if (typeof layer.getBounds === 'function') {
                     bounds.extend(layer.getBounds());
+                } else if (typeof layer.getLatLng === 'function') {
+                    bounds.extend(layer.getLatLng());
+                }
+            }
+            {{ this._parent.get_name() }}.eachLayer(function(layer) {
+                if (
+                    layer instanceof L.LayerGroup
+                    || typeof layer.getBounds === 'function'
+                ) {
+                    extendBounds(layer);
                 }
             });
             if (bounds.isValid()) {
