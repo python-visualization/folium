@@ -25,8 +25,9 @@ create_tile = folium.JsCode("""
             "Authorization": "Bearer <Token>"
           },
         })
-        .then((response) => {
-            img.src = URL.createObjectURL(response.body);
+        .then((response) => response.blob())
+        .then((blob) => {
+            img.src = URL.createObjectURL(blob);
             done(null, img);
         })
         return img;
@@ -44,3 +45,5 @@ m = folium.Map(
 
 m = folium.Map()
 ```
+
+If headers are all you need, you don't have to override anything. Use the `headers` argument of `TileLayer`.
