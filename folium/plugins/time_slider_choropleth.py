@@ -96,7 +96,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                 .attr("step", "1")
                 .style('align', 'center');
 
-            let datestring = formatDate(parseInt(current_timestamp)*1000);
+            let datestring = formatDate(current_timestamp * 1000);
             d3.select("#slider_{{ this.get_name() }} > output").text(datestring);
 
             let fill_map = function(){
@@ -115,7 +115,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
             d3.select("#slider_{{ this.get_name() }} > input").on("input", function() {
                 current_timestamp = timestamps[this.value];
-                let datestring = formatDate(parseInt(current_timestamp)*1000);
+                let datestring = formatDate(current_timestamp * 1000);
                 d3.select("#slider_{{ this.get_name() }} > output").text(datestring);
                 fill_map();
             });
@@ -244,7 +244,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
             for timestamp in feature
         }
         try:
-            timestamps = sorted(by_key.values(), key=int)
+            timestamps = sorted(by_key.values(), key=float)
         except (TypeError, ValueError):
             timestamps = sorted(by_key.values(), key=str)
 

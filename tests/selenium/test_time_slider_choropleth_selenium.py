@@ -55,3 +55,17 @@ def test_sparse_timestamp_borders_and_clicks(driver):
         assert borders() == ["0.6", "0.6", "0"]
         assert click_target() == paths[1]
         driver.verify_js_logs()
+
+
+def test_slider_displays_fractional_seconds(driver):
+    data = {"type": "FeatureCollection", "features": []}
+    styles = {"a": {1.25: {}, 1.75: {}}}
+    m = folium.Map(tiles=None)
+    TimeSliderChoropleth(data, styles, date_options="ss.SSS").add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        label = driver.wait_until("output")
+        assert label.text == "01.250"
+        driver.wait_until("input[type=range]").send_keys(Keys.ARROW_RIGHT)
+        assert label.text == "01.750"
