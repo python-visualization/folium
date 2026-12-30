@@ -245,6 +245,7 @@ def mercator_transform(
         Minimal and maximal value of the latitude of the image.
         Bounds must be between -85.051128779806589 and 85.051128779806589
         otherwise the image will be clipped to that range.
+        The clipped interval must have a positive height.
 
     origin : ['upper' | 'lower'], optional, default 'upper'
         Place the [0,0] index of the array in the upper left or lower left
@@ -275,6 +276,10 @@ def mercator_transform(
 
     lat_min = max(lat_bounds[0], -85.051128779806589)
     lat_max = min(lat_bounds[1], 85.051128779806589)
+    if not lat_min < lat_max:
+        raise ValueError(
+            "Latitude bounds must span a non-empty interval within Web Mercator."
+        )
     if height_out is None:
         height_out = height
 

@@ -471,6 +471,12 @@ def test_mercator_transform_keeps_mask(origin, dtype):
     np.testing.assert_array_equal(out.compressed(), 10)
 
 
+@pytest.mark.parametrize("bounds", [(86, 89), (-89, -86), (40, 40), (50, 40)])
+def test_mercator_transform_requires_visible_latitudes(bounds):
+    with pytest.raises(ValueError, match="Latitude bounds"):
+        mercator_transform(np.array([[1], [2], [3]]), bounds)
+
+
 def test_mercator_transform_clips_bounds_beyond_mercator_limit():
     # Each row holds the latitude of its centre, from -89.5 (bottom) to 89.5.
     height = 180
