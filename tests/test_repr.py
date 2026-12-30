@@ -5,6 +5,7 @@ Folium _repr_*_ Tests
 """
 
 import io
+from pathlib import Path
 
 import PIL.Image
 import pytest
@@ -68,3 +69,44 @@ def test_valid_png_size(m_png):
     png = m_png._repr_png_()
     img = PIL.Image.open(io.BytesIO(png))
     assert img.size == (w, h)
+
+
+class PageDriver:
+    """Webdriver stand-in whose screenshots are the page and the window size."""
+
+    size = None
+
+    def fullscreen_window(self):
+        self.size = "fullscreen"
+
+    def set_window_size(self, *size):
+        self.size = size
+
+    def execute_script(self, script, *args):
+        return list(args) or "complete"
+
+    def get(self, url):
+        self.page = Path(url.removeprefix("file:///")).read_text(encoding="utf8")
+
+    def find_element(self, by, value):
+        return self
+
+    @property
+    def screenshot_as_png(self):
+        return f"{self.size} {self.page}".encode()
+
+    def quit(self):
+        pass
+
+
+def test_to_png_shows_changes_to_map(m):
+    marker = folium.Marker([45, 7])
+    assert marker.get_name().encode() not in m._to_png(driver=PageDriver())
+    marker.add_to(m)
+    assert marker.get_name().encode() in m._to_png(driver=PageDriver())
+
+
+def test_to_png_uses_size_of_each_call(m):
+    assert m._to_png(driver=PageDriver()).startswith(b"fullscreen")
+    png = m._to_png(driver=PageDriver(), size=(300, 200))
+    assert png.startswith(b"(300, 200)")
