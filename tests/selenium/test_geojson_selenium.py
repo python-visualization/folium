@@ -279,3 +279,26 @@ def test_geojson_detail_null_properties(driver, detail):
         row = driver.wait_until(f".folium{detail} tr")
         assert row.text.strip() == "name"
         driver.verify_js_logs()
+
+
+def test_search_with_highlight_opens_marker_popup(driver):
+    """Ordinary markers have no setStyle method."""
+    m = folium.Map([0, 0], tiles=None)
+    layer = folium.GeoJson(
+        {
+            "type": "Feature",
+            "properties": {"name": "Manila"},
+            "geometry": {"type": "Point", "coordinates": [121, 14.6]},
+        },
+        popup=folium.GeoJsonPopup(fields=["name"]),
+    ).add_to(m)
+    folium.plugins.Search(layer, search_label="name", color="red").add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        driver.execute_script(f"""
+            {layer.get_name()}searchControl.fire('search:locationfound', {{
+                layer: {layer.get_name()}.getLayers()[0]
+            }});
+        """)
+        assert "Manila" in driver.wait_until(".leaflet-popup-content").text

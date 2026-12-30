@@ -89,7 +89,9 @@ class Search(JSCSSMixin, MacroElement):
                 {{this.layer.get_name()}}searchControl.on('search:locationfound', function(e) {
                     {{ reset_style(this) }}
                     {% if this.options %}
-                    e.layer.setStyle({{ this.options|tojavascript }});
+                    if (typeof e.layer.setStyle === "function") {
+                        e.layer.setStyle({{ this.options|tojavascript }});
+                    }
                     {% endif %}
                     if(e.layer._popup) {
                         e.layer.openPopup();
