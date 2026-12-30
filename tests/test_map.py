@@ -197,6 +197,11 @@ def test_popup_show():
     var {html_name} = $(`<div id="{html_name}" style="width: 100.0%; height: 100.0%;">Some text.</div>`)[0];
     {popup_name}.setContent({html_name});
     {map_name}.bindPopup({popup_name}).openPopup();
+    $(document).ready(function() {{
+        if (!{map_name}.isPopupOpen()) {{
+            {map_name}.openPopup();
+        }}
+    }});
     """.format(
         popup_name=popup.get_name(),
         html_name=list(popup.html._children.keys())[0],
