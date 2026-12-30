@@ -116,6 +116,29 @@ def test_to_escaped_json_dates(value, expected):
     assert json.loads(_to_escaped_json(value)) == expected
 
 
+@pytest.mark.parametrize(
+    "unit, expected",
+    [
+        ("D", "2020-01-02"),
+        ("s", "2020-01-02T03:04:05"),
+        ("ms", "2020-01-02T03:04:05"),
+        ("us", "2020-01-02T03:04:05"),
+        ("ns", "2020-01-02T03:04:05"),
+    ],
+)
+def test_to_escaped_json_numpy_dates(unit, expected):
+    values = np.array(["2020-01-02T03:04:05", "NaT"], dtype=f"datetime64[{unit}]")
+    assert json.loads(_to_escaped_json(values)) == [expected, None]
+    assert json.loads(_to_escaped_json(list(values))) == [expected, None]
+    template = Template("{{ values|tojson }}")
+    assert json.loads(template.render(values=values)) == [expected, None]
+
+
+def test_to_escaped_json_numpy_date_fractions():
+    value = np.datetime64("1969-12-31T23:59:59.123456789", "ns")
+    assert json.loads(_to_escaped_json(value)) == "1969-12-31T23:59:59.123456"
+
+
 @pytest.mark.parametrize("missing", [pd.NA, pd.NaT])
 def test_pandas_missing_values_render_as_null(missing):
     properties = {"value": missing, "label": "NaT"}
