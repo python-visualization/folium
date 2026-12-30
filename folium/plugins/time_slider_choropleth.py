@@ -137,7 +137,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                         }
                     },
                         click: function(e) {
-                            {{this._parent.get_name()}}.fitBounds(e.target.getBounds());
+                            e.target._map.fitBounds(e.target.getBounds());
                     }
                     });
                 };
