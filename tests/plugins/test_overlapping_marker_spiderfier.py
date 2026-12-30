@@ -4,11 +4,15 @@ Test OverlappingMarkerSpiderfier
 """
 
 import numpy as np
+import pytest
 
+from folium.features import RegularPolygonMarker
 from folium.folium import Map
 from folium.map import FeatureGroup, Marker
+from folium.plugins import BoatMarker, SemiCircle
 from folium.plugins.overlapping_marker_spiderfier import OverlappingMarkerSpiderfier
 from folium.utilities import normalize
+from folium.vector_layers import Circle, CircleMarker
 
 
 def test_oms_js_inclusion():
@@ -154,3 +158,23 @@ def test_added_to_feature_group_uses_the_map():
     for marker in inside:
         assert f"oms.addMarker({marker.get_name()});" in out
     assert f"oms.addMarker({outside.get_name()});" not in out
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        Circle([45.05, 3.05]),
+        CircleMarker([45.05, 3.05]),
+        SemiCircle([45.05, 3.05], radius=50, direction=0, arc=90),
+        RegularPolygonMarker([45.05, 3.05]),
+    ],
+)
+def test_vector_shapes_are_not_spiderfied(shape):
+    m = Map([45.05, 3.05], zoom_start=14)
+    shape.add_to(m)
+    markers = [Marker([45.05, 3.05]).add_to(m), BoatMarker([45.05, 3.05]).add_to(m)]
+    oms = OverlappingMarkerSpiderfier().add_to(m)
+
+    m.get_root().render()
+
+    assert oms.markers == markers
