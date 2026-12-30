@@ -15,16 +15,17 @@ zoom_start = 8
 folium.Map(location=[lat, lon], tiles="OpenStreetMap", zoom_start=zoom_start)
 ```
 
-```{note}
-CARTO raster basemaps (`CartoDB Positron`, `CartoDB Dark Matter`, `CartoDB Voyager`, and `basemaps.cartocdn.com` URLs) require a free API key from https://carto.com/basemaps/apikey/. Pass `api_key="YOUR_KEY"` when using a built-in `xyzservices` provider name, or include the key in your custom URL template.
+```{code-cell} ipython3
+folium.Map(location=[lat, lon], tiles="OpenStreetMap.HOT", zoom_start=zoom_start)
 ```
 
-```{code-cell} ipython3
-folium.Map(location=[lat, lon], tiles="Cartodb Positron", zoom_start=zoom_start)
-```
+CARTO basemaps such as `CartoDB Positron`, `CartoDB Dark Matter` and `CartoDB Voyager`
+require a [free API key](https://carto.com/basemaps/apikey/). Replace `YOUR_KEY` with
+your key and pass it to `TileLayer` when using a built-in provider.
 
-```{code-cell} ipython3
-folium.Map(location=[lat, lon], tiles="Cartodb dark_matter", zoom_start=zoom_start)
+```py
+tiles = folium.TileLayer("CartoDB Dark Matter", api_key="YOUR_KEY")
+folium.Map(location=[lat, lon], tiles=tiles, zoom_start=zoom_start)
 ```
 
 
@@ -35,14 +36,15 @@ You also have to provide an attribution in that case. For information how that
 url template should look like see the Leaflet documentation:
 https://leafletjs.com/reference-1.9.4.html#tilelayer.
 
-Below is an example, note the literal `{z}`, `{x}` and `{y}` in the url template.
+For a custom CARTO URL, include the key in the URL and leave the
+`{s}`, `{z}`, `{x}` and `{y}` placeholders for Leaflet to fill in.
 
-```{code-cell} ipython3
+```py
 attr = (
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
     'contributors, &copy; <a href="https://cartodb.com/attributions">CartoDB</a>'
 )
-tiles = "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png"
+tiles = "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png?key=YOUR_KEY"
 
 folium.Map(location=[lat, lon], tiles=tiles, attr=attr, zoom_start=zoom_start)
 ```
