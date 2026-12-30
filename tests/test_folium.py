@@ -663,6 +663,15 @@ class TestFolium:
         assert m.global_switches.no_touch
         assert m.global_switches.disable_3d
 
+    def test_global_switches_are_set_before_leaflet_loads(self):
+        # Leaflet reads L_NO_TOUCH and L_DISABLE_3D only once, while it loads
+        out = folium.Map(no_touch=True, disable_3d=True).get_root().render()
+        leaflet = out.index("dist/leaflet.js")
+        assert out.count("L_NO_TOUCH = true;") == 1
+        assert out.count("L_DISABLE_3D = true;") == 1
+        assert out.index("L_NO_TOUCH = true;") < leaflet
+        assert out.index("L_DISABLE_3D = true;") < leaflet
+
     def test_json_request(self):
         """Test requests for remote GeoJSON files."""
         self.m = folium.Map(zoom_start=4)

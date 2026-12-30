@@ -230,11 +230,6 @@ class Map(JSCSSMixin, Evented):
 
             <style>{{ this.glyphicons_css }}</style>
 
-            <script>
-                L_NO_TOUCH = {{ this.global_switches.no_touch |tojson}};
-                L_DISABLE_3D = {{ this.global_switches.disable_3d|tojson }};
-            </script>
-
         {% endmacro %}
 
         {% macro html(this, kwargs) %}
@@ -384,6 +379,11 @@ class Map(JSCSSMixin, Evented):
                 tiles=tiles, attr=attr, min_zoom=min_zoom, max_zoom=max_zoom
             )
             self.add_child(tile_layer, name=tile_layer.tile_name)
+
+    def _add_links_to_header(self, figure: Figure) -> None:
+        # Leaflet reads the global switches only once, while its script loads.
+        figure.header.add_child(self.global_switches, name="global_switches")
+        super()._add_links_to_header(figure)
 
     @property
     def _width_is_percent(self) -> bool:
