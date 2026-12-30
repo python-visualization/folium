@@ -1536,3 +1536,33 @@ def test_topojson_get_bounds_ignores_points_of_other_objects():
     }
     topojson = folium.TopoJson(topology, "objects.near")
     assert topojson.get_bounds() == [[50, 4], [51, 5]]
+
+
+def test_topojson_get_bounds_ignores_arcs_of_other_objects():
+    """Only the selected object's arcs and points contribute to the map bounds."""
+    topology = {
+        "type": "Topology",
+        "objects": {
+            "near": {
+                "type": "GeometryCollection",
+                "geometries": [
+                    {"type": "Point", "coordinates": [0, 0]},
+                    # -2 refers to arc 1, traversed in reverse.
+                    {"type": "MultiPolygon", "arcs": [[[-2]]]},
+                ],
+            },
+            "far": {"type": "LineString", "arcs": [0]},
+        },
+        "arcs": [
+            [[100, 20], [1, 1]],
+            [[1, 1], [0, 2], [2, 0], [0, -2], [-2, 0]],
+        ],
+        "transform": {"scale": [1, 1], "translate": [4, 50]},
+    }
+    map_ = folium.Map()
+    near = folium.TopoJson(topology, "objects.near").add_to(map_)
+    far = folium.TopoJson(topology, "objects.far")
+
+    assert near.get_bounds() == [[50, 4], [53, 7]]
+    assert map_.get_bounds() == [[50, 4], [53, 7]]
+    assert far.get_bounds() == [[70, 104], [71, 105]]
