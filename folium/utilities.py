@@ -455,6 +455,18 @@ def deep_copy(
             subitem._parent = item
             children_new[subitem.get_name()] = subitem
         item._children = children_new
+        # Children such as a chart in a popup write their content in these when
+        # rendered. The copied children write their own, so leave that content out.
+        names = {child.get_name() for child in item_original._children.values()}
+        for key in ("header", "html", "script"):
+            content = getattr(item, key, None)
+            if isinstance(content, Element):
+                content = copy.copy(content)
+                content._parent = item
+                content._children = collections.OrderedDict(
+                    (k, v) for k, v in content._children.items() if k not in names
+                )
+                setattr(item, key, content)
     for key, value in vars(item).items():
         setattr(item, key, _refer_to_copies(value, copies))
     return item
