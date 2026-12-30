@@ -145,3 +145,17 @@ def test_grouped_layer_control_exclusive_group_respects_show():
     assert f"{hidden.get_name()}.remove();" in out
     assert f"{shown.get_name()}.remove();" not in out
     assert f"{other.get_name()}.remove();" in out
+
+
+@pytest.mark.parametrize("draggable", [False, True])
+def test_grouped_layer_control_draggable(draggable):
+    m = folium.Map()
+    fg = folium.FeatureGroup(name="g1").add_to(m)
+    control = groupedlayercontrol.GroupedLayerControl(
+        groups={"groups1": [fg]}, draggable=draggable
+    ).add_to(m)
+    out = normalize(m._parent.render())
+
+    assert f"var {control.get_name()} = L.control.groupedLayers(" in out
+    expected = f"new L.Draggable({control.get_name()}.getContainer()).enable();"
+    assert (normalize(expected) in out) == draggable

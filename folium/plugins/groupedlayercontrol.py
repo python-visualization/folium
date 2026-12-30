@@ -34,6 +34,9 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
     group_checkboxes : bool, default False
         Show a checkbox next to each non-exclusive group label to toggle all
         layers in that group. Use with `exclusive_groups=False`.
+    draggable : bool, default False
+        By default the control has a fixed position. Set this argument to True
+        to allow dragging the control around.
     **kwargs
         Additional (possibly inherited) options. See
         https://leafletjs.com/reference-1.9.4.html#control-layers
@@ -55,7 +58,7 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
     _template = Template("""
         {% macro script(this,kwargs) %}
 
-            L.control.groupedLayers(
+            var {{ this.get_name() }} = L.control.groupedLayers(
                 {%- if this.base_layers %}
                 {
                     {%- for key, val in this.base_layers.items() %}
@@ -81,10 +84,15 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
             {{ val.get_name() }}.remove();
             {%- endfor %}
 
+            {%- if this.draggable %}
+            new L.Draggable({{ this.get_name() }}.getContainer()).enable();
+            {%- endif %}
+
         {% endmacro %}
         """)
 
     options: dict[str, Any]
+    draggable: bool
     base_layers: dict[str, Layer]
     layers_untoggle: list[Layer]
     grouped_overlays: dict[str, dict[str, Layer]]
@@ -95,11 +103,13 @@ class GroupedLayerControl(JSCSSMixin, MacroElement):
         exclusive_groups: bool = True,
         base_layers: Iterable[Layer] | None = None,
         group_checkboxes: bool = False,
+        draggable: bool = False,
         **kwargs: TypeJsonValue,
     ):
         super().__init__()
         self._name = "GroupedLayerControl"
         self.options = remove_empty(**kwargs)
+        self.draggable = draggable
         if exclusive_groups:
             self.options["exclusiveGroups"] = list(groups.keys())
         if group_checkboxes:
