@@ -87,6 +87,28 @@ def test_layer_control_draggable():
     assert normalize(expected) in normalize(rendered)
 
 
+def test_layer_control_remember():
+    m = Map(tiles=None)
+    base = TileLayer().add_to(m)
+    base.layer_name = "Base"
+    overlay = GeoJson({}, name="2024").add_to(m)
+    LayerControl(remember=True).add_to(m)
+    rendered = normalize(m.get_root().render())
+    expected = f"""
+        ({m.get_name()}, [
+            [["Base", {base.get_name()}],],
+            [["2024", {overlay.get_name()}],],
+        ]);
+    """
+    assert normalize(expected) in rendered
+
+
+def test_layer_control_does_not_remember_by_default():
+    m = Map()
+    LayerControl().add_to(m)
+    assert "localStorage" not in m.get_root().render()
+
+
 def test_popup_ascii():
     popup = Popup("Some text.")
     _id = list(popup.html._children.keys())[0]

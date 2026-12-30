@@ -57,3 +57,18 @@ folium.LayerControl().add_to(m)
 
 m
 ```
+
+### Remember the selected layers
+
+With `remember=True`, the browser stores which layers are selected, and selects them again when the page is opened or refreshed. Give the layers a name, because names that are generated change each time the map is created.
+
+```{code-cell} ipython3
+m = folium.Map()
+
+folium.FeatureGroup(name="Restaurants").add_to(m)
+folium.FeatureGroup(name="Museums", show=False).add_to(m)
+
+folium.LayerControl(remember=True, collapsed=False).add_to(m)
+
+m
+```

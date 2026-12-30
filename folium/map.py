@@ -330,6 +330,10 @@ class LayerControl(MacroElement):
     draggable: bool, default False
           By default the layer control has a fixed position. Set this argument
           to True to allow dragging the control around.
+    remember: bool, default False
+          Set this argument to True to store the selected layers in the
+          browser, and select them again when the page is opened or refreshed.
+          This works for the same page and the same layer names.
     **kwargs
         Additional (possibly inherited) options. See
         https://leafletjs.com/reference-1.9.4.html#control-layers
@@ -360,12 +364,56 @@ class LayerControl(MacroElement):
             new L.Draggable({{ this.get_name() }}.getContainer()).enable();
             {%- endif %}
 
+            {%- if this.remember %}
+            (function(map, groups) {
+                const allNames = groups.map((group) => group.map(([name]) => name));
+                const key = "folium_layers_" + location.pathname
+                    + JSON.stringify(allNames);
+                let selected = null;
+                try {
+                    selected = JSON.parse(localStorage.getItem(key));
+                } catch (error) {
+                    console.warn("Cannot read the selected layers.", error);
+                }
+                const isValid = Array.isArray(selected)
+                    && groups.every((group, i) => Array.isArray(selected[i]));
+                if (isValid) {
+                    groups.forEach(function(group, i) {
+                        const isSelected = ([name]) => selected[i].includes(name);
+                        group.filter((item) => !isSelected(item))
+                            .forEach(([name, layer]) => map.removeLayer(layer));
+                        group.filter(isSelected)
+                            .forEach(([name, layer]) => map.addLayer(layer));
+                    });
+                }
+                map.on("baselayerchange overlayadd overlayremove", function() {
+                    const names = groups.map((group) => group
+                        .filter(([name, layer]) => map.hasLayer(layer))
+                        .map(([name]) => name));
+                    try {
+                        localStorage.setItem(key, JSON.stringify(names));
+                    } catch (error) {
+                        console.warn("Cannot store the selected layers.", error);
+                    }
+                });
+            })({{ this._parent.get_name() }}, [
+                {%- for layers in (this.base_layers, this.overlays) %}
+                [
+                    {%- for name, layer in layers.items() %}
+                    [{{ name|tojson }}, {{ layer }}],
+                    {%- endfor %}
+                ],
+                {%- endfor %}
+            ]);
+            {%- endif %}
+
         {% endmacro %}
         """)
 
     _parent: Element
     options: dict[str, TypeJsonValueNoNone]
     draggable: bool
+    remember: bool
     base_layers: OrderedDict[str, str]
     overlays: OrderedDict[str, str]
 
@@ -375,6 +423,7 @@ class LayerControl(MacroElement):
         collapsed: bool = True,
         autoZIndex: bool = True,
         draggable: bool = False,
+        remember: bool = False,
         **kwargs: TypeJsonValue,
     ):
         super().__init__()
@@ -383,6 +432,7 @@ class LayerControl(MacroElement):
             position=position, collapsed=collapsed, autoZIndex=autoZIndex, **kwargs
         )
         self.draggable = draggable
+        self.remember = remember
         self.base_layers = OrderedDict()
         self.overlays = OrderedDict()
 
