@@ -1,5 +1,6 @@
 import math
 import warnings
+from collections.abc import Callable, Sequence
 from typing import Any, SupportsFloat, TypeVar
 
 from folium.elements import JSCSSMixin
@@ -21,6 +22,14 @@ def _validate_weight(value: SupportsFloat) -> float:
     if not math.isfinite(weight):
         raise ValueError("Heat map weights must be finite (no NaNs or infinities).")
     return weight
+
+
+def _validate_point(
+    point: Sequence[float], convert_weight: Callable[[float], float] = _validate_weight
+) -> list[float]:
+    if len(point) not in (2, 3):
+        raise ValueError("Expected [lat, lng] or [lat, lng, weight] points.")
+    return validate_location(point[:2]) + [convert_weight(w) for w in point[2:]]
 
 
 class HeatMap(JSCSSMixin, Layer):
@@ -102,13 +111,7 @@ class HeatMap(JSCSSMixin, Layer):
                 return weights.setdefault(weight, weight)
             return weights.get(weight, weight)
 
-        self.data = [
-            validate_location(line[:2]) + [convert_weight(w) for w in line[2:]]
-            for line in data  # noqa: E999
-        ]
-        widths = {len(row) for row in self.data}
-        if not widths <= {2, 3}:
-            raise ValueError("Expected [lat, lng] or [lat, lng, weight] points.")
+        self.data = [_validate_point(line, convert_weight) for line in data]
         if kwargs.pop("max_val", None):
             warnings.warn(
                 "The `max_val` parameter is no longer necessary. "
