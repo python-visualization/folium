@@ -11,20 +11,20 @@ The class needs at least two arguments to be instantiated.
 ```ipython3
 styledict = {
     '0': {
-        '2017-1-1': {'color': 'ffffff', 'opacity': 1},
-        '2017-1-2': {'color': 'fffff0', 'opacity': 1},
+        '1483228800': {'color': '#ffffff', 'opacity': 1},
+        '1483315200': {'color': '#fffff0', 'opacity': 1},
         ...
         },
     ...,
     'n': {
-        '2017-1-1': {'color': 'ffffff', 'opacity': 1},
-        '2017-1-2': {'color': 'fffff0', 'opacity': 1},
+        '1483228800': {'color': '#ffffff', 'opacity': 1},
+        '1483315200': {'color': '#fffff0', 'opacity': 1},
         ...
         }
 }
 ```
 
-In the above dictionary, the keys are the feature-ids.
+In the above dictionary, the keys are the feature-ids. The keys of the inner dictionaries are times in seconds since the epoch, for example `'1483228800'` for January 1, 2017 (UTC).
 
 Using both color and opacity gives us the ability to simultaneously visualize two features on the choropleth. I typically use color to visualize the main feature (like, average height) and opacity to visualize how many measurements were in that group.
 
