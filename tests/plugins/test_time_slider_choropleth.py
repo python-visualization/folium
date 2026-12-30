@@ -395,3 +395,14 @@ def test_dates_in_the_timezone_of_the_reader(first_day, timezone):
     """
     env = {**os.environ, "TZ": timezone}
     subprocess.run(["node"], input=format_date + check, text=True, check=True, env=env)
+
+
+@pytest.mark.parametrize("key", [str, float])
+def test_fractional_seconds_in_chronological_order(key):
+    data = {"type": "FeatureCollection", "features": []}
+    times = [10.5, 2.75, 2.25]
+    styles = {"a": {key(time): {} for time in times}}
+    plugin = TimeSliderChoropleth(data, styles, init_timestamp=-1)
+
+    assert plugin.timestamps == [key(2.25), key(2.75), key(10.5)]
+    assert plugin.timestamps[plugin.init_timestamp] == key(10.5)
