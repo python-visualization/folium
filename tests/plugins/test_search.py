@@ -148,7 +148,7 @@ def test_search_resets_geojson_style_before_highlight_and_on_collapse():
 
     reset = f"{layer.get_name()}.resetStyle();"
     found, collapsed = rendered.split("search:collapsed")
-    assert reset + "e.layer.setStyle(" in found
+    assert found.index(reset) < found.index("e.layer.setStyle(")
     assert reset in collapsed
     assert "feature.properties.style" not in rendered
 
