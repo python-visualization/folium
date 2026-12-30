@@ -56,6 +56,8 @@ def test_validate_location(location):
         [0],
         ["hi"],
         "hi",
+        "12",
+        b"12",
         ("lat", "lon"),
         Marker,
         (Marker, Marker),

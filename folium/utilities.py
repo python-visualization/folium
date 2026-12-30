@@ -72,6 +72,8 @@ def validate_location(location: Sequence[float]) -> list[float]:
         location = np.squeeze(location).tolist()
     elif pd is not None and isinstance(location, pd.Series):
         location = location.tolist()
+    if isinstance(location, (str, bytes)):
+        raise TypeError("Expected a (lat, lon) pair, got a single string or bytes.")
     if not hasattr(location, "__len__"):
         raise TypeError(
             "Location should be a sized variable, "
