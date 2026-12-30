@@ -273,6 +273,23 @@ def test_include_once():
     assert rendered.count(abc) == 1, "Includes should happen only once per class"
 
 
+@pytest.mark.parametrize(
+    "layer, leaflet_class",
+    [
+        (GeoJson({"type": "Point", "coordinates": [0, 0]}), "L.GeoJSON"),
+        (folium.WmsTileLayer("https://example.com/wms", "a"), "L.TileLayer.WMS"),
+    ],
+    ids=["GeoJson", "WmsTileLayer"],
+)
+def test_include_with_other_leaflet_name(layer, leaflet_class):
+    m = Map(tiles=None)
+    layer.add_to(m)
+    type(layer).include(abc="MY BEAUTIFUL SENTINEL")
+    rendered = m.get_root().render()
+    Class._includes.clear()
+    assert f"{leaflet_class}.include(" in rendered
+
+
 @pytest.mark.parametrize("value", [0, 2.5])
 def test_popup_number(value):
     popup = Popup(value)

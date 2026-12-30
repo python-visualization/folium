@@ -55,6 +55,11 @@ class Class(MacroElement):
     """The root class of the leaflet class hierarchy"""
 
     _includes: defaultdict[type, dict[str, Any]] = defaultdict(dict)
+    # Leaflet classes that have another name than the Folium class.
+    _leaflet_names: dict[str, str] = {
+        "GeoJson": "GeoJSON",
+        "WmsTileLayer": "TileLayer.WMS",
+    }
 
     @classmethod
     def include(cls, **kwargs: Any) -> None:
@@ -68,7 +73,7 @@ class Class(MacroElement):
     def leaflet_class_name(self) -> str:
         # TODO: I did not check all Folium classes to see if
         # this holds up. This breaks at least for CustomIcon.
-        return f"L.{self._name}"
+        return f"L.{self._leaflet_names.get(self._name, self._name)}"
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         figure = self.get_root()
