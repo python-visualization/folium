@@ -1091,6 +1091,8 @@ class TopoJson(JSCSSMixin, Layer):
         Ex: 'objects.myobject'.
     style_function: function, default None
         A function mapping a TopoJson geometry to a style dict.
+    highlight_function: function, default None
+        A function mapping a TopoJson geometry to a style dict for mouse events.
     name : string, default None
         The name of the Layer, as it will appear in LayerControls
     overlay : bool, default True
@@ -1143,6 +1145,22 @@ class TopoJson(JSCSSMixin, Layer):
                 {%- if this.smooth_factor is not none %}
                     smoothFactor: {{ this.smooth_factor|tojson }},
                 {%- endif %}
+                {%- if this.highlight %}
+                    onEachFeature: function(feature, layer) {
+                        if (typeof layer.setStyle !== "function") {
+                            return;
+                        }
+                        layer.on({
+                            mouseover: function() {
+                                layer.setStyle(feature.properties.highlight);
+                            },
+                            mouseout: function() {
+                                {{ this.get_name() }}.resetStyle(layer);
+                                layer.setStyle(feature.properties.style);
+                            },
+                        });
+                    },
+                {%- endif %}
                 }
             );
             {{ this.get_name() }}.setStyle(function(feature) {
@@ -1162,6 +1180,8 @@ class TopoJson(JSCSSMixin, Layer):
     data: Any
     object_path: str
     style_function: Callable[[Any], dict[str, Any]]
+    highlight: bool
+    highlight_function: Callable[[Any], dict[str, Any]]
     smooth_factor: float | None
 
     def __init__(
@@ -1176,6 +1196,7 @@ class TopoJson(JSCSSMixin, Layer):
         smooth_factor: float | None = None,
         tooltip: str | Tooltip | None = None,
         popup: str | Tooltip | None = None,
+        highlight_function: Callable[[Any], dict[str, Any]] | None = None,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "TopoJson"
@@ -1208,6 +1229,9 @@ class TopoJson(JSCSSMixin, Layer):
         )
 
         self.style_function = style_function or (lambda x: {})
+        self.highlight = highlight_function is not None
+        if highlight_function is not None:
+            self.highlight_function = highlight_function
 
         self.smooth_factor = smooth_factor
 
@@ -1221,7 +1245,7 @@ class TopoJson(JSCSSMixin, Layer):
             self.add_child(Popup(popup))
 
     def style_data(self) -> None:
-        """Applies self.style_function to each feature of self.data."""
+        """Applies the style and highlight functions to each feature of self.data."""
 
         # Write the styles into copies of the dicts on the object path, the
         # geometries and their properties, so the dict that was passed in is
@@ -1242,6 +1266,8 @@ class TopoJson(JSCSSMixin, Layer):
             properties["style"] = dict(properties.get("style") or {})
             feature["properties"] = properties
             properties["style"].update(self.style_function(feature))
+            if self.highlight:
+                properties["highlight"] = dict(self.highlight_function(feature))
 
     def _get_geometries(self) -> list:
         """Return the selected TopoJSON object as a list of geometries."""
@@ -1945,6 +1971,7 @@ class Choropleth(FeatureGroup):
                 topojson,
                 style_function=style_function,
                 smooth_factor=smooth_factor,
+                highlight_function=highlight_function if highlight else None,
             )
         else:
             self.geojson = GeoJson(

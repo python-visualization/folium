@@ -110,6 +110,66 @@ def test_topojson_style_does_not_change_input_data(properties):
     assert topology == original
 
 
+def test_topojson_highlight_function():
+    """The highlight of each geometry is stored next to its style."""
+    topology = {
+        "type": "Topology",
+        "objects": {
+            "shapes": {
+                "type": "GeometryCollection",
+                "geometries": [
+                    {"type": "Polygon", "arcs": [[0]], "properties": {"width": 3}},
+                    {"type": "Polygon", "arcs": [[0]], "properties": {"width": 5}},
+                ],
+            }
+        },
+        "arcs": [[[0, 0], [1, 0], [0, 1], [-1, -1]]],
+        "transform": {"scale": [1, 1], "translate": [0, 0]},
+    }
+    original = copy.deepcopy(topology)
+
+    map_ = folium.Map()
+    plain = folium.TopoJson(topology, "objects.shapes").add_to(map_)
+    highlighted = folium.TopoJson(
+        topology,
+        "objects.shapes",
+        highlight_function=lambda feature: {"weight": feature["properties"]["width"]},
+    ).add_to(map_)
+
+    out = map_.get_root().render()
+
+    assert [g["properties"]["highlight"] for g in highlighted._get_geometries()] == [
+        {"weight": 3},
+        {"weight": 5},
+    ]
+    assert all("highlight" not in g["properties"] for g in plain._get_geometries())
+    assert out.count("mouseover: function()") == 1
+    assert topology == original
+
+
+@pytest.mark.parametrize("highlight", [True, False])
+def test_choropleth_topojson_highlight(highlight):
+    """Choropleth passes `highlight` on when it uses a TopoJson layer."""
+    topology = {
+        "type": "Topology",
+        "objects": {"shape": {"type": "Polygon", "arcs": [[0]]}},
+        "arcs": [[[0, 0], [1, 0], [0, 1], [0, 0]]],
+    }
+    choropleth = folium.Choropleth(
+        topology,
+        topojson="objects.shape",
+        line_weight=1,
+        fill_opacity=0.5,
+        highlight=highlight,
+    ).add_to(folium.Map())
+
+    choropleth.get_root().render()
+
+    properties = choropleth.geojson.data["objects"]["shape"]["properties"]
+    expected = {"weight": 3, "fillOpacity": 0.7} if highlight else None
+    assert properties.get("highlight") == expected
+
+
 @pytest.mark.parametrize(
     "geometries, transform",
     [
