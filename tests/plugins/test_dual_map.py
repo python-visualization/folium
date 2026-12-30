@@ -288,3 +288,25 @@ def test_dual_map_handler_uses_marker_on_same_map(method):
             pin, _ = side._children.values()
             callback = f"() => {pin.get_name()}.openPopup()"
             assert html.count(f'{side.get_name()}.{method}("click",{callback});') == 1
+
+
+@pytest.mark.parametrize("lazy", [False, True])
+@pytest.mark.parametrize(
+    "chart_class, function",
+    [(folium.Vega, "vega_parse"), (folium.VegaLite, "vegaEmbed")],
+)
+def test_dual_map_chart_in_popup(chart_class, function, lazy):
+    """The popup on each map only has its own chart, also when rendered again."""
+    m = folium.plugins.DualMap((0, 0), tiles=None)
+    popup = folium.Popup("some text", lazy=lazy)
+    chart_class({}).add_to(popup)
+    folium.Marker((0, 0), popup=popup).add_to(m)
+
+    for _ in range(2):
+        out = m.get_root().render()
+        assert out.count("some text") == 2
+        assert len(re.findall(rf"(?<!function ){function}\(", out)) == 2
+        for side in (m.m1, m.m2):
+            marker = next(iter(side._children.values()))
+            chart = next(iter(next(iter(marker._children.values()))._children.values()))
+            assert out.count(f'<div id="{chart.get_name()}"></div>') == 1
