@@ -39,7 +39,7 @@ def test_timestamped_wms_tile_layers_respects_show():
 
     assert ".addTo(" not in wrapped(hidden)
     assert f"{shown.get_name()}.addTo({m.get_name()});" in wrapped(shown)
-    assert f'"Hidden" : {hidden.get_name()},' in out
+    assert f'.addOverlay({hidden.get_name()},"Hidden");' in out
 
 
 @pytest.mark.parametrize("in_group", [False, True])

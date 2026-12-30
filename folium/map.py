@@ -329,23 +329,18 @@ class LayerControl(MacroElement):
 
     _template = Template("""
         {% macro script(this,kwargs) %}
-            var {{ this.get_name() }}_layers = {
-                base_layers : {
-                    {%- for key, val in this.base_layers.items() %}
-                    {{ key|tojson }} : {{val}},
-                    {%- endfor %}
-                },
-                overlays :  {
-                    {%- for key, val in this.overlays.items() %}
-                    {{ key|tojson }} : {{val}},
-                    {%- endfor %}
-                },
-            };
             let {{ this.get_name() }} = L.control.layers(
-                {{ this.get_name() }}_layers.base_layers,
-                {{ this.get_name() }}_layers.overlays,
-                {{ this.options|tojavascript }}
-            ).addTo({{this._parent.get_name()}});
+                null, null, {{ this.options|tojavascript }}
+            );
+            {#- Add the layers one by one. As keys of an object, names like "2024"
+                would come first, whatever their position. #}
+            {%- for key, val in this.base_layers.items() %}
+            {{ this.get_name() }}.addBaseLayer({{ val }}, {{ key|tojson }});
+            {%- endfor %}
+            {%- for key, val in this.overlays.items() %}
+            {{ this.get_name() }}.addOverlay({{ val }}, {{ key|tojson }});
+            {%- endfor %}
+            {{ this.get_name() }}.addTo({{ this._parent.get_name() }});
 
             {%- if this.draggable %}
             new L.Draggable({{ this.get_name() }}.getContainer()).enable();
