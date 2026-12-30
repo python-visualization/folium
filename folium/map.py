@@ -82,14 +82,23 @@ class Class(MacroElement):
         ), "You cannot render this Element if it is not in a Figure."
         if self.includes:
             stmt = IncludeStatement(self.leaflet_class_name, **self.includes)
+            name = self._name + "_includes"
+            rendered = list(figure.script._children)
+            if name in rendered:
+                # It stays where it is, before the first element of the class.
+                index = None
+            elif self.get_name() in rendered:
+                # This figure was rendered before without the include.
+                index = rendered.index(self.get_name())
+            else:
+                index = -1
             # A bit weird. I tried adding IncludeStatement directly to both
             # figure and script, but failed. So we render this ourself.
             figure.script.add_child(
                 Element(stmt._template.render(this=stmt, kwargs=self.includes)),
                 # make sure each class include gets rendered only once
-                name=self._name + "_includes",
-                # make sure this renders before the element itself
-                index=-1,
+                name=name,
+                index=index,
             )
         super().render(**kwargs)
 
