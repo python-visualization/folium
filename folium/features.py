@@ -522,8 +522,9 @@ class GeoJson(Layer):
     tooltip: GeoJsonTooltip, Tooltip or str, default None
         Display a text when hovering over the object. Can utilize the data,
         see folium.GeoJsonTooltip for info on how to do that.
-    popup: GeoJsonPopup, optional
-        Show a different popup for each feature by passing a GeoJsonPopup object.
+    popup: GeoJsonPopup, Popup or str, default None
+        Show a popup when clicking on the object. Pass a GeoJsonPopup to show
+        a different popup for each feature.
     marker: Circle, CircleMarker or Marker, optional
         If your data contains Point geometry, you can format the markers by passing a Circle,
         CircleMarker or Marker object with your wanted options. The `style_function` and
@@ -737,7 +738,7 @@ class GeoJson(Layer):
         smooth_factor: float | None = None,
         tooltip: "str | Tooltip | GeoJsonTooltip | None" = None,
         embed: bool = True,
-        popup: "GeoJsonPopup | None" = None,
+        popup: "str | Popup | GeoJsonPopup | None" = None,
         zoom_on_click: bool = False,
         on_each_feature: JsCode | None = None,
         marker: Marker | None = None,
@@ -789,6 +790,8 @@ class GeoJson(Layer):
             self.add_child(Tooltip(tooltip))
         if isinstance(popup, (GeoJsonPopup, Popup)):
             self.add_child(popup)
+        elif isinstance(popup, str):
+            self.add_child(Popup(popup))
 
     def process_data(self, data: Any) -> dict[str, Any]:
         """Convert an unknown data input into a geojson dictionary."""

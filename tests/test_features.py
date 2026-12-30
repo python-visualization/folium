@@ -195,6 +195,29 @@ def test_topojson_popup(popup):
     assert f"{topojson.get_name()}.bindPopup(" in map_.get_root().render()
 
 
+@pytest.mark.parametrize(
+    "popup", [folium.GeoJsonPopup(fields=["name"]), Popup("hello"), "hello"]
+)
+def test_geojson_popup(popup):
+    """GeoJson accepts the same kinds of popup as TopoJson does."""
+    feature = {
+        "type": "Feature",
+        "properties": {"name": "hello"},
+        "geometry": {"type": "LineString", "coordinates": [[0, 0], [1, 1]]},
+    }
+
+    map_ = folium.Map()
+    geojson = GeoJson(feature, popup=popup).add_to(map_)
+
+    children = list(geojson._children.values())
+    assert len(children) == 1
+    assert isinstance(children[0], (folium.GeoJsonPopup, Popup))
+    rendered = map_.get_root().render()
+    assert f"{geojson.get_name()}.bindPopup(" in rendered
+    if isinstance(children[0], Popup):
+        assert ">hello</div>" in rendered
+
+
 @pytest.mark.parametrize("as_filename", [False, True])
 def test_topojson_from_str(as_filename):
     """TopoJson accepts a TopoJSON string or a filename, as documented."""
