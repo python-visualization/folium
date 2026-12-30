@@ -1,6 +1,7 @@
 import base64
 import io
 import os
+from pathlib import Path
 
 from PIL import Image
 
@@ -54,3 +55,30 @@ def test_heat_map_with_weights(driver):
         screenshot_expected = Image.open(f)
         if list(screenshot.getdata()) != list(screenshot_expected.getdata()):
             assert False, "screenshot is not as expected"
+
+
+def test_heat_map_with_zero_weights(driver):
+    """Points with weight 0 don't hide another point at the same place."""
+    m = folium.Map((0, 0), zoom_start=8, tiles=None)
+    heat_map = HeatMap([(0, 0, 0), (0, 0, 0), (0, 0, 1)]).add_to(m)
+    # Use the script in this repository instead of the one on the CDN.
+    script = Path(folium.__file__).parent / "templates" / "leaflet_heat.min.js"
+    heat_map.add_js_link("leaflet-heat.js", script.as_uri())
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        canvas = driver.wait_until("canvas.leaflet-heatmap-layer")
+        driver.verify_js_logs()
+    max_alpha = driver.execute_script(
+        """
+        const canvas = arguments[0];
+        const {data} = canvas.getContext("2d")
+            .getImageData(0, 0, canvas.width, canvas.height);
+        let max = 0;
+        for (let i = 3; i < data.length; i += 4) {
+            max = Math.max(max, data[i]);
+        }
+        return max;
+        """,
+        canvas,
+    )
+    assert max_alpha > 200
