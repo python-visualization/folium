@@ -144,8 +144,8 @@ class DualMap(JSCSSMixin, MacroElement):
 
     def _add(self, once: bool, **event_map: JsCode) -> None:
         for event_type, handler in event_map.items():
-            self.m1.add_child(EventHandler(event_type, handler, once))
-            self.m2.add_child(EventHandler(event_type, handler, once))
+            # Copy the handler with the layers so JsCode refers to each map's own layers.
+            self.add_child(EventHandler(event_type, handler, once))
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         super().render(**kwargs)
