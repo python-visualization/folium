@@ -17,6 +17,7 @@ Plugins
   plugins/grouped_layer_control
   plugins/heatmap
   plugins/heatmap_with_time
+  plugins/legend
   plugins/locate_control
   plugins/marker_cluster
   plugins/mini_map
@@ -78,6 +79,8 @@ Plugins
       - A tiny, simple and fast heatmap plugin.
     * - :doc:`Heatmap with Time <plugins/heatmap_with_time>`
       - Create a time-aware heatmap.
+    * - :doc:`Legend <plugins/legend>`
+      - Add a legend that explains the colors on the map.
     * - :doc:`Locate Control <plugins/locate_control>`
       - Geolocate a user over an encrypted connection.
     * - :doc:`Marker Cluster <plugins/marker_cluster>`
