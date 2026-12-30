@@ -315,6 +315,7 @@ class WmsTileLayer(Layer):
         **kwargs: TypeJsonValue,
     ):
         super().__init__(name=name, overlay=overlay, control=control, show=show)
+        self._name = "WmsTileLayer"
         self.url = url
         kwargs["format"] = fmt
         # leave out an empty filter
