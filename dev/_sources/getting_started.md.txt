@@ -58,14 +58,19 @@ m.save("index.html")
 Choosing a tileset
 ------------------
 
-The default tiles are set to `OpenStreetMap`, but a selection of tilesets are also built in.
-
-```{note}
-Since September 2026, CARTO basemaps require a free API key (https://carto.com/basemaps/apikey/). Pass `api_key="YOUR_KEY"` to `folium.Map(..., tiles="cartodb positron", api_key="YOUR_KEY")` or `folium.TileLayer(...)`, otherwise CARTO returns placeholder "API KEY REQUIRED" tiles.
-```
+The default tiles are `OpenStreetMap`. To try another built-in tileset, pass its name to `tiles`.
 
 ```{code-cell} ipython3
-folium.Map((45.5236, -122.6750), tiles="cartodb positron")
+folium.Map((45.5236, -122.6750), tiles="OpenStreetMap.HOT")
+```
+
+CARTO basemaps require a [free API key](https://carto.com/basemaps/apikey/).
+Replace `YOUR_KEY` with your key when creating the `TileLayer`.
+Anyone who can view the exported HTML can see the key.
+
+```py
+tiles = folium.TileLayer("CartoDB Positron", api_key="YOUR_KEY")
+folium.Map((45.5236, -122.6750), tiles=tiles)
 ```
 
 You can also pass any tileset as a url template. Choose one from https://leaflet-extras.github.io/leaflet-providers/preview/
@@ -159,7 +164,7 @@ file paths and dictionaries.
 ```{code-cell} ipython3
 import requests
 
-m = folium.Map(tiles="cartodbpositron")
+m = folium.Map()
 
 geojson_data = requests.get(
     "https://raw.githubusercontent.com/python-visualization/folium-example-data/main/world_countries.json"
