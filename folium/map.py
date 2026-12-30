@@ -742,6 +742,14 @@ class Popup(MacroElement):
 
         {{ this._parent.get_name() }}.bindPopup({{ this.get_name() }})
         {% if this.show %}.openPopup(){% endif %};
+        {% if this.show %}
+            {# A group is added to the map after its layers, so try again later. #}
+            $(document).ready(function() {
+                if (!{{ this._parent.get_name() }}.isPopupOpen()) {
+                    {{ this._parent.get_name() }}.openPopup();
+                }
+            });
+        {% endif %}
 
         {% if not lazy %}
         {% for name, element in this.script._children.items() %}
