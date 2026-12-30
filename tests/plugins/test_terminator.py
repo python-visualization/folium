@@ -20,5 +20,13 @@ def test_terminator():
     expected = normalize(tmpl.render(this=t))
     assert expected in out
 
+    # Verify that the regions keep moving.
+    expected = normalize(f"""
+        setInterval(function() {{
+            {t.get_name()}.setTime();
+        }}, 10000);
+    """)
+    assert expected in out
+
     bounds = m.get_bounds()
     assert bounds == [[None, None], [None, None]], bounds

@@ -13,7 +13,11 @@ class Terminator(JSCSSMixin, MacroElement):
 
     _template = Template("""
         {% macro script(this, kwargs) %}
-            L.terminator().addTo({{this._parent.get_name()}});
+            var {{ this.get_name() }} = L.terminator().addTo({{this._parent.get_name()}});
+            // The plugin doesn't move the regions itself. This sets the current time.
+            setInterval(function() {
+                {{ this.get_name() }}.setTime();
+            }, 10000);
         {% endmacro %}
         """)
 
