@@ -3,9 +3,11 @@ from typing import Any, cast
 from jinja2 import Template
 
 from folium.elements import Element, JSCSSMixin, MacroElement
+from folium.features import RegularPolygonMarker
 from folium.folium import Map
 from folium.map import Marker
 from folium.utilities import TypeJsonValue, get_obj_in_upper_tree, parse_options
+from folium.vector_layers import Circle, CircleMarker
 
 
 class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
@@ -20,6 +22,7 @@ class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
     Simply add the plugin to the map using `oms.add_to(map)`. All markers below the
     plugin's parent are handled, so add it to a FeatureGroup to only spiderfy the
     markers in that group. Add the plugin after the markers it should handle.
+    Vector shapes such as `Circle` and `CircleMarker` stay where they are.
 
     Parameters
     ----------
@@ -105,6 +108,9 @@ class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
     def _get_all_markers(self, element: Element) -> list[Marker]:
         markers: list[Marker] = []
         for child in element._children.values():
+            if isinstance(child, (Circle, CircleMarker, RegularPolygonMarker)):
+                # These are vector layers in Leaflet, which the plugin can't handle.
+                continue
             if isinstance(child, Marker):
                 markers.append(child)
             elif hasattr(child, "_children"):
