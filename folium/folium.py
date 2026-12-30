@@ -322,7 +322,6 @@ class Map(JSCSSMixin, Evented):
         super().__init__()
         self._name = "Map"
 
-        self._png_image: bytes | None = None
         self.png_enabled = png_enabled
 
         if location is None:
@@ -421,41 +420,39 @@ class Map(JSCSSMixin, Evented):
 
         """
 
-        if self._png_image is None:
-            if driver is None:
-                from selenium import webdriver
-                from selenium.webdriver.firefox.options import Options
+        if driver is None:
+            from selenium import webdriver
+            from selenium.webdriver.firefox.options import Options
 
-                options = Options()
-                options.add_argument("--headless")
-                driver = webdriver.Firefox(options=options)
+            options = Options()
+            options.add_argument("--headless")
+            driver = webdriver.Firefox(options=options)
 
-            if size is None:
-                driver.fullscreen_window()
-            else:
-                window_size = driver.execute_script(
-                    """
-                    return [window.outerWidth - window.innerWidth + arguments[0],
-                      window.outerHeight - window.innerHeight + arguments[1]];
-                    """,
-                    *size,
-                )
-                driver.set_window_size(*window_size)
-            from selenium.webdriver.support.ui import WebDriverWait
+        if size is None:
+            driver.fullscreen_window()
+        else:
+            window_size = driver.execute_script(
+                """
+                return [window.outerWidth - window.innerWidth + arguments[0],
+                  window.outerHeight - window.innerHeight + arguments[1]];
+                """,
+                *size,
+            )
+            driver.set_window_size(*window_size)
+        from selenium.webdriver.support.ui import WebDriverWait
 
-            html = self.get_root().render()
-            with temp_html_filepath(html) as fname:
-                # We need the tempfile to avoid JS security issues.
-                driver.get(f"file:///{fname}")
-                WebDriverWait(driver, delay).until(
-                    lambda _driver: _driver.execute_script("return document.readyState")
-                    == "complete"
-                )
-                div = driver.find_element("class name", "folium-map")
-                png = div.screenshot_as_png
-                driver.quit()
-            self._png_image = png
-        return self._png_image
+        html = self.get_root().render()
+        with temp_html_filepath(html) as fname:
+            # We need the tempfile to avoid JS security issues.
+            driver.get(f"file:///{fname}")
+            WebDriverWait(driver, delay).until(
+                lambda _driver: _driver.execute_script("return document.readyState")
+                == "complete"
+            )
+            div = driver.find_element("class name", "folium-map")
+            png = div.screenshot_as_png
+            driver.quit()
+        return png
 
     def _repr_png_(self) -> bytes | None:
         """Displays the PNG Map in a Jupyter notebook."""
