@@ -574,3 +574,9 @@ def test_mercator_transform_invalid_resampling():
     data = np.zeros((4, 2))
     with pytest.raises(ValueError, match="Invalid resampling method"):
         mercator_transform(data, (0, 60), resampling="cubic")  # type: ignore[arg-type]
+
+
+def test_mercator_transform_invalid_origin():
+    data = np.zeros((4, 2))
+    with pytest.raises(ValueError, match="Invalid origin"):
+        mercator_transform(data, (0, 60), origin="sideways")
