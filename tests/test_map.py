@@ -508,6 +508,23 @@ def test_custom_pane_show():
     assert normalize(rendered) == normalize(expected)
 
 
+@pytest.mark.parametrize("option", ["autoPan", "auto_pan"])
+@pytest.mark.parametrize("auto_pan", [False, True])
+def test_marker_auto_pan(option, auto_pan):
+    m = Map(tiles=None)
+    marker = Marker([0, 0], draggable=True, **{option: auto_pan}).add_to(m)
+    script = marker._template.module.script(marker)
+    assert f'"autoPan": {str(auto_pan).lower()}' in script
+    assert '"draggable": true' in script
+    m.get_root().render()
+
+
+@pytest.mark.parametrize("draggable", [False, True])
+def test_marker_auto_pan_default(draggable):
+    marker = Marker([0, 0], draggable=draggable)
+    assert marker.options.get("autoPan") is (True if draggable else None)
+
+
 def test_marker_valid_location():
     m = Map()
     marker = Marker()

@@ -648,7 +648,9 @@ class Marker(MacroElement):
         self._name = "Marker"
         self.location = validate_location(location) if location is not None else None
         self.options = remove_empty(
-            draggable=draggable or None, autoPan=draggable or None, **kwargs
+            draggable=draggable or None,
+            autoPan=kwargs.pop("autoPan", draggable or None),
+            **kwargs,
         )
         # this attribute is not used by Marker, but by GeoJson
         self.icon = None
