@@ -1332,6 +1332,32 @@ def test_choropleth_decimal_values(use_jenks):
     assert [actual(f) for f in features] == [expected(f) for f in features]
 
 
+def test_geojson_decimal_bounds():
+    line = json.loads(
+        '{"type": "LineString", "coordinates": [[4.7, 52], [11, 48.3]]}',
+        parse_float=Decimal,
+    )
+    m = Map()
+    layer = GeoJson(line).add_to(m)
+
+    expected = [[48.3, 4.7], [52, 11]]
+    assert layer.get_bounds() == expected
+    assert json.loads(json.dumps(m.get_bounds())) == expected
+
+
+def test_geojson_decimal_bounds_with_numpy_scalars():
+    line = {
+        "type": "LineString",
+        "coordinates": [
+            [np.int64(11), np.float32(48)],
+            [Decimal("4.7"), Decimal("48.0000001")],
+        ],
+    }
+    bounds = GeoJson(line).get_bounds()
+    assert bounds == [[48, 4.7], [48.0000001, 11]]
+    assert bounds[0][0] < bounds[1][0]
+
+
 def test_geojson_decimal_properties():
     class Table:
         __geo_interface__ = {

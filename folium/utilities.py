@@ -10,6 +10,7 @@ import tempfile
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypeVar, cast
 from urllib.parse import urlparse, uses_netloc, uses_params, uses_relative
 
@@ -334,6 +335,10 @@ def mercator_transform(
     return out
 
 
+# Check built-in numeric types first to avoid a numbers.Real lookup for each point.
+_COORD_TYPES = (float, int, Decimal, numbers.Real)
+
+
 def iter_coords(obj: Any) -> Iterator[tuple[float, ...]]:
     """
     Returns all the coordinate tuples from a geometry or feature.
@@ -350,7 +355,7 @@ def iter_coords(obj: Any) -> Iterator[tuple[float, ...]]:
     else:
         coords = obj.get("coordinates", [])
     for coord in coords:
-        if isinstance(coord, numbers.Real):
+        if isinstance(coord, _COORD_TYPES):
             if isinstance(coords, np.ndarray):
                 coords = coords.tolist()
             yield tuple(coords)
@@ -370,14 +375,20 @@ def get_bounds(
     """
     bounds: list[list[float | None]] = [[None, None], [None, None]]
     for point in iter_coords(locations):
+        # Avoid mixed Decimal comparisons and preserve precision next to float32.
+        x, y = point[0], point[1]
+        if isinstance(x, Decimal):
+            x = np.float64(x)
+        if isinstance(y, Decimal):
+            y = np.float64(y)
         bounds = [
             [
-                none_min(bounds[0][0], point[0]),
-                none_min(bounds[0][1], point[1]),
+                none_min(bounds[0][0], x),
+                none_min(bounds[0][1], y),
             ],
             [
-                none_max(bounds[1][0], point[0]),
-                none_max(bounds[1][1], point[1]),
+                none_max(bounds[1][0], x),
+                none_max(bounds[1][1], y),
             ],
         ]
     if lonlat:
