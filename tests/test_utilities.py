@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from folium import FeatureGroup, Map, Marker, Popup
+from folium.elements import ElementAddToElement
 from folium.utilities import (
     JsCode,
     _is_url,
@@ -265,6 +266,20 @@ def test_deep_copy():
             check(child, child_copy)
 
     check(m, m_copy)
+
+
+@pytest.mark.parametrize("parent", [FeatureGroup(), Map(tiles=None)])
+def test_deep_copy_keeps_explicit_add_to(parent):
+    # Only Layer.render reserves the layer's "<name>_add" key.
+    key = "custom" if isinstance(parent, FeatureGroup) else parent.get_name() + "_add"
+    child = ElementAddToElement("marker", "group").add_to(parent, name=key)
+    copied = deep_copy(parent)
+
+    (child_copy,) = copied._children.values()
+    assert child_copy is not child
+    assert child_copy._parent is copied
+    assert child_copy.element_name == "marker"
+    assert child_copy.element_parent_name == "group"
 
 
 def test_get_obj_in_upper_tree():

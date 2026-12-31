@@ -154,6 +154,10 @@ class DualMap(JSCSSMixin, MacroElement):
             if isinstance(layer, Layer) and isinstance(layer_copy, Layer):
                 # Another control may have taken the layer after it was copied.
                 layer_copy.control = layer.control
+                if layer_copy.show != layer.show:
+                    # m2 has already rendered the layer with its previous visibility.
+                    layer_copy.show = layer.show
+                    layer_copy.render(**kwargs)
 
         for child, name, index in self.children_for_m2:
             if child._id in self.children_for_m2_copied:
@@ -164,7 +168,7 @@ class DualMap(JSCSSMixin, MacroElement):
                 child_copy.reset()
             self.m2.add_child(child_copy, name, index)
             # m2 has already been rendered, so render the child here:
-            child_copy.render()
+            child_copy.render(**kwargs)
             self.children_for_m2_copied.append(child._id)
 
         self._keep_copies_in_front()

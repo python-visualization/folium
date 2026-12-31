@@ -443,14 +443,26 @@ def deep_copy(
     same dictionary when copying items that refer to each other, such as a
     plugin and its layer.
     """
+    # Local imports avoid a circular dependency.
+    from folium.elements import ElementAddToElement
+    from folium.map import Layer
+
     if copies is None:
         copies = {}
     item = copy.copy(item_original)
     item._id = uuid.uuid4().hex
     copies[item_original] = item
-    if hasattr(item, "_children") and len(item._children) > 0:
+    if hasattr(item, "_children"):
+        # Even an initially hidden layer can gain children on a later render.
         children_new = collections.OrderedDict()
-        for subitem_original in item._children.values():
+        for name, subitem_original in item._children.items():
+            # Layer.render creates its own addTo call for the new parent.
+            if (
+                isinstance(subitem_original, ElementAddToElement)
+                and isinstance(item_original, Layer)
+                and name == item_original.get_name() + "_add"
+            ):
+                continue
             subitem = deep_copy(subitem_original, copies)
             subitem._parent = item
             children_new[subitem.get_name()] = subitem
