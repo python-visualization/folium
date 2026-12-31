@@ -2,9 +2,10 @@ from typing import Any
 
 from folium.elements import JSCSSMixin
 from folium.features import GeoJson
+from folium.folium import Map
 from folium.map import Layer
 from folium.template import Template
-from folium.utilities import get_bounds
+from folium.utilities import get_bounds, get_obj_in_upper_tree
 
 
 class TimeSliderChoropleth(JSCSSMixin, Layer):
@@ -147,7 +148,13 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
             var {{ this.get_name() }} = L.geoJson(
                 {{ this.data|tojson }},
-                {onEachFeature: onEachFeature}
+                {
+                    {% if this.prefer_canvas %}
+                    // The styles are set on SVG elements.
+                    renderer: L.svg(),
+                    {% endif %}
+                    onEachFeature: onEachFeature
+                }
             );
 
             {{ this.get_name() }}.setStyle(function(feature) {
@@ -212,6 +219,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
     timestamps: list[Any]
     styledict: dict[str, dict[Any, Any]]
     init_timestamp: int
+    prefer_canvas: bool
 
     def __init__(
         self,
@@ -267,6 +275,13 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         if init_timestamp < 0:
             init_timestamp = len(timestamps) + init_timestamp
         self.init_timestamp = init_timestamp
+        self.prefer_canvas = False
+
+    def render(self, **kwargs: Any) -> None:  # type: ignore[override]
+        parent_map = get_obj_in_upper_tree(self, Map)
+        assert isinstance(parent_map, Map)
+        self.prefer_canvas = bool(parent_map.options.get("prefer_canvas"))
+        super().render(**kwargs)
 
     def _get_self_bounds(self) -> list[list[float | None]]:
         """
