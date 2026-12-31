@@ -1115,13 +1115,13 @@ class TopoJson(JSCSSMixin, Layer):
     Examples
     --------
     >>> # Providing file that shall be embedded.
-    >>> TopoJson(open("foo.json"), "object.myobject")
+    >>> TopoJson(open("foo.json"), "objects.myobject")
     >>> # Providing filename.
-    >>> TopoJson("foo.json", "object.myobject")
+    >>> TopoJson("foo.json", "objects.myobject")
     >>> # Providing dict.
-    >>> TopoJson(json.load(open("foo.json")), "object.myobject")
+    >>> TopoJson(json.load(open("foo.json")), "objects.myobject")
     >>> # Providing string.
-    >>> TopoJson(open("foo.json").read(), "object.myobject")
+    >>> TopoJson(open("foo.json").read(), "objects.myobject")
 
     >>> # Provide a style_function that color all states green but Alabama.
     >>> style_function = lambda x: {
@@ -1129,7 +1129,7 @@ class TopoJson(JSCSSMixin, Layer):
     ...         "#0000ff" if x["properties"]["name"] == "Alabama" else "#00ff00"
     ...     )
     ... }
-    >>> TopoJson(topo_json, "object.myobject", style_function=style_function)
+    >>> TopoJson(topo_json, "objects.myobject", style_function=style_function)
 
     """
 
