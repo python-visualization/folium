@@ -173,6 +173,13 @@ class Layer(Evented):
                 ),
                 name=self.get_name() + "_add",
             )
+        elif self._children.pop(self.get_name() + "_add", None) is not None:
+            # Both the child and its script survive a previous render with show=True.
+            figure = self.get_root()
+            if isinstance(figure, Figure):
+                figure.script._children.pop(
+                    f"{self.get_name()}_add_to_{self._parent.get_name()}", None
+                )
         self._show_colormaps_with_layer()
         super().render(**kwargs)
 
