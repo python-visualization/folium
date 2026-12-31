@@ -79,6 +79,19 @@ def test_layer_control_render():
     assert layer_control.overlays == {"Layer3": "layer3"}
 
 
+def test_layer_visibility_on_repeated_render():
+    m = Map(tiles=None)
+    layer = folium.FeatureGroup(name="Cycling").add_to(m)
+    control = LayerControl().add_to(m)
+    add_layer = f"{layer.get_name()}.addTo({m.get_name()});"
+
+    for show in (True, False, False, True):
+        layer.show = show
+        rendered = m.get_root().render()
+        assert rendered.count(add_layer) == int(show)
+        assert control.overlays == {"Cycling": layer.get_name()}
+
+
 def test_layer_control_draggable():
     m = Map(tiles=None)
     layer_control = LayerControl(draggable=True).add_to(m)
