@@ -1303,10 +1303,18 @@ class TopoJson(JSCSSMixin, Layer):
         )
         scale, translate = transform["scale"], transform["translate"]
 
-        xmin, xmax, ymin, ymax = None, None, None, None
-
-        positions = []
+        xmin: float | None = None
+        xmax: float | None = None
+        ymin: float | None = None
+        ymax: float | None = None
         arc_indices: set[int] = set()
+
+        def update_bounds(x: float, y: float) -> None:
+            nonlocal xmin, xmax, ymin, ymax
+            xmin = none_min(x, xmin)
+            xmax = none_max(x, xmax)
+            ymin = none_min(y, ymin)
+            ymax = none_max(y, ymax)
 
         def collect_arcs(arcs: Iterable[Any]) -> None:
             for index in arcs:
@@ -1319,9 +1327,11 @@ class TopoJson(JSCSSMixin, Layer):
         # Points hold their own (quantized) position instead of referring to arcs.
         def collect_geometry(geometry: dict[str, Any]) -> None:
             if geometry.get("type") == "Point":
-                positions.append(tuple(geometry["coordinates"][:2]))
+                point = geometry["coordinates"]
+                update_bounds(point[0], point[1])
             elif geometry.get("type") == "MultiPoint":
-                positions.extend(tuple(c[:2]) for c in geometry["coordinates"])
+                for point in geometry["coordinates"]:
+                    update_bounds(point[0], point[1])
             collect_arcs(geometry.get("arcs", ()))
             for child in geometry.get("geometries", ()):
                 collect_geometry(child)
@@ -1331,16 +1341,11 @@ class TopoJson(JSCSSMixin, Layer):
 
         for index in arc_indices:
             x, y = 0, 0
-            for dx, dy, *_ in self.data["arcs"][index]:
-                x = x + dx if is_quantized else dx
-                y = y + dy if is_quantized else dy
-                positions.append((x, y))
+            for point in self.data["arcs"][index]:
+                x = x + point[0] if is_quantized else point[0]
+                y = y + point[1] if is_quantized else point[1]
+                update_bounds(x, y)
 
-        for x, y in positions:
-            xmin = none_min(x, xmin)
-            xmax = none_max(x, xmax)
-            ymin = none_min(y, ymin)
-            ymax = none_max(y, ymax)
         if xmin is None:
             return [[None, None], [None, None]]
         return [

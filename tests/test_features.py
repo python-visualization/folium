@@ -1649,3 +1649,33 @@ def test_topojson_get_bounds_ignores_arcs_of_other_objects():
     assert near.get_bounds() == [[50, 4], [53, 7]]
     assert map_.get_bounds() == [[50, 4], [53, 7]]
     assert far.get_bounds() == [[70, 104], [71, 105]]
+
+
+@pytest.mark.parametrize(
+    "transform, expected",
+    [
+        (None, [[-5, -4], [7, 5]]),
+        ({"scale": [2, 0.5], "translate": [10, 40]}, [[37.5, 2], [43.5, 26]]),
+    ],
+)
+def test_topojson_bounds_mix_points_and_independent_arcs(transform, expected):
+    """Combine point extrema with arcs whose delta origins reset independently."""
+    topology = {
+        "type": "Topology",
+        "objects": {
+            "route": {
+                "type": "GeometryCollection",
+                "geometries": [
+                    {"type": "Point", "coordinates": [2, -5]},
+                    {"type": "MultiPoint", "coordinates": [[-4, 2, 9], [0, 7, 8]]},
+                    {"type": "MultiLineString", "arcs": [[0], [-2], [1]]},
+                ],
+            }
+        },
+        "arcs": [[[1, 2], [2, 3]], [[5, 1], [3, -1]]],
+    }
+    if transform is not None:
+        topology["transform"] = transform
+
+    layer = folium.TopoJson(topology, "objects.route")
+    assert layer.get_bounds() == expected
