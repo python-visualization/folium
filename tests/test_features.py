@@ -1433,6 +1433,30 @@ def test_choropleth_break_colors(use_jenks, bins, expected):
             assert layer.color_scale.rgb_hex_str(value) == colors[group]
 
 
+def test_choropleth_preserves_integer_breaks():
+    """Adjacent integer measurements should remain on opposite sides of a break."""
+    start = 2**53
+    values = [start, start + 1, start + 2, start + 3]
+    features = [
+        {
+            "type": "Feature",
+            "id": str(i),
+            "properties": {},
+            "geometry": {"type": "Point", "coordinates": [i, 0]},
+        }
+        for i in range(len(values))
+    ]
+    layer = Choropleth(
+        {"type": "FeatureCollection", "features": features},
+        data={str(i): value for i, value in enumerate(values)},
+        key_on="feature.id",
+        bins=values,
+    )
+    colors = color_brewer("Blues", n=3)
+    for feature, group in zip(features, [0, 1, 2, 2]):
+        assert layer.geojson.style_function(feature)["fillColor"] == colors[group]
+
+
 VEGA_SCRIPT_PAYLOAD = "</script><script>alert(1)</script>"
 
 
