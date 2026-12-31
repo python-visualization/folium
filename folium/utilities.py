@@ -266,9 +266,7 @@ def mercator_transform(
 
     """
     if origin not in ("upper", "lower"):
-        raise ValueError(
-            f"Invalid origin: {origin!r}. Expected 'upper' or 'lower'."
-        )
+        raise ValueError(f"Invalid origin: {origin!r}. Expected 'upper' or 'lower'.")
     if resampling not in ("linear", "nearest"):
         raise ValueError(
             f"Invalid resampling method: {resampling!r}. Expected 'linear' or 'nearest'."
