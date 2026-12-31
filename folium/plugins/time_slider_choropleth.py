@@ -137,7 +137,9 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                         }
                     },
                         click: function(e) {
-                            e.target._map.fitBounds(e.target.getBounds());
+                            if (e.target.getBounds) {
+                                e.target._map.fitBounds(e.target.getBounds());
+                            }
                     }
                     });
                 };
@@ -153,8 +155,17 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
             });
 
             let onOverlayAdd = function(e) {
+                let setPathId = function(layer, id) {
+                    if (layer instanceof L.LayerGroup) {
+                        // a GeometryCollection has a layer for each geometry
+                        layer.eachLayer((child) => setPathId(child, id));
+                    } else if (layer instanceof L.Path) {
+                        // a point is drawn as a marker, which has no path
+                        layer._path.id = id;
+                    }
+                }
                 {{ this.get_name() }}.eachLayer(function (layer) {
-                    layer._path.id = '{{ this.get_name() }}-feature-' + layer.feature.id;
+                    setPathId(layer, '{{ this.get_name() }}-feature-' + layer.feature.id);
                 });
 
                 $("#slider_{{ this.get_name() }}").show();
