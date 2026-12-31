@@ -152,3 +152,16 @@ def test_tojson_filter_with_numpy_values():
     template = Template("{{ value|tojson }}")
     result = template.render(value={"bounds": np.array([[1, 2], [3, 4]])})
     assert json.loads(result) == {"bounds": [[1, 2], [3, 4]]}
+
+
+@pytest.mark.parametrize(
+    "key,expected",
+    [
+        ('a"b', r'"a\"b"'),
+        (r"a\b", r'"a\\b"'),
+        ("a\nb", r'"a\nb"'),
+        ("</script>", r'"\u003c/script\u003e"'),
+    ],
+)
+def test_tojavascript_escapes_dict_keys(key, expected):
+    assert tojavascript({key: 1}) == "{\n  " + expected + ": 1,\n}"

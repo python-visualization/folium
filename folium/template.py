@@ -20,7 +20,7 @@ def tojavascript(obj: str | JsCode | dict | list | Element) -> str:
         out = ["{\n"]
         for key, value in obj.items():
             if isinstance(key, str):
-                out.append(f'  "{camelize(key)}": ')
+                out.append(f"  {_to_escaped_json(camelize(key))}: ")
             else:
                 out.append(f"  {key}: ")
             out.append(tojavascript(value))
