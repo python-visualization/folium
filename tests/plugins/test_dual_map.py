@@ -132,6 +132,20 @@ def test_dual_map_layer_visibility_on_repeated_render(initially_shown):
             assert control.overlays == {"Cycling": group.get_name()}
 
 
+def test_dual_map_timestamped_wms_visibility_on_repeated_render():
+    m = folium.plugins.DualMap(tiles=None)
+    layer = folium.WmsTileLayer("https://example.com/wms", layers="a").add_to(m)
+    folium.plugins.TimestampedWmsTileLayers(layer).add_to(m)
+
+    for show in (True, False, True):
+        layer.show = show
+        out = m.get_root().render()
+        for side, wms in ((m.m1, layer), (m.m2, m._copies_for_m2[layer])):
+            # Both the original layer and its time wrapper honor the show flag.
+            add_layer = f"{wms.get_name()}.addTo({side.get_name()});"
+            assert out.count(add_layer) == (2 if show else 0)
+
+
 def test_dual_map_passes_render_kwargs_to_shared_layers():
     class CustomGroup(folium.FeatureGroup):
         def render(self, **kwargs):

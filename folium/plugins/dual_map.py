@@ -11,6 +11,22 @@ from folium.template import Template
 from folium.utilities import JsCode, TypeBoundsReturn, deep_copy, none_max, none_min
 
 
+class _DualMapFigure(Figure):
+    """Update existing copies before the maps and their plugins render."""
+
+    def __init__(self, copies: dict[Element, Element]):
+        super().__init__()
+        self._copies = copies
+
+    def render(self, **kwargs: Any) -> str:
+        for layer, layer_copy in self._copies.items():
+            if isinstance(layer, Layer) and isinstance(layer_copy, Layer):
+                # Controls and plugins can also depend on these flags.
+                layer_copy.control = layer.control
+                layer_copy.show = layer.show
+        return super().render(**kwargs)
+
+
 class DualMap(JSCSSMixin, MacroElement):
     """Create two maps in the same window.
 
@@ -100,7 +116,7 @@ class DualMap(JSCSSMixin, MacroElement):
             position="absolute",
             **kwargs,
         )
-        figure = Figure()
+        figure = _DualMapFigure(self._copies_for_m2)
         figure.add_child(self.m1)
         figure.add_child(self.m2)
         # Important: add self to Figure last.
@@ -149,15 +165,6 @@ class DualMap(JSCSSMixin, MacroElement):
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         super().render(**kwargs)
-
-        for layer, layer_copy in self._copies_for_m2.items():
-            if isinstance(layer, Layer) and isinstance(layer_copy, Layer):
-                # Another control may have taken the layer after it was copied.
-                layer_copy.control = layer.control
-                if layer_copy.show != layer.show:
-                    # m2 has already rendered the layer with its previous visibility.
-                    layer_copy.show = layer.show
-                    layer_copy.render(**kwargs)
 
         for child, name, index in self.children_for_m2:
             if child._id in self.children_for_m2_copied:
