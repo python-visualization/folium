@@ -10,6 +10,7 @@ import math
 import operator
 import os
 import warnings
+from bisect import bisect_right
 from collections.abc import Callable, Iterable, Sequence
 from decimal import Decimal
 from typing import Any, TypeAlias, get_args
@@ -1884,7 +1885,7 @@ class Choropleth(FeatureGroup):
                 bin_edges = np.array(jenks_breaks(real_values, bins), dtype=float)
                 # Jenks breaks are inclusive upper bounds. Move each inner
                 # edge up one float so values on the break keep their class
-                # in both the color scale and the np.digitize lookup below.
+                # in both the color scale and the feature lookup below.
                 bin_edges[1:-1] = np.nextafter(bin_edges[1:-1], np.inf)
             else:
                 _, bin_edges = np.histogram(real_values, bins=bins)
@@ -1912,13 +1913,9 @@ class Choropleth(FeatureGroup):
                 caption=legend_name,
             )
 
-            # then we 'correct' the last edge for numpy digitize
-            # (we add a very small amount to fake an inclusive right interval)
-            increasing = bin_edges[0] <= bin_edges[-1]
-            bin_edges = bin_edges.astype(float)
-            bin_edges[-1] = np.nextafter(
-                bin_edges[-1], (1 if increasing else -1) * np.inf
-            )
+            # Values are already range-checked. Only the inner breaks are
+            # needed, keeping integer edges exact and the last bin inclusive.
+            breaks = bin_edges[1:-1].tolist()
 
             key_on = key_on[8:] if key_on.startswith("feature.") else key_on
 
@@ -1944,7 +1941,10 @@ class Choropleth(FeatureGroup):
                 if np.isnan(value_of_x):
                     return nan_fill_color, nan_fill_opacity
 
-                color_idx = np.digitize(value_of_x, bin_edges, right=False) - 1
+                # NumPy scalars can downcast Python breaks during comparison.
+                if isinstance(value_of_x, np.generic):
+                    value_of_x = value_of_x.item()
+                color_idx = bisect_right(breaks, value_of_x)
                 return color_range[color_idx], fill_opacity
 
         else:
