@@ -221,6 +221,14 @@ def test_get_bounds_numpy_coordinate_arrays(dtype):
     assert get_bounds(geometry, lonlat=True) == [[48, 4], [52, 11]]
 
 
+def test_get_bounds_geometry_without_coordinates():
+    # A geometry dict without coordinates has no points to bound, like a
+    # feature whose geometry is None; it must not crash on the dict keys.
+    assert get_bounds({"type": "Point"}, lonlat=True) == [[None, None], [None, None]]
+    feature = {"type": "Feature", "geometry": {"type": "Point"}, "properties": {}}
+    assert get_bounds(feature, lonlat=True) == [[None, None], [None, None]]
+
+
 def test_mercator_transform_keeps_integer_dtype():
     # A uint8 image must stay uint8, otherwise write_png treats the result as
     # float data and stretches every channel to its maximum.
