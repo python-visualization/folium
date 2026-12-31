@@ -1345,6 +1345,19 @@ def test_geojson_decimal_bounds():
     assert json.loads(json.dumps(m.get_bounds())) == expected
 
 
+def test_geojson_decimal_bounds_with_numpy_scalars():
+    line = {
+        "type": "LineString",
+        "coordinates": [
+            [np.int64(11), np.float32(48)],
+            [Decimal("4.7"), Decimal("48.0000001")],
+        ],
+    }
+    bounds = GeoJson(line).get_bounds()
+    assert bounds == [[48, 4.7], [48.0000001, 11]]
+    assert bounds[0][0] < bounds[1][0]
+
+
 def test_geojson_decimal_properties():
     class Table:
         __geo_interface__ = {
