@@ -17,11 +17,9 @@ class FastMarkerCluster(MarkerCluster):
     Using FastMarkerCluster it is possible to render 000's of
     points far quicker than the MarkerCluster class.
 
-    Be aware that the FastMarkerCluster class passes an empty
-    list to the parent class' __init__ method during initialisation.
-    This means that the add_child method is never called, and
-    no reference to any marker data are retained. Methods such
-    as get_bounds() are therefore not available when using it.
+    Markers are created in the browser. In Python, get_bounds() uses
+    the latitude and longitude in each data row, ignoring additional
+    values passed to the callback.
 
     Parameters
     ----------
@@ -120,4 +118,4 @@ class FastMarkerCluster(MarkerCluster):
         in the form [[lat_min, lon_min], [lat_max, lon_max]].
 
         """
-        return get_bounds([row[:2] for row in self.data])
+        return get_bounds(self.data)
