@@ -206,8 +206,7 @@ uses a text node so a station label containing markup stays plain text.
 
 ```python
 class ClusterSnapshots(MacroElement):
-    _template = Template(
-        """
+    _template = Template("""
         {% macro script(this, kwargs) %}
         (function () {
             const clock = {{ this._parent.get_name() }}.timeDimension;
@@ -239,8 +238,7 @@ class ClusterSnapshots(MacroElement):
             display(clock.getCurrentTime());
         })();
         {% endmacro %}
-        """
-    )
+        """)
 
     def __init__(self, snapshots, clusters):
         super().__init__()
