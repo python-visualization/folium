@@ -348,7 +348,7 @@ def iter_coords(obj: Any) -> Iterator[tuple[float, ...]]:
     elif "geometries" in obj:
         coords = obj["geometries"]
     else:
-        coords = obj.get("coordinates", obj)
+        coords = obj.get("coordinates", [])
     for coord in coords:
         if isinstance(coord, numbers.Real):
             if isinstance(coords, np.ndarray):
