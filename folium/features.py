@@ -1343,6 +1343,11 @@ class TopoJson(JSCSSMixin, Layer):
             ymax = none_max(y, ymax)
         if xmin is None:
             return [[None, None], [None, None]]
+        # A negative scale reverses the order of the bounds on that axis.
+        if scale[0] < 0:
+            xmin, xmax = xmax, xmin
+        if scale[1] < 0:
+            ymin, ymax = ymax, ymin
         return [
             [translate[1] + scale[1] * ymin, translate[0] + scale[0] * xmin],
             [translate[1] + scale[1] * ymax, translate[0] + scale[0] * xmax],
