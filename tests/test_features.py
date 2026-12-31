@@ -324,13 +324,21 @@ def test_topojson_get_bounds_from_dict_subclass():
     assert topojson.get_bounds() == [[50, 4], [51, 5]]
 
 
-def test_topojson_get_bounds_with_transform():
+@pytest.mark.parametrize(
+    "scale, translate",
+    [
+        ([0.1, 0.1], [4, 50]),
+        ([0.1, -0.1], [4, 51]),
+        ([-0.1, 0.1], [5, 50]),
+    ],
+)
+def test_topojson_get_bounds_with_transform(scale, translate):
     """The arcs hold scaled offsets if there is a transform."""
     topology = {
         "type": "Topology",
         "objects": {"shape": {"type": "Polygon", "arcs": [[0]]}},
         "arcs": [[[0, 0], [0, 10], [10, 0], [0, -10], [-10, 0]]],
-        "transform": {"scale": [0.1, 0.1], "translate": [4, 50]},
+        "transform": {"scale": scale, "translate": translate},
     }
 
     topojson = folium.TopoJson(topology, "objects.shape")
