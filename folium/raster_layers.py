@@ -589,6 +589,10 @@ class ImageOverlay(Layer):
         corners: TypeBounds | None = None,
         **kwargs: TypeJsonValue,
     ):
+        if origin not in ("upper", "lower"):
+            raise ValueError(
+                f"Invalid origin: {origin!r}. Expected 'upper' or 'lower'."
+            )
         super().__init__(name=name, overlay=overlay, control=control, show=show)
         self._name = "ImageOverlay"
         self.corners = None
