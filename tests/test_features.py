@@ -548,6 +548,12 @@ def test_divicon():
 
 
 # ColorLine.
+@pytest.mark.parametrize("colors", [[1], [1, 2, 100], [None]])
+def test_color_line_requires_one_value_per_segment(colors):
+    with pytest.raises(ValueError, match="Expected 2 color values"):
+        folium.ColorLine([(0, 0), (0, 1), (0, 2)], iter(colors))
+
+
 def test_color_line():
     m = Map([22.5, 22.5], zoom_start=3)
     color_line = folium.ColorLine(
