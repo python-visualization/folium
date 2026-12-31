@@ -51,7 +51,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         {
             {# strings, to match the keys of styledict: 1.0 would become 1 as a number #}
             let timestamps = {{ this.timestamps|map("string")|list|tojson }};
-            let styledict = {{ this.styledict|tojson }};
+            let styledict = {{ this._style_data()|tojson }};
             let current_timestamp = timestamps[{{ this.init_timestamp }}];
 
             function selectFeature(id) {
@@ -267,6 +267,13 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
         if init_timestamp < 0:
             init_timestamp = len(timestamps) + init_timestamp
         self.init_timestamp = init_timestamp
+
+    def _style_data(self) -> dict[str, dict[str, Any]]:
+        """Use the same string keys as the slider before JSON sorts the keys."""
+        return {
+            feature_id: {str(time): style for time, style in styles.items()}
+            for feature_id, styles in self.styledict.items()
+        }
 
     def _get_self_bounds(self) -> list[list[float | None]]:
         """

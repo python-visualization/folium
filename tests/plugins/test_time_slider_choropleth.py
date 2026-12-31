@@ -460,3 +460,17 @@ def test_fractional_seconds_in_chronological_order(key):
 
     assert plugin.timestamps == [key(2.25), key(2.75), key(10.5)]
     assert plugin.timestamps[plugin.init_timestamp] == key(10.5)
+
+
+@pytest.mark.parametrize("timestamp", [np.int64(86400), "86400"])
+def test_timestamp_keys_match_slider_labels(timestamp):
+    data = {"type": "FeatureCollection", "features": []}
+    styles = {"a": {0: {"color": "red"}, timestamp: {"color": "blue"}}}
+    plugin = TimeSliderChoropleth(data, styles).add_to(folium.Map())
+    script = plugin._template.module.script(plugin)
+
+    assert 'let timestamps = ["0", "86400"];' in script
+    assert (
+        'let styledict = {"a": {"0": {"color": "red"}, "86400": {"color": "blue"}}};'
+        in script
+    )
