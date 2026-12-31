@@ -7,7 +7,7 @@ x = np.linspace(0, 2 * np.pi, 300)
 
 lats = 20 * np.cos(x)
 lons = 20 * np.sin(x)
-colors = np.sin(5 * x)
+colors = np.sin(5 * x[:-1])  # One value per segment.
 ```
 
 ```{code-cell} ipython3

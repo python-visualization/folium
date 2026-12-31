@@ -2288,6 +2288,11 @@ class ColorLine(FeatureGroup):
         self._name = "ColorLine"
         coords = validate_locations(positions)
         colors = [missing_to_nan(color) for color in colors]
+        n_segments = len(coords) - 1
+        if len(colors) != n_segments:
+            raise ValueError(
+                f"Expected {n_segments} color values (one per segment), got {len(colors)}."
+            )
         real_colors = [color for color in colors if not math.isnan(color)]
         if not real_colors:
             # There are no values to color, so there is nothing to draw.
