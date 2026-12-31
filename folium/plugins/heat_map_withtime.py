@@ -142,7 +142,7 @@ class HeatMapWithTime(JSCSSMixin, Layer):
                 _getDataForTime: function(time) {
                     delete this._currentTimeData.data;
                     this._currentTimeData.data = [];
-                    var data = this.data[time-1];
+                    var data = this.data[time-1] || [];  // there may be no frames
                     for (var i = 0; i < data.length; i++) {
                         this._currentTimeData.data.push({
                                 lat: data[i][0],

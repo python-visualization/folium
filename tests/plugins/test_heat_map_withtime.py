@@ -3,6 +3,8 @@ Test HeatMapWithTime
 ------------
 """
 
+import shutil
+import subprocess
 from collections import defaultdict
 
 import numpy as np
@@ -219,3 +221,22 @@ def test_heat_map_with_time_gradient(gradient):
     plugins.HeatMapWithTime([[[48.0, 5.0]]], gradient=gradient).add_to(m)
     out = normalize(m._parent.render())
     assert 'gradient: {0.4: "blue",1.0: "red",}' in out
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+def test_heat_map_with_time_without_frames():
+    header = plugins.HeatMapWithTime([])._template.module.header()
+    get_data = header[
+        header.index("_getDataForTime: function") : header.index(
+            "L.Control.TimeDimension"
+        )
+    ]
+    check = f"""
+        const assert = require("assert");
+        const extend = (methods) => methods;
+        const layer = extend({{ {get_data}
+        Object.assign(layer, {{data: [], _currentTimeData: {{}}, fire() {{}}}});
+        layer._getDataForTime(1);
+        assert.deepStrictEqual(layer._currentTimeData.data, []);
+    """
+    subprocess.run(["node"], input=check, text=True, check=True)
