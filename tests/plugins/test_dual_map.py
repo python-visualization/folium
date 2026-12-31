@@ -116,6 +116,50 @@ def test_dual_map_layer_control_order():
     assert overlays(m.m2) == ["first", "second", "right only", "third"]
 
 
+@pytest.mark.parametrize("initially_shown", [True, False])
+def test_dual_map_layer_visibility_on_repeated_render(initially_shown):
+    m = folium.plugins.DualMap(tiles=None)
+    layer = folium.FeatureGroup(name="Cycling", show=initially_shown).add_to(m)
+    folium.LayerControl().add_to(m)
+
+    for show in (initially_shown, not initially_shown, False, True):
+        layer.show = show
+        out = m.get_root().render()
+        for side in (m.m1, m.m2):
+            group, control = side._children.values()
+            add_layer = f"{group.get_name()}.addTo({side.get_name()});"
+            assert out.count(add_layer) == int(show)
+            assert control.overlays == {"Cycling": group.get_name()}
+
+
+def test_dual_map_timestamped_wms_visibility_on_repeated_render():
+    m = folium.plugins.DualMap(tiles=None)
+    layer = folium.WmsTileLayer("https://example.com/wms", layers="a").add_to(m)
+    folium.plugins.TimestampedWmsTileLayers(layer).add_to(m)
+
+    for show in (True, False, True):
+        layer.show = show
+        out = m.get_root().render()
+        for side, wms in ((m.m1, layer), (m.m2, m._copies_for_m2[layer])):
+            # Both the original layer and its time wrapper honor the show flag.
+            add_layer = f"{wms.get_name()}.addTo({side.get_name()});"
+            assert out.count(add_layer) == (2 if show else 0)
+
+
+def test_dual_map_passes_render_kwargs_to_shared_layers():
+    class CustomGroup(folium.FeatureGroup):
+        def render(self, **kwargs):
+            self.render_kwargs = kwargs
+            super().render(**kwargs)
+
+    m = folium.plugins.DualMap(tiles=None)
+    layer = CustomGroup().add_to(m)
+    for show, detail in ((True, "low"), (False, "high")):
+        layer.show = show
+        m.get_root().render(detail=detail)
+        assert m._copies_for_m2[layer].render_kwargs == {"detail": detail}
+
+
 def test_dual_map_colormap_in_layer():
     """The copy for the second map gets its own legend, on the second map."""
     m = folium.plugins.DualMap((0, 0), tiles=None)
