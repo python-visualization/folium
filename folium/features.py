@@ -1941,6 +1941,9 @@ class Choropleth(FeatureGroup):
                 if np.isnan(value_of_x):
                     return nan_fill_color, nan_fill_opacity
 
+                # NumPy scalars can downcast Python breaks during comparison.
+                if isinstance(value_of_x, np.generic):
+                    value_of_x = value_of_x.item()
                 color_idx = bisect_right(breaks, value_of_x)
                 return color_range[color_idx], fill_opacity
 

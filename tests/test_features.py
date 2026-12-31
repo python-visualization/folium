@@ -1433,10 +1433,15 @@ def test_choropleth_break_colors(use_jenks, bins, expected):
             assert layer.color_scale.rgb_hex_str(value) == colors[group]
 
 
-def test_choropleth_preserves_integer_breaks():
-    """Adjacent integer measurements should remain on opposite sides of a break."""
-    start = 2**53
-    values = [start, start + 1, start + 2, start + 3]
+@pytest.mark.parametrize(
+    "values, bins",
+    [
+        (list(range(2**53, 2**53 + 4)), list(range(2**53, 2**53 + 4))),
+        ([np.float32(1), 1.5, 2, 3], [0, 1.00000001, 2, 3]),
+    ],
+)
+def test_choropleth_preserves_break_precision(values, bins):
+    """Comparisons must not round breaks to the precision of a feature value."""
     features = [
         {
             "type": "Feature",
@@ -1450,7 +1455,7 @@ def test_choropleth_preserves_integer_breaks():
         {"type": "FeatureCollection", "features": features},
         data={str(i): value for i, value in enumerate(values)},
         key_on="feature.id",
-        bins=values,
+        bins=bins,
     )
     colors = color_brewer("Blues", n=3)
     for feature, group in zip(features, [0, 1, 2, 2]):
