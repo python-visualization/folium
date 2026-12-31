@@ -44,7 +44,7 @@ class HeatMap(JSCSSMixin, Layer):
         You can also provide a numpy.array of shape (n,2) or (n,3).
     name : string, default None
         The name of the Layer, as it will appear in LayerControls.
-    min_opacity  : default 1.
+    min_opacity : default 0.5
         The minimum opacity the heat will start at.
     max_zoom : default 18
         Zoom level where the points reach maximum intensity (as intensity
