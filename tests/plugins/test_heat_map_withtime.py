@@ -45,7 +45,7 @@ def test_heat_map_with_time():
         );
         {{this._parent.get_name()}}.timeDimension = {{this.get_name()}}_timeDimension;
 
-        var {{this._control_name}} = new L.Control.TimeDimensionCustom({{ this.index|tojson }}, {
+        var {{this._control_name}} = new L.Control.TimeDimensionHeatMap({{ this.index|tojson }}, {
             timeDimension: {{this.get_name()}}_timeDimension,
             autoPlay: {{this.auto_play}},
             backwardButton: {{this.backward_button}},
@@ -178,7 +178,7 @@ def test_heat_map_with_time_numpy_and_pandas_input():
     expected_data = "[[[48.0,5.0],[49.0,6.0]],[[48.5,5.5],[49.5,6.5]]]"
     assert f"new TDHeatmap({expected_data}," in out
     expected_index = '["2020-01-01 00:00:00","2020-01-02 00:00:00"]'
-    assert f"new L.Control.TimeDimensionCustom({expected_index}," in out
+    assert f"new L.Control.TimeDimensionHeatMap({expected_index}," in out
     assert hm.get_bounds() == [[48.0, 5.0], [49.5, 6.5]]
 
     frames = [

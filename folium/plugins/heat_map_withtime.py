@@ -160,7 +160,7 @@ class HeatMapWithTime(JSCSSMixin, Layer):
                 }
             });
 
-            L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
+            L.Control.TimeDimensionHeatMap = L.Control.TimeDimension.extend({
                 initialize: function(index, options) {
                     var playerOptions = {
                         buffer: 1,
@@ -186,7 +186,7 @@ class HeatMapWithTime(JSCSSMixin, Layer):
             );
             {{this.parent_map.get_name()}}.timeDimension = {{this.get_name()}}_timeDimension;
 
-            var {{this._control_name}} = new L.Control.TimeDimensionCustom({{ this.index|tojson }}, {
+            var {{this._control_name}} = new L.Control.TimeDimensionHeatMap({{ this.index|tojson }}, {
                 timeDimension: {{this.get_name()}}_timeDimension,
                 autoPlay: {{this.auto_play}},
                 backwardButton: {{this.backward_button}},
@@ -233,7 +233,7 @@ class HeatMapWithTime(JSCSSMixin, Layer):
             "https://cdn.jsdelivr.net/npm/iso8601-js-period@0.2.1/iso8601.min.js",
         ),
         (
-            "leaflet.timedimension.min.js",
+            "leaflet.timedimension",
             "https://cdn.jsdelivr.net/npm/leaflet-timedimension@1.1.1/dist/leaflet.timedimension.min.js",
         ),
         (
@@ -247,7 +247,7 @@ class HeatMapWithTime(JSCSSMixin, Layer):
     ]
     default_css = [
         (
-            "leaflet.timedimension.control.min.css",
+            "leaflet.timedimension_css",
             "https://cdn.jsdelivr.net/npm/leaflet-timedimension@1.1.1/dist/leaflet.timedimension.control.css",
         )
     ]
