@@ -265,6 +265,10 @@ def mercator_transform(
     See https://en.wikipedia.org/wiki/Web_Mercator for more details.
 
     """
+    if origin not in ("upper", "lower"):
+        raise ValueError(
+            f"Invalid origin: {origin!r}. Expected 'upper' or 'lower'."
+        )
     if resampling not in ("linear", "nearest"):
         raise ValueError(
             f"Invalid resampling method: {resampling!r}. Expected 'linear' or 'nearest'."
