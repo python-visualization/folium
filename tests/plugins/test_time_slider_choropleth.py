@@ -252,6 +252,60 @@ def test_click_zooms_the_map_when_added_to_a_feature_group():
     subprocess.run(["node"], input=handlers + check, text=True, check=True)
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+def test_click_on_a_point():
+    data = {"type": "FeatureCollection", "features": []}
+    plugin = TimeSliderChoropleth(data, {"a": {"0": {}}}, highlight=True)
+    plugin.add_to(folium.Map())
+    script = plugin._template.module.script(plugin)
+    handlers = script[
+        script.index("let onEachFeature") : script.index(f"var {plugin.get_name()} =")
+    ]
+    check = """
+        const styledict = {};
+        const marker = {_map: {}};  // a marker has no getBounds
+        onEachFeature({id: "a"}, {on(events) { events.click({target: marker}); }});
+    """
+    subprocess.run(["node"], input=handlers + check, text=True, check=True)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+def test_path_ids_of_geometry_collections_and_points():
+    data = {"type": "FeatureCollection", "features": []}
+    plugin = TimeSliderChoropleth(data, {"a": {"0": {}}}).add_to(folium.Map())
+    name = plugin.get_name()
+    script = plugin._template.module.script(plugin)
+    on_add = script[script.index("let onOverlayAdd") : script.index(f"{name}.on('add'")]
+    check = f"""
+        const assert = require("assert");
+        class LayerGroup {{
+            constructor(...layers) {{ this.layers = layers; }}
+            eachLayer(fn) {{ this.layers.forEach(fn); }}
+        }}
+        class Path {{ _path = {{}}; }}
+        class Marker {{}}
+        const L = {{LayerGroup, Path}};
+        const chain = {{show: () => chain, attr: () => chain}};
+        const $ = () => chain;
+        const d3 = {{selectAll: () => chain}};
+        const fill_map = () => {{}};
+
+        const [polygon, line, nested] = [new Path(), new Path(), new Path()];
+        const collection = new LayerGroup(line, new Marker(), new LayerGroup(nested));
+        const point = new Marker();
+        polygon.feature = {{id: "polygon"}};
+        collection.feature = {{id: "collection"}};
+        point.feature = {{id: "point"}};
+        const {name} = new LayerGroup(collection, point, polygon);
+
+        onOverlayAdd();
+        assert.strictEqual(polygon._path.id, "{name}-feature-polygon");
+        assert.strictEqual(line._path.id, "{name}-feature-collection");
+        assert.strictEqual(nested._path.id, "{name}-feature-collection");
+    """
+    subprocess.run(["node"], input=on_add + check, text=True, check=True)
+
+
 @pytest.mark.parametrize(
     "kwargs, expected",
     [
