@@ -49,6 +49,28 @@ tiles = "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png?key=YO
 folium.Map(location=[lat, lon], tiles=tiles, attr=attr, zoom_start=zoom_start)
 ```
 
+#### TMS tile rows
+
+XYZ tile rows start at the top of the map. TMS rows start at the bottom.
+For a TMS URL, keep `{y}` in the template and pass `tms=True` to `TileLayer`.
+Leaflet then requests row `2**z - 1 - y` at zoom `z`.
+
+```py
+tiles = folium.TileLayer(
+    tiles="https://prod-data.nimbo.earth/mapcache-free/tms/1.0.0/latest@kermap/{z}/{x}/{y}.png",
+    tms=True,
+    max_zoom=18,
+    attr="NIMBO by KERMAP. Contains modified Copernicus Sentinel data 2023.",
+)
+folium.Map(location=[lat, lon], tiles=tiles, zoom_start=zoom_start)
+```
+
+This example uses the fixed June 2023 Sentinel-2 mosaic from
+[QuickMapServices](https://qms.nextgis.com/geoservices/9185) without a key.
+NIMBO's monthly 10 m mosaics and 2.5 m RGB basemaps derived by super-resolution
+require authentication. A tile URL is visible in the exported HTML, so keep
+private credentials out of it.
+
 ### Request headers
 
 Use `headers` if a tile server needs a header in the requests, for example for authentication.
