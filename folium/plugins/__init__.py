@@ -16,6 +16,7 @@ from folium.plugins.geoman import GeoMan
 from folium.plugins.groupedlayercontrol import GroupedLayerControl
 from folium.plugins.heat_map import HeatMap
 from folium.plugins.heat_map_withtime import HeatMapWithTime
+from folium.plugins.legend import Legend
 from folium.plugins.locate_control import LocateControl
 from folium.plugins.marker_cluster import MarkerCluster
 from folium.plugins.measure_control import MeasureControl
@@ -64,6 +65,7 @@ __all__ = [
     "GroupedLayerControl",
     "HeatMap",
     "HeatMapWithTime",
+    "Legend",
     "LocateControl",
     "MarkerCluster",
     "MeasureControl",
