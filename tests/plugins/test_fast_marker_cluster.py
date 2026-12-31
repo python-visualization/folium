@@ -68,7 +68,8 @@ def test_fast_marker_cluster():
 
 def test_fast_marker_cluster_bounds():
     m = folium.Map()
-    FastMarkerCluster([[52, 4, "a"], [48, 11, "b"], [50, -1, "c"]]).add_to(m)
+    # Callback data can itself look like a coordinate pair.
+    FastMarkerCluster([[52, 4, "a"], [48, 11, [0, 90]], [50, -1, "c"]]).add_to(m)
     assert m.get_bounds() == [[48, -1], [52, 11]]
 
 
