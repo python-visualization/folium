@@ -515,3 +515,15 @@ def test_image_overlay_preserves_positional_arguments(mercator_project, resampli
     assert positional.control is False
     assert positional.show is False
     assert positional.options == keyword.options
+
+
+@pytest.mark.parametrize("mercator_project", [True, False])
+def test_image_overlay_invalid_origin(mercator_project):
+    image = np.zeros((4, 2))
+    with pytest.raises(ValueError, match="Invalid origin"):
+        folium.raster_layers.ImageOverlay(
+            image,
+            [[0, 10], [60, 40]],
+            origin="sideways",
+            mercator_project=mercator_project,
+        )
