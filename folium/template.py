@@ -47,6 +47,11 @@ def _json_default(obj):
     """
     if pd is not None and (obj is pd.NA or obj is pd.NaT):
         return None
+    if isinstance(obj, (np.generic, np.ndarray)) and obj.dtype.kind == "M":
+        # Python datetimes stop at microseconds, so for finer units numpy would
+        # return integers instead of datetimes.
+        if np.datetime_data(obj.dtype)[0] in ("ns", "ps", "fs", "as"):
+            obj = obj.astype("datetime64[us]")
     if isinstance(obj, np.generic):
         return obj.item()
     if isinstance(obj, np.ndarray):
