@@ -587,12 +587,12 @@ class Marker(MacroElement):
     """
 
     _template = Template("""
-        {% macro script(this, kwargs) %}
+        {% macro script(this, kwargs) -%}
             var {{ this.get_name() }} = L.marker(
-                {{ this.location|tojson }},
-                {{ this.options|tojavascript }}
+                {{- this.location|tojson }},
+                {{- this.options|tojavascript -}}
             ).addTo({{ this._parent.get_name() }});
-        {% endmacro %}
+        {%- endmacro %}
         """)
 
     location: list[float] | None
