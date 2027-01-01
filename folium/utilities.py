@@ -623,9 +623,20 @@ class JsCode:
 
 def parse_font_size(value: str | int | float) -> str:
     """Parse a font size value, if number set as px"""
-    if isinstance(value, (int, float)):
+    if isinstance(value, bool) or (
+        isinstance(value, int | float) and not math.isfinite(value)
+    ):
+        raise ValueError("The font size must be expressed in rem, em, or px.")
+    if isinstance(value, int | float):
+        if value < 0:
+            raise ValueError("The font size must be expressed in rem, em, or px.")
         return f"{value}px"
 
-    if (value[-3:] != "rem") and (value[-2:] not in ["em", "px"]):
+    # CSS units are case-insensitive and may be surrounded by whitespace,
+    # but the size itself must be a non-negative number.
+    match = re.fullmatch(
+        r"\s*(\d+(?:\.\d*)?|\.\d+)(rem|em|px)\s*", value, flags=re.IGNORECASE
+    )
+    if match is None:
         raise ValueError("The font size must be expressed in rem, em, or px.")
-    return value
+    return f"{match.group(1)}{match.group(2).lower()}"
