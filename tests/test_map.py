@@ -15,6 +15,7 @@ from branca.element import Element, Figure
 import folium
 from folium import GeoJson, Map, TileLayer, VegaLite
 from folium.map import Class, CustomPane, Icon, LayerControl, Marker, Popup, Tooltip
+from folium.template import tojavascript
 from folium.utilities import JsCode, normalize
 
 tmpl = """
@@ -519,6 +520,16 @@ def test_custom_pane_show():
     {pane.get_name()}.style.pointerEvents = 'none';
     """
     assert normalize(rendered) == normalize(expected)
+
+
+def test_marker_script_avoids_repeated_indentation():
+    m = Map(tiles=None)
+    marker = Marker([1, 2], title="Bus  stop").add_to(m)
+    script = marker._template.module.script(this=marker, kwargs={})
+    assert script == (
+        f"var {marker.get_name()} = L.marker([1.0, 2.0],"
+        f"{tojavascript(marker.options)}).addTo({m.get_name()});"
+    )
 
 
 def test_marker_valid_location():
