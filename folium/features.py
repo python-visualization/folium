@@ -1963,7 +1963,8 @@ class Choropleth(FeatureGroup):
             }
 
         def highlight_function(x):
-            return {"weight": line_weight + 2, "fillOpacity": fill_opacity + 0.2}
+            _, opacity = color_scale_fun(x)
+            return {"weight": line_weight + 2, "fillOpacity": opacity + 0.2}
 
         if topojson:
             self.geojson: TopoJson | GeoJson = TopoJson(
