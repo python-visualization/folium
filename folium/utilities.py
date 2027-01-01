@@ -608,6 +608,7 @@ class JsCode:
     @js_code.setter
     def js_code(self, value: str) -> None:
         self._template = value
+        self.params = {}
 
     @staticmethod
     def _resolve(value: Any) -> Any:

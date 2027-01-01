@@ -421,6 +421,14 @@ def test_js_code_params_merged_when_wrapping_js_code():
     assert js_code.js_code == "1 2"
 
 
+def test_js_code_setter_clears_params():
+    js_code = JsCode("%(name)s", name="old")
+    js_code.js_code = "var x = 10 % 3;"
+    assert js_code.js_code == "var x = 10 % 3;"
+    js_code.js_code = "var y = %(name)s;"
+    assert js_code.js_code == "var y = %(name)s;"
+
+
 def test_js_code_params_resolved_at_render_time():
     m = Map()
     marker = Marker([0, 0])
