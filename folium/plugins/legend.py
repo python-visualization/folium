@@ -3,7 +3,7 @@ from typing import Literal, get_args
 
 from branca.element import MacroElement
 
-from folium.map import Layer
+from folium.folium import Map
 from folium.template import Template
 from folium.utilities import TypePosition
 
@@ -142,4 +142,5 @@ class Legend(MacroElement):
 
     @property
     def is_in_layer(self) -> bool:
-        return isinstance(self._parent, Layer)
+        # Markers and paths are Leaflet layers but don't inherit from folium.map.Layer.
+        return self._parent is not None and not isinstance(self._parent, Map)
