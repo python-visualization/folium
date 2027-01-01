@@ -321,6 +321,8 @@ class LayerControl(MacroElement):
     ----
     The LayerControl should be added last to the map.
     Otherwise, the LayerControl and/or the controlled layers may not appear.
+    Use unique names within each group of base layers or overlays. If a name
+    is repeated, only the last layer with that name appears in the control.
 
     Parameters
     ----------
@@ -404,10 +406,15 @@ class LayerControl(MacroElement):
             if not isinstance(item, Layer) or not item.control:
                 continue
             key = item.layer_name
-            if not item.overlay:
-                self.base_layers[key] = item.get_name()
-            else:
-                self.overlays[key] = item.get_name()
+            layers = self.overlays if item.overlay else self.base_layers
+            if key in layers:
+                kind = "overlay" if item.overlay else "base layer"
+                warnings.warn(
+                    f"Duplicate {kind} name {key!r}. Only the last {kind} with "
+                    "this name will appear in LayerControl.",
+                    stacklevel=2,
+                )
+            layers[key] = item.get_name()
         super().render()
 
 

@@ -79,6 +79,31 @@ def test_layer_control_render():
     assert layer_control.overlays == {"Layer3": "layer3"}
 
 
+@pytest.mark.parametrize("overlay", [True, False])
+def test_layer_control_warns_on_duplicate_names(overlay):
+    m = Map(tiles=None)
+    folium.FeatureGroup(name="Stores", overlay=overlay).add_to(m)
+    last = folium.FeatureGroup(name="Stores", overlay=overlay).add_to(m)
+    control = LayerControl().add_to(m)
+
+    with pytest.warns(UserWarning, match="Stores"):
+        m.get_root().render()
+    layers = control.overlays if overlay else control.base_layers
+    assert layers == {"Stores": last.get_name()}
+
+
+def test_layer_control_names_are_local_to_each_group():
+    m = Map(tiles=None)
+    TileLayer(name="Stores").add_to(m)
+    folium.FeatureGroup(name="Stores").add_to(m)
+    folium.FeatureGroup(name="Stores", control=False).add_to(m)
+    LayerControl().add_to(m)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        m.get_root().render()
+
+
 def test_layer_visibility_on_repeated_render():
     m = Map(tiles=None)
     layer = folium.FeatureGroup(name="Cycling").add_to(m)
