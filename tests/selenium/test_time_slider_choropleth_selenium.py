@@ -69,3 +69,36 @@ def test_slider_displays_fractional_seconds(driver):
         assert label.text == "01.250"
         driver.wait_until("input[type=range]").send_keys(Keys.ARROW_RIGHT)
         assert label.text == "01.750"
+
+
+def test_slider_colors_features_with_prefer_canvas(driver):
+    data = {
+        "type": "Feature",
+        "id": "a",
+        "properties": {},
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[0, 0], [5, 0], [5, 5], [0, 5], [0, 0]]],
+        },
+    }
+    styles = {
+        "a": {
+            "0": {"color": "red", "opacity": 1},
+            "86400": {"color": "blue", "opacity": 1},
+        }
+    }
+    m = folium.Map([2.5, 2.5], zoom_start=5, tiles=None, prefer_canvas=True)
+    group = folium.FeatureGroup().add_to(m)
+    TimeSliderChoropleth(data, styles).add_to(group)
+    folium.CircleMarker([1, 1]).add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        slider = driver.wait_until("input[type=range]")
+        path = driver.wait_until("path.leaflet-interactive")
+        assert path.get_attribute("fill") == "red"
+        slider.send_keys(Keys.ARROW_RIGHT)
+        assert path.get_attribute("fill") == "blue"
+        # Other vector layers still use the canvas.
+        assert driver.find_elements(By.CSS_SELECTOR, "canvas.leaflet-zoom-animated")
+        driver.verify_js_logs()

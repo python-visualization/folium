@@ -460,3 +460,12 @@ def test_fractional_seconds_in_chronological_order(key):
 
     assert plugin.timestamps == [key(2.25), key(2.75), key(10.5)]
     assert plugin.timestamps[plugin.init_timestamp] == key(10.5)
+
+
+@pytest.mark.parametrize("prefer_canvas", [True, False])
+def test_svg_renderer_with_prefer_canvas(prefer_canvas):
+    m = folium.Map(prefer_canvas=prefer_canvas)
+    data = {"type": "FeatureCollection", "features": []}
+    TimeSliderChoropleth(data, {"a": {"0": {}}}).add_to(m)
+
+    assert ("renderer: L.svg()" in m.get_root().render()) == prefer_canvas
