@@ -183,11 +183,6 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
             {{ this.get_name() }}.on('remove', function() {
                 $("#slider_{{ this.get_name() }}").hide();
             })
-
-            {%- if this.show %}
-            {{ this.get_name() }}.addTo({{ this._parent.get_name() }});
-            $("#slider_{{ this.get_name() }}").show();
-            {%- endif %}
         }
         {% endmacro %}
         """)
