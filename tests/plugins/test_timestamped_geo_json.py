@@ -5,6 +5,7 @@ Test TimestampedGeoJson
 """
 
 import json
+import os
 import shutil
 import subprocess
 from collections import OrderedDict
@@ -139,8 +140,17 @@ def test_timestamped_geo_json():
     # Verify that the script is okay.
     tmpl = Template("""
         L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
+            _getDisplayMoment: function(date) {
+                var times = this._timeDimension.getAvailableTimes();
+                if (this._displayTimes !== times) {
+                    // Keep dates without a time on the same day in every time zone.
+                    this._displayTimes = times;
+                    this._wholeDays = times.every(time => time % 86400000 === 0);
+                }
+                return this._wholeDays ? moment.utc(date) : moment(date);
+            },
             _getDisplayDateFormat: function(date){
-                var newdate = new moment(date);
+                var newdate = this._getDisplayMoment(date);
                 return newdate.format({{ this.date_options|tojson }});
             }
         });
@@ -149,10 +159,10 @@ def test_timestamped_geo_json():
                 period: {{ this.period|tojson }},
             }
         );
-        var timeDimensionControl = new L.Control.TimeDimensionCustom(
+        var {{this.get_name()}}_control = new L.Control.TimeDimensionCustom(
             {{ this.options|tojavascript }}
         );
-        {{this._parent.get_name()}}.addControl(this.timeDimensionControl);
+        {{this._parent.get_name()}}.addControl({{this.get_name()}}_control);
 
         var geoJsonLayer = L.geoJson({{this.data}}, {
                 pointToLayer: function (feature, latLng) {
@@ -375,3 +385,42 @@ def test_timestamped_geo_json_escapes_duration():
     out = m.get_root().render()
 
     assert 'duration: "P1D\\"\\u003c/script\\u003e",' in out
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="requires Node.js")
+@pytest.mark.parametrize(
+    "timezone, daily, hourly",
+    [
+        ("America/New_York", "2017-06-02 00", "2017-06-01 20"),
+        ("UTC", "2017-06-02 00", "2017-06-02 00"),
+        ("Asia/Karachi", "2017-06-02 00", "2017-06-02 05"),
+    ],
+)
+def test_timestamped_dates_in_the_timezone_of_the_reader(timezone, daily, hourly):
+    layer = plugins.TimestampedGeoJson({"type": "FeatureCollection", "features": []})
+    layer.add_to(folium.Map())
+    script = layer._template.module.script(layer)
+    control = script[script.index("L.Control.TimeDimensionCustom =") :]
+    control = control[: control.index("});") + 3]
+    setup = """
+        const assert = require("assert");
+        const L = {Control: {TimeDimension: {extend: obj => obj}}};
+        function moment(ms) {
+            return moment.utc(+ms - new Date(ms).getTimezoneOffset() * 60000);
+        }
+        moment.utc = ms => ({
+            format: () => new Date(ms).toISOString().slice(0, 13).replace("T", " ")
+        });
+    """
+    check = f"""
+        const start = Date.parse("2017-06-02");
+        const display = L.Control.TimeDimensionCustom;
+        display._timeDimension = {{getAvailableTimes: () => [start, start + 86400000]}};
+        assert.strictEqual(display._getDisplayDateFormat(new Date(start)), "{daily}");
+        display._timeDimension = {{getAvailableTimes: () => [start, start + 3600000]}};
+        assert.strictEqual(display._getDisplayDateFormat(new Date(start)), "{hourly}");
+    """
+    env = {**os.environ, "TZ": timezone}
+    subprocess.run(
+        ["node"], input=setup + control + check, text=True, check=True, env=env
+    )
