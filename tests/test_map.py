@@ -24,6 +24,31 @@ tmpl = """
 """.format
 
 
+@pytest.mark.parametrize("overlay", [True, False])
+def test_layer_control_duplicate_names(overlay):
+    m = Map(tiles=None)
+    folium.FeatureGroup(name="Stores", overlay=overlay).add_to(m)
+    last = folium.FeatureGroup(name="Stores", overlay=overlay).add_to(m)
+    control = LayerControl().add_to(m)
+
+    with pytest.warns(UserWarning, match="Duplicate layer name 'Stores'"):
+        m.get_root().render()
+    layers = control.overlays if overlay else control.base_layers
+    assert layers["Stores"] == last.get_name()
+
+
+def test_layer_control_names_are_separate_for_base_layers_and_overlays():
+    m = Map(tiles=None)
+    folium.FeatureGroup(name="Stores", overlay=False).add_to(m)
+    folium.FeatureGroup(name="Stores").add_to(m)
+    folium.FeatureGroup(name="Stores", control=False).add_to(m)
+    LayerControl().add_to(m)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        m.get_root().render()
+
+
 @pytest.mark.parametrize(
     "group_type, factory",
     [(folium.LayerGroup, "layerGroup"), (folium.FeatureGroup, "featureGroup")],
