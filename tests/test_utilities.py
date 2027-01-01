@@ -445,19 +445,24 @@ def test_js_code_params_rendered_in_map():
         (12.5, "12.5px"),
         ("1rem", "1rem"),
         ("1em", "1em"),
+        # CSS units are case-insensitive.
+        ("1REM", "1rem"),
+        ("12Px", "12px"),
+        (" 1.5rem ", "1.5rem"),
     ],
 )
 def test_parse_font_size_valid(value, expected):
     assert parse_font_size(value) == expected
 
 
-invalid_values = ["1", "1unit"]
-expected_errors = "The font size must be expressed in rem, em, or px."
+invalid_values = ["1", "1unit", "px", "abcpx", "-5px", -5, float("nan"), True]
 
 
-@pytest.mark.parametrize("value,error_message", zip(invalid_values, expected_errors))
-def test_parse_font_size_invalid(value, error_message):
-    with pytest.raises(ValueError, match=error_message):
+@pytest.mark.parametrize("value", invalid_values)
+def test_parse_font_size_invalid(value):
+    with pytest.raises(
+        ValueError, match=r"The font size must be expressed in rem, em, or px\."
+    ):
         parse_font_size(value)
 
 
