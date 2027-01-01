@@ -1368,7 +1368,10 @@ def test_choropleth_get_by_key():
     assert Choropleth._get_by_key(geojson_data, "geometry.coordinates.0.0") == [1, 2]
 
 
-@pytest.mark.parametrize("properties", [None, {}, {"codes": []}, {"codes": "a"}])
+@pytest.mark.parametrize(
+    "properties",
+    [None, {}, {"codes": []}, {"codes": "a"}, {"codes": [None], "codes.0": "a"}],
+)
 def test_choropleth_missing_nested_key(properties):
     feature = {
         "type": "Feature",
@@ -1377,6 +1380,29 @@ def test_choropleth_missing_nested_key(properties):
     }
     with pytest.raises(ValueError, match=r"properties\.codes\.0.*not found in GeoJSON"):
         Choropleth(feature, data={"a": 1}, key_on="feature.properties.codes.0")
+
+
+def test_choropleth_dotted_property_names():
+    data = _squares("A", "B", "C")
+    first, second, third = data["features"]
+    first["properties"] = {"region.code": "a"}
+    second["properties"] = {"region": "north", "region.code": "b"}
+    third["properties"] = {"region": {"code": "a"}, "region.code": "b"}
+
+    layer = Choropleth(
+        data,
+        data={"a": 1, "b": 3},
+        key_on="feature.properties.region.code",
+        bins=[0, 2, 4],
+        fill_color="YlGn",
+    )
+    layer.add_to(m := Map())
+    m.get_root().render()
+    # A nested path keeps precedence over a literal name with dots.
+    assert [
+        layer.geojson.style_function(feature)["fillColor"]
+        for feature in data["features"]
+    ] == ["#f7fcb9", "#31a354", "#f7fcb9"]
 
 
 def test_choropleth_key_on_numeric_property_name():
