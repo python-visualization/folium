@@ -47,6 +47,21 @@ def test_validate_location(location):
     assert outcome == [5.0, 3.0]
 
 
+def test_validate_location_converts_each_coordinate_once():
+    class Coordinate:
+        def __init__(self, value):
+            self.value = value
+            self.calls = 0
+
+        def __float__(self):
+            self.calls += 1
+            return self.value
+
+    lat, lon = Coordinate(5.0), Coordinate(3.0)
+    assert validate_location([lat, lon]) == [5.0, 3.0]
+    assert (lat.calls, lon.calls) == (1, 1)
+
+
 @pytest.mark.parametrize(
     "location",
     [

@@ -92,17 +92,19 @@ def validate_location(location: Sequence[float]) -> list[float]:
             "Location should support indexing, like a list or "
             f"a tuple does, instead got {location!r} of type {type(location)}."
         )
+    validated = []
     for coord in coords:
         try:
-            float(coord)
+            value = float(coord)
         except (TypeError, ValueError):
             raise ValueError(
                 "Location should consist of two numerical values, "
                 f"but {coord!r} of type {type(coord)} is not convertible to float."
             )
-        if not math.isfinite(float(coord)):
+        if not math.isfinite(value):
             raise ValueError("Location values must be finite.")
-    return [float(x) for x in coords]
+        validated.append(value)
+    return validated
 
 
 def _validate_locations_basics(locations: TypeMultiLine) -> None:
