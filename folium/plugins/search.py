@@ -28,6 +28,8 @@ class Search(JSCSSMixin, MacroElement):
         Zoom level to set the map to on match.
         By default zooms to Polygon/Line bounds and points
         on their natural extent.
+        If the match is in a MarkerCluster, the map zooms in further when
+        that is needed to show the marker.
     geom_type: str, default 'Point'
         Feature geometry type. "Point", "Line" or "Polygon"
     position: str, default 'topleft'
@@ -69,7 +71,20 @@ class Search(JSCSSMixin, MacroElement):
                 position: {{ this.position|tojson }},
             {% if this.geom_type == 'Point' %}
                 initial: false,
-                {% if this.search_zoom == 0 %}
+                {% if this.is_cluster %}
+                moveToLocation: function(latlng, title, map) {
+                    var cluster = {{this.layer.get_name()}};
+                    map.once('moveend', function() {
+                        // The marker can still be in a cluster at this zoom level.
+                        if (map.hasLayer(cluster)) {
+                            cluster.zoomToShowLayer(latlng.layer, function() {
+                                latlng.layer.openPopup();
+                            });
+                        }
+                    });
+                    map.setView(latlng, {% if this.search_zoom is not none %}{{ this.search_zoom }}{% else %}map.getZoom(){% endif %});
+                },
+                {% elif this.search_zoom == 0 %}
                 {# Leaflet.Search checks zoom for truthiness and would only pan. #}
                 moveToLocation: function(latlng, title, map) {
                     map.setView(latlng, 0);
@@ -160,6 +175,7 @@ class Search(JSCSSMixin, MacroElement):
         )
         self.layer = layer
         self.is_geojson = isinstance(layer, (GeoJson, TopoJson))
+        self.is_cluster = isinstance(layer, MarkerCluster)
         self.search_label = search_label
         self.search_zoom = search_zoom
         self.geom_type = geom_type
