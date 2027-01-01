@@ -61,9 +61,14 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
             // dates without a time are the same day in every time zone
             let whole_days = timestamps.every(timestamp => timestamp % 86400 === 0);
 
-            function formatDate(date) {
-               var newdate = whole_days ? moment.utc(date) : new moment(date);
-               return newdate.format({{this.date_format|tojson}});
+            function formatDate(timestamp) {
+                const seconds = Number(timestamp);
+                const ms = seconds * 1000;
+                // 1.001 * 1000 falls just short of 1001. Only round exact millisecond inputs.
+                const rounded = Math.round(ms);
+                const date = rounded / 1000 === seconds ? rounded : ms;
+                const newdate = whole_days ? moment.utc(date) : moment(date);
+                return newdate.format({{this.date_format|tojson}});
             }
 
             let slider_body = d3.select("body").insert("div", "div.folium-map")
@@ -96,7 +101,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
                 .attr("step", "1")
                 .style('align', 'center');
 
-            let datestring = formatDate(current_timestamp * 1000);
+            let datestring = formatDate(current_timestamp);
             d3.select("#slider_{{ this.get_name() }} > output").text(datestring);
 
             let fill_map = function(){
@@ -115,7 +120,7 @@ class TimeSliderChoropleth(JSCSSMixin, Layer):
 
             d3.select("#slider_{{ this.get_name() }} > input").on("input", function() {
                 current_timestamp = timestamps[this.value];
-                let datestring = formatDate(current_timestamp * 1000);
+                let datestring = formatDate(current_timestamp);
                 d3.select("#slider_{{ this.get_name() }} > output").text(datestring);
                 fill_map();
             });

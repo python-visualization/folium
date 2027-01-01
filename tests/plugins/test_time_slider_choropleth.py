@@ -444,7 +444,7 @@ def test_dates_in_the_timezone_of_the_reader(first_day, timezone):
             return moment.utc(ms - new Date(ms).getTimezoneOffset() * 60000);
         }
         moment.utc = ms => ({format: () => new Date(ms).toISOString().slice(0, 10)});
-        const dates = timestamps.map(timestamp => formatDate(parseInt(timestamp) * 1000));
+        const dates = timestamps.map(formatDate);
         assert.deepStrictEqual(dates, ["2026-01-01", "2026-01-02", "2026-01-03"]);
     """
     env = {**os.environ, "TZ": timezone}
