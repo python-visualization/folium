@@ -1563,6 +1563,28 @@ def test_geojson_keeps_feature_ids_that_are_not_unique():
     assert result == [colors[x] for x in ids]
 
 
+@pytest.mark.parametrize(
+    "nan_fill_opacity, expected", [(0, 0.2), (0.1, 0.3), (None, 0.7)]
+)
+def test_choropleth_highlight_missing_value(nan_fill_opacity, expected):
+    """The highlight of an area starts from the opacity of that area."""
+    data = _squares("a", "b")
+    layer = Choropleth(
+        data,
+        data={"a": 1},
+        key_on="feature.id",
+        fill_opacity=0.5,
+        nan_fill_opacity=nan_fill_opacity,
+        highlight=True,
+    )
+    with_data, without_data = [
+        layer.geojson.highlight_function(feature)["fillOpacity"]
+        for feature in data["features"]
+    ]
+    assert with_data == pytest.approx(0.7)
+    assert without_data == pytest.approx(expected)
+
+
 def test_choropleth_with_two_features_with_the_same_id():
     choropleth = Choropleth(
         _squares("IT", "IT", "FR"), data={"IT": 1, "FR": 5}, key_on="feature.id"
