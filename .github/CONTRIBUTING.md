@@ -91,6 +91,15 @@ The basic workflow for contributing is:
 
 Since we're all volunteers please help us by making your PR easy to review. That means having a clear description and only touching code that's necessary for your change.
 
+Automated PRs (from AI agents or bots) must not be opened for an issue unless a maintainer has first commented that it is valid/actionable.
+
+## Scope of Folium
+
+Folium is a **thin wrapper around Leaflet**.
+
+- **Good fit:** Folium bugs, docs, tests and additional exposure of existing Leaflet options.
+- **Poor fit:** Issues better fixed upstream in Leaflet (or a Leaflet plugin), or features users can build themselves with `JsCode` / small custom JS or existing Leaflet options. Prefer documenting workarounds over growing Folium's API.
+
 ## Plugin acceptance criteria
 
 If you have a Leaflet plugin you would like to include in folium's plugins, please
