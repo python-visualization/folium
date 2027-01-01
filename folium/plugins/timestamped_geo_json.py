@@ -94,8 +94,17 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
     _template = Template("""
         {% macro script(this, kwargs) %}
             L.Control.TimeDimensionCustom = L.Control.TimeDimension.extend({
+                _getDisplayMoment: function(date) {
+                    var times = this._timeDimension.getAvailableTimes();
+                    if (this._displayTimes !== times) {
+                        // Keep dates without a time on the same day in every time zone.
+                        this._displayTimes = times;
+                        this._wholeDays = times.every(time => time % 86400000 === 0);
+                    }
+                    return this._wholeDays ? moment.utc(date) : moment(date);
+                },
                 _getDisplayDateFormat: function(date){
-                    var newdate = new moment(date);
+                    var newdate = this._getDisplayMoment(date);
                     return newdate.format({{ this.date_options|tojson }});
                 }
             });
@@ -104,10 +113,10 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                     period: {{ this.period|tojson }},
                 }
             );
-            var timeDimensionControl = new L.Control.TimeDimensionCustom(
+            var {{this.get_name()}}_control = new L.Control.TimeDimensionCustom(
                 {{ this.options|tojavascript }}
             );
-            {{this._parent.get_name()}}.addControl(this.timeDimensionControl);
+            {{this._parent.get_name()}}.addControl({{this.get_name()}}_control);
 
             var geoJsonLayer = L.geoJson({{ this.data|escape_script_tags }}, {
                     pointToLayer: function (feature, latLng) {
@@ -190,7 +199,7 @@ class TimestampedGeoJson(JSCSSMixin, MacroElement):
                 element.style.fontWeight = 'bold';
                 var update = function() {
                     var time = {{this.get_name()}}_dimension.getCurrentTime();
-                    element.textContent = time == null ? '' : moment(time).format(
+                    element.textContent = time == null ? '' : {{this.get_name()}}_control._getDisplayMoment(time).format(
                         {{ this.date_display_format|tojson }}
                     );
                 };
