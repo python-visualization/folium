@@ -95,6 +95,12 @@ class Timeline(JSCSSMixin, GeoJson):
               {{ this.data|tojson }},
               {{ this.get_name() }}_options
           );
+          {{ this.get_name() }}.on("layerremove", function(e) {
+              // The timeline shares one popup across its features.
+              if (this.isPopupOpen() && this.getPopup()._source === e.layer) {
+                  this.closePopup();
+              }
+          });
         {% endmacro %}
     """)
 
