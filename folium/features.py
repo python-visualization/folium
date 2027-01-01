@@ -1711,8 +1711,9 @@ class Choropleth(FeatureGroup):
         Must pass column 1 as the key, and column 2 the values.
     key_on: string, default None
         Variable in the `geo_data` GeoJSON file to bind the data to. Must
-        start with 'feature' and be in JavaScript objection notation.
-        Ex: 'feature.id' or 'feature.properties.statename'.
+        start with 'feature' and use dot notation, e.g. 'feature.id' or
+        'feature.properties.statename'. A nested path takes precedence
+        over a literal property name containing dots.
     bins: int or sequence of scalars or str, default 6
         If `bins` is an int, it defines the number of equal-width
         bins between the min and the max of the values.
@@ -1987,22 +1988,27 @@ class Choropleth(FeatureGroup):
 
     @classmethod
     def _get_by_key(cls, obj: object, key: str) -> float | str | None:
-        key_parts = key.split(".")
-        first_key_part = key_parts[0]
-        if isinstance(obj, dict):
-            value = obj.get(first_key_part)
-        elif isinstance(obj, (list, tuple)) and first_key_part.isdecimal():
-            index = int(first_key_part)
-            if index >= len(obj):
-                return None
-            value = obj[index]
-        else:
-            return None
-        if len(key_parts) > 1:
-            new_key = ".".join(key_parts[1:])
-            return cls._get_by_key(value, new_key)
-        else:
-            return value
+        fallback = None
+        while True:
+            part, separator, rest = key.partition(".")
+            if isinstance(obj, dict):
+                # Remember a literal column like "region.code" only if the
+                # nested path is missing. An explicit null still wins.
+                if separator:
+                    fallback = obj.get(key, fallback)
+                if part not in obj:
+                    return fallback
+                value = obj[part]
+            elif isinstance(obj, (list, tuple)) and part.isdecimal():
+                index = int(part)
+                if index >= len(obj):
+                    return fallback
+                value = obj[index]
+            else:
+                return fallback
+            if not separator:
+                return value
+            obj, key = value, rest
 
 
 class DivIcon(MacroElement):
