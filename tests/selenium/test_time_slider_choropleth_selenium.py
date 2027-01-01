@@ -57,6 +57,25 @@ def test_sparse_timestamp_borders_and_clicks(driver):
         driver.verify_js_logs()
 
 
+def test_slider_in_hidden_feature_group(driver):
+    m = folium.Map(tiles=None)
+    group = folium.FeatureGroup(show=False).add_to(m)
+    data = {"type": "FeatureCollection", "features": []}
+    TimeSliderChoropleth(data, {"a": {1: {}, 2: {}}}).add_to(group)
+    folium.LayerControl(collapsed=False).add_to(m)
+
+    with temp_html_filepath(m.get_root().render()) as filepath:
+        driver.get_file(filepath)
+        checkbox = driver.wait_until(".leaflet-control-layers-overlays input")
+        slider = driver.find_element(By.CSS_SELECTOR, "input[type=range]")
+        assert not slider.is_displayed()
+        checkbox.click()
+        assert slider.is_displayed()
+        checkbox.click()
+        assert not slider.is_displayed()
+        driver.verify_js_logs()
+
+
 def test_slider_displays_fractional_seconds(driver):
     data = {"type": "FeatureCollection", "features": []}
     styles = {"a": {1.25: {}, 1.75: {}}}
