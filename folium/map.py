@@ -404,10 +404,14 @@ class LayerControl(MacroElement):
             if not isinstance(item, Layer) or not item.control:
                 continue
             key = item.layer_name
-            if not item.overlay:
-                self.base_layers[key] = item.get_name()
-            else:
-                self.overlays[key] = item.get_name()
+            layers = self.overlays if item.overlay else self.base_layers
+            if key in layers:
+                warnings.warn(
+                    f"Duplicate layer name {key!r} in LayerControl. "
+                    "Only the last layer with this name will appear in the control.",
+                    stacklevel=2,
+                )
+            layers[key] = item.get_name()
         super().render()
 
 
