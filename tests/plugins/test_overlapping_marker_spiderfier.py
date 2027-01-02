@@ -11,7 +11,7 @@ from folium.folium import Map
 from folium.map import FeatureGroup, Marker
 from folium.plugins import BoatMarker, SemiCircle
 from folium.plugins.overlapping_marker_spiderfier import OverlappingMarkerSpiderfier
-from folium.utilities import normalize
+from folium.utilities import JsCode, normalize
 from folium.vector_layers import Circle, CircleMarker
 
 
@@ -178,3 +178,30 @@ def test_vector_shapes_are_not_spiderfied(shape):
     m.get_root().render()
 
     assert oms.markers == markers
+
+
+def test_added_before_markers_waits_for_document_ready():
+    m = Map([45.05, 3.05], zoom_start=14)
+    OverlappingMarkerSpiderfier().add_to(m)
+    marker = Marker([45.05, 3.05]).add_to(m)
+    group = FeatureGroup().add_to(m)
+    grouped_marker = Marker([45.06, 3.06]).add_to(group)
+
+    out = normalize(m.get_root().render())
+
+    assert "$(document).ready(function() {" in out
+    assert f"oms.addMarker({marker.get_name()});" in out
+    assert f"oms.addMarker({grouped_marker.get_name()});" in out
+
+
+def test_options_support_numpy_and_jscode():
+    m = Map([45.05, 3.05], zoom_start=14)
+    OverlappingMarkerSpiderfier(
+        nearby_distance=np.int64(30),
+        legColors=JsCode("{usual: '#000'}"),  # type: ignore[arg-type]
+    ).add_to(m)
+
+    out = normalize(m.get_root().render())
+
+    assert '"nearbyDistance": 30' in out
+    assert "\"legColors\": {usual: '#000'}" in out

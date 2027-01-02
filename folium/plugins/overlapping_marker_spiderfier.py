@@ -1,11 +1,10 @@
 from typing import Any, cast
 
-from jinja2 import Template
-
 from folium.elements import Element, JSCSSMixin, MacroElement
 from folium.features import RegularPolygonMarker
 from folium.folium import Map
 from folium.map import Marker
+from folium.template import Template
 from folium.utilities import TypeJsonValue, get_obj_in_upper_tree, parse_options
 from folium.vector_layers import Circle, CircleMarker
 
@@ -21,8 +20,7 @@ class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
     Markers are automatically identified and managed by the plugin, so there is no need to add them separately.
     Simply add the plugin to the map using `oms.add_to(map)`. All markers below the
     plugin's parent are handled, so add it to a FeatureGroup to only spiderfy the
-    markers in that group. Add the plugin after the markers it should handle.
-    Vector shapes such as `Circle` and `CircleMarker` stay where they are.
+    markers in that group. Vector shapes such as `Circle` and `CircleMarker` stay where they are.
 
     Parameters
     ----------
@@ -45,11 +43,11 @@ class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
 
     _template = Template("""
         {% macro script(this, kwargs) %}
-        (function () {
+        $(document).ready(function() {
             try {
                 var oms = new OverlappingMarkerSpiderfier(
                     {{ this.map.get_name() }},
-                    {{ this.options|tojson }}
+                    {{ this.options|tojavascript }}
                 );
 
                 oms.addListener('spiderfy', function() {
@@ -62,7 +60,7 @@ class OverlappingMarkerSpiderfier(JSCSSMixin, MacroElement):
             } catch (error) {
                 console.error('Error initializing OverlappingMarkerSpiderfier:', error);
             }
-        })();
+        });
         {% endmacro %}
         """)
 
