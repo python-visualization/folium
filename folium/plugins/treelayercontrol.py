@@ -54,7 +54,7 @@ class TreeLayerControl(JSCSSMixin, MacroElement):
         Symbol displayed on a closed node (that you can click to open).
     opened_symbol: str, default '-',
         Symbol displayed on an opened node (that you can click to close).
-    space_symbol: str, default ' ',
+    space_symbol: str, default '&nbsp;',
         Symbol between the closed or opened symbol, and the text.
     selector_back: bool, default False,
         Flag to indicate if the selector (+ or −) is after the text.
