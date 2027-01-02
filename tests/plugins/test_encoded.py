@@ -4,6 +4,7 @@ import pytest
 
 from folium import Map
 from folium.plugins import PolygonFromEncoded, PolyLineFromEncoded
+from folium.plugins.encoded import _decode
 from folium.template import Template
 from folium.utilities import normalize
 
@@ -94,3 +95,20 @@ def test_encoded_bounds_with_precision():
 
 def test_encoded_bounds_without_points():
     assert PolyLineFromEncoded(encoded="").get_bounds() == [[None, None], [None, None]]
+
+
+def test_decode_yields_points_incrementally():
+    # The first two deltas are +2 and +1. Do not read ahead to the next point.
+    def encoded():
+        yield from "CA"
+        raise AssertionError("read past the first point")
+
+    points = _decode(encoded(), {})
+    assert next(points) == (0.00002, 0.00001)
+
+
+@pytest.mark.parametrize("cls", [PolyLineFromEncoded, PolygonFromEncoded])
+def test_encoded_bounds_with_elevation(cls):
+    # (2, 1, 20), (-1, 3, 0) stored as deltas, followed by a lone latitude.
+    line = cls(encoded="CAg@DCf@Z", dimension=3, factor=10)
+    assert line.get_bounds() == [[-0.1, 0.1], [0.2, 0.3]]
