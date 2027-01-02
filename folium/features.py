@@ -1623,7 +1623,7 @@ class GeoJsonPopup(GeoJsonDetail):
         float truncation, etc.
         Available for most of JavaScript's primitive types (any data you'll
         serve into the template).
-    style: str, default None.
+    style: str, default "margin: auto;".
         HTML inline style properties like font and colors. Will be applied to
         a div with the text in it.
 
