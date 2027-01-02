@@ -368,8 +368,15 @@ def get_bounds(
     [[lat_min, lon_min], [lat_max, lon_max]]
 
     """
+    bounds = _get_bounds_from_points(iter_coords(locations))
+    if lonlat:
+        bounds = _locations_mirror(bounds)
+    return bounds
+
+
+def _get_bounds_from_points(points: TypeLine) -> list[list[float | None]]:
     bounds: list[list[float | None]] = [[None, None], [None, None]]
-    for point in iter_coords(locations):
+    for point in points:
         bounds = [
             [
                 none_min(bounds[0][0], point[0]),
@@ -380,8 +387,6 @@ def get_bounds(
                 none_max(bounds[1][1], point[1]),
             ],
         ]
-    if lonlat:
-        bounds = _locations_mirror(bounds)
     return bounds
 
 

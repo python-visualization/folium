@@ -1,15 +1,18 @@
 from abc import ABC, abstractmethod
+from collections.abc import Iterable, Iterator
 from typing import Any
 
 from folium.elements import JSCSSMixin
 from folium.features import MacroElement
 from folium.template import Template
-from folium.utilities import TypePathOptions, get_bounds
+from folium.utilities import TypePathOptions, _get_bounds_from_points
 from folium.vector_layers import path_options
 
 
-def _decode(encoded: str, options: dict[str, Any]) -> list[list[float]]:
-    """Return the (lat, lon) pairs in a string of the Polyline Encoding Algorithm.
+def _decode(
+    encoded: Iterable[str], options: dict[str, Any]
+) -> Iterator[tuple[float, float]]:
+    """Yield the (lat, lon) pairs in a string of the Polyline Encoding Algorithm.
 
     The `precision`, `factor` and `dimension` options and their defaults are those
     of the JavaScript plugin.
@@ -17,7 +20,7 @@ def _decode(encoded: str, options: dict[str, Any]) -> list[list[float]]:
     factor = options.get("factor") or 10 ** (options.get("precision") or 5)
     dimension = options.get("dimension") or 2
 
-    values: list[int] = []
+    lat = lon = axis = 0
     value = shift = 0
     for char in encoded:
         chunk = ord(char) - 63
@@ -25,17 +28,17 @@ def _decode(encoded: str, options: dict[str, Any]) -> list[list[float]]:
         shift += 5
         if chunk < 0x20:
             # The lowest bit holds the sign.
-            values.append(~(value >> 1) if value & 1 else value >> 1)
+            delta = ~(value >> 1) if value & 1 else value >> 1
             value = shift = 0
 
-    points = []
-    lat = lon = 0
-    # Each point is stored as the difference with the previous one.
-    for lat_change, lon_change in zip(values[::dimension], values[1::dimension]):
-        lat += lat_change
-        lon += lon_change
-        points.append([lat / factor, lon / factor])
-    return points
+            # Each point is relative to the previous one. Skip extra axes
+            # (e.g. elevation) and only emit complete latitude/longitude pairs.
+            if axis == 0:
+                lat += delta
+            elif axis == 1:
+                lon += delta
+                yield lat / factor, lon / factor
+            axis = (axis + 1) % dimension
 
 
 class _BaseFromEncoded(JSCSSMixin, MacroElement, ABC):
@@ -83,7 +86,7 @@ class _BaseFromEncoded(JSCSSMixin, MacroElement, ABC):
         in the form [[lat_min, lon_min], [lat_max, lon_max]].
 
         """
-        return get_bounds(_decode(self.encoded, self.options))
+        return _get_bounds_from_points(_decode(self.encoded, self.options))
 
     @property
     @abstractmethod
