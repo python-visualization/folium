@@ -521,6 +521,22 @@ def test_mercator_transform_nearest_preserves_values(origin, dtype):
 
 
 @pytest.mark.parametrize("origin", ["upper", "lower"])
+def test_mercator_transform_interpolates_in_source_pixels(origin):
+    # Each pixel stores the latitude of its center. The output centers in
+    # Web Mercator map back to 82.13, 76.48 and 66.92 degrees north.
+    # The first is beyond the top source center, so it takes the edge value.
+    data = np.array([[80.0], [72.0], [64.0]])
+    expected = np.array([80.0, 76.48375298, 66.92356769])
+    if origin == "lower":
+        data = data[::-1]
+        expected = expected[::-1]
+
+    out = mercator_transform(data, (60, 84), origin=origin)
+
+    np.testing.assert_allclose(out[:, 0, 0], expected)
+
+
+@pytest.mark.parametrize("origin", ["upper", "lower"])
 def test_mercator_transform_uses_source_row_boundaries(origin):
     # The middle output row maps to 76.48 degrees north, inside the
     # northernmost source row (76 to 84), even though it is closer to
