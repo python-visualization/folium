@@ -310,14 +310,18 @@ def mercator_transform(
     if resampling == "nearest":
         out = array[closest, :, :]
     else:
-        y_in = mercator(lats)
+        # Source pixels are evenly spaced in latitude. Interpolating between
+        # projected centers gives the wrong weights, especially near the poles.
+        sample_lats = np.degrees(np.arctan(np.sinh(np.radians(latslats))))
         out = np.zeros((height_out, width, nblayers))
         for i in range(width):
             for j in range(nblayers):
                 # Leave out masked values, otherwise they affect the pixels next to them.
                 valid = ~mask[:, i, j]
                 if valid.any():
-                    out[:, i, j] = np.interp(latslats, y_in[valid], array[valid, i, j])
+                    out[:, i, j] = np.interp(
+                        sample_lats, lats[valid], array[valid, i, j]
+                    )
 
         # Keep integer images (e.g. uint8 RGBA) in their original dtype, otherwise
         # write_png treats them as float data and rescales each channel.

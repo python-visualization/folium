@@ -219,7 +219,7 @@ def test_image_overlay():
     url = (
         "data:image/png;base64,"
         "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAA"
-        "AF0lEQVR42mP4z8AARFDw/z/DciC5DoQBV78H/mpWZYkAAAAASUVORK5CYII="
+        "AF0lEQVR42mP4z8AARFDw/z/DZiA5DYQBV5sH2iWH0bEAAAAASUVORK5CYII="
     )
     assert io.url == url
 
